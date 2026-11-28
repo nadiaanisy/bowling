@@ -9,7 +9,7 @@ catchError
 } from './toasts';
 import type {
   BlockSetupDialogField,
-  BlockSetupDialogGroup,
+  LeagueSetupFieldUpdaterOptions,
 } from '../utils/type';
 import {
 errorToastStyle,
@@ -29,18 +29,6 @@ export const getLeagueSetupFieldHelp = (
   descriptions: Record<string, string>,
 ): string =>
   descriptions[field.key] ?? field.hint ?? `Information about ${field.label}.`;
-
-type LeagueSetupFieldUpdaterOptions = {
-  key: string;
-  value: string | boolean;
-  previewMode: boolean;
-  groups: BlockSetupDialogGroup[][];
-  setPreviewHasChanges: (changed: boolean) => void;
-  setSavedSteps: Dispatch<SetStateAction<number[]>>;
-  setTouchedFields: Dispatch<SetStateAction<Record<string, boolean>>>;
-  setRejectedInputErrors: Dispatch<SetStateAction<Record<string, string>>>;
-  setValues: Dispatch<SetStateAction<Record<string, string | boolean>>>;
-};
 
 /* Applies a field edit and keeps setup progress and validation state in sync. */
 export const updateLeagueSetupField = ({

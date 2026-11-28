@@ -1,3 +1,7 @@
+import {
+ScoreRecord,
+MatchPointsSummary
+} from '../utils/type';
 import { addPlayerToTeam } from '../utils/api/add';
 import { getAllMatchesDataByWeekAndBlock } from '../utils/api/get';
 import {
@@ -5,8 +9,6 @@ touchLeagueUpdatedAt,
 touchTeamUpdatedAt
 } from '../utils/api/update';
 import { toast } from 'sonner';
-
-type ScoreRecord = Record<string, any>;
 
 export const createPlayerFromScores = async (args: {
   name: string;
@@ -61,33 +63,6 @@ export const createPlayerFromScores = async (args: {
   } finally {
     setCreating(false);
   }
-};
-
-export type MatchPointsSummary = {
-  complete: boolean;
-  blindMatch: boolean;
-  team1: {
-    name: string;
-    teamGames: number;
-    teamOverall: number;
-    teamSeries: number;
-    individual: number;
-    bonuses: number;
-    peterson: number;
-    gamePoints: number[];
-    total: number;
-  };
-  team2: {
-    name: string;
-    teamGames: number;
-    teamOverall: number;
-    teamSeries: number;
-    individual: number;
-    bonuses: number;
-    peterson: number;
-    gamePoints: number[];
-    total: number;
-  };
 };
 
 /** Orders the bowling lineup by highest handicap, then highest average. */

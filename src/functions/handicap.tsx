@@ -5,6 +5,7 @@ useEffect,
 useMemo,
 useState
 } from 'react';
+import { HandicapCaps } from '../utils/type';
 import { UseHook } from '../utils/hooks';
 import {
 errorToastStyle,
@@ -29,8 +30,6 @@ import {
   HandicapSetting,
 } from '../utils/interfaces';
 import { toast } from 'sonner';
-
-type HandicapCaps = { enabled: boolean; men: number; women: number };
 
 const getConfiguredCaps = (
   setupConfig?: Record<string, unknown> | null,
