@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import {
   Card,
   CardContent,
@@ -5,11 +6,9 @@ import {
   CardHeader,
   CardTitle,
 } from '../../components/card';
-import type {
-  BlockWeekCalculation,
-  DashboardData,
-} from '../../utils/interfaces';
+import type { DashboardData } from '../../utils/interfaces';
 import { Skeleton } from '../../components/skeleton';
+import { Trophy } from 'lucide-react';
 import { motion } from 'motion/react';
 
 interface SummaryCardProps {
@@ -17,64 +16,56 @@ interface SummaryCardProps {
   value: number;
   isLoading: boolean;
   suffix?: string;
+  description: string;
+  icon: ReactNode;
 }
 
 interface BlockCardsProps {
   totalBlocks: number;
   dashboardData: DashboardData | null;
   matchesPerWeek: number;
+  weeksPerBlock: number;
   isLoading: boolean;
   loadingBlockCount: number;
 }
-
-const calculateBlockWeeks = (
-  totalMatches: number,
-  matchesPerWeek: number,
-): BlockWeekCalculation => ({
-  totalWeeks:
-    totalMatches > 0 && matchesPerWeek > 0
-      ? Math.ceil(totalMatches / matchesPerWeek)
-      : 0,
-});
 
 export function DashboardSummaryCard({
   label,
   value,
   isLoading,
   suffix = '',
+  description,
+  icon,
 }: SummaryCardProps) {
   return (
     <motion.div
-      // key={`progress-${index}`}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
+      className="h-full"
     >
-      <Card>
-        <CardHeader className="pb-3">
-          <CardDescription>{label}</CardDescription>
-          <CardTitle className="text-4xl">
-            {isLoading ? (
-              <Skeleton className="h-10 w-10" />
-            ) : (
-              <div className="space-y-1">
-                <div>
-                  {value}
-                  {suffix}
-                </div>
-              </div>
-            )}
-          </CardTitle>
-        </CardHeader>
-
-        <CardContent>
-          <div className="text-sm text-muted-foreground">
-            {value === 0 && (
-              <p className="text-xs font-normal text-muted-foreground">
-                No data
-              </p>
-            )}
+      <Card className="h-full border-violet-300/10 bg-gradient-to-br from-[#17141d] to-[#121019]">
+        <CardHeader className="flex flex-row items-start justify-between gap-3 pb-2">
+          <div>
+            <CardDescription className="text-sm text-slate-400">
+              {label}
+            </CardDescription>
+            <CardTitle className="mt-1 text-3xl font-semibold text-white">
+              {isLoading ? (
+                <Skeleton className="h-9 w-14" />
+              ) : (
+                `${value}${suffix}`
+              )}
+            </CardTitle>
           </div>
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+            {icon}
+          </div>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <p className="min-h-5 text-xs text-slate-400">
+            {isLoading ? <Skeleton className="h-3 w-36" /> : description}
+          </p>
         </CardContent>
       </Card>
     </motion.div>
@@ -85,132 +76,40 @@ export function DashboardBlockProgress({
   totalBlocks,
   dashboardData,
   matchesPerWeek,
+  weeksPerBlock,
   isLoading,
   loadingBlockCount,
 }: BlockCardsProps) {
   if (isLoading) {
     return (
       <>
-        {Array.from({ length: loadingBlockCount }).map((_, index) => (
-          <motion.div
-            key={`progress-loading-${index}`}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.08 + 0.15, duration: 0.25 }}
-          >
-            <Card>
+        {Array.from({ length: Math.max(loadingBlockCount, 1) }).map(
+          (_, index) => (
+            <Card
+              key={`progress-loading-${index}`}
+              className="border-violet-300/10 bg-[#15121c]"
+            >
               <CardHeader className="pb-3">
-                <CardDescription>Block {index + 1} Progress</CardDescription>
-                <Skeleton className="h-10 w-28" />
-              </CardHeader>
-              <CardContent>
                 <Skeleton className="h-4 w-32" />
-              </CardContent>
-            </Card>
-          </motion.div>
-        ))}
-      </>
-    );
-  }
-
-  return (
-    <div className="contents">
-      {Array.from({ length: totalBlocks }).map((_, index) => {
-        const block = dashboardData?.blocks?.[index + 1];
-
-        const total = block?.total ?? 0;
-        const completed = block?.completed ?? 0;
-
-        const { totalWeeks } = calculateBlockWeeks(total, matchesPerWeek);
-
-        const completedWeeks =
-          total > 0 && matchesPerWeek > 0
-            ? Math.floor(completed / matchesPerWeek)
-            : 0;
-
-        const weeksLeft = Math.max(totalWeeks - completedWeeks, 0);
-
-        const status =
-          total === 0
-            ? 'No matches scheduled yet'
-            : completedWeeks >= totalWeeks
-              ? 'Completed'
-              : `${weeksLeft} ${weeksLeft === 1 ? 'week' : 'weeks'} remaining`;
-
-        return (
-          <motion.div
-            key={`progress-${index}`}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              delay: index * 0.08 + 0.15,
-              duration: 0.25,
-            }}
-          >
-            <Card>
-              <CardHeader className="pb-3">
-                <CardDescription>Block {index + 1} Progress</CardDescription>
-
-                <CardTitle className="text-4xl">
-                  {`${completedWeeks}/${totalWeeks} weeks`}
-                </CardTitle>
-              </CardHeader>
-
-              <CardContent>
-                <div className="text-sm text-muted-foreground">{status}</div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        );
-      })}
-    </div>
-  );
-}
-
-export function DashboardBlockSummary({
-  totalBlocks,
-  dashboardData,
-  matchesPerWeek,
-  isLoading,
-  loadingBlockCount,
-}: BlockCardsProps) {
-  if (isLoading) {
-    return (
-      <>
-        {Array.from({ length: loadingBlockCount }).map((_, index) => (
-          <motion.div
-            key={`summary-loading-${index}`}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.08 + 0.15, duration: 0.25 }}
-          >
-            <Card>
-              <CardHeader>
-                <Skeleton className="h-6 w-24" />
-                <Skeleton className="h-4 w-36" />
+                <Skeleton className="h-8 w-32" />
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-32" />
-                </div>
+                <Skeleton className="h-3 w-full" />
               </CardContent>
             </Card>
-          </motion.div>
-        ))}
+          ),
+        )}
       </>
     );
   }
 
   if (totalBlocks === 0) {
     return (
-      <Card className="md:col-span-2">
-        <CardContent className="flex flex-col items-center gap-2 py-8 text-center">
-          <p className="font-medium">No blocks configured yet</p>
-          <p className="text-sm text-muted-foreground">
-            Set up blocks for this league to start tracking match progress.
+      <Card className="border-violet-300/10 bg-[#15121c] xl:col-span-2">
+        <CardContent className="py-8 text-center">
+          <p className="font-medium text-slate-200">No blocks configured yet</p>
+          <p className="mt-1 text-sm text-slate-400">
+            League blocks will appear here when setup is complete.
           </p>
         </CardContent>
       </Card>
@@ -220,83 +119,67 @@ export function DashboardBlockSummary({
   return (
     <>
       {Array.from({ length: totalBlocks }).map((_, index) => {
-        const blockData = dashboardData?.blocks?.[index + 1];
-        const total = blockData?.total ?? 0;
-        const completed = blockData?.completed ?? 0;
-        const pending = blockData?.pending ?? 0;
-
-        // Calculate how many weeks this block occupies
-        const { totalWeeks: blockWeeks } = calculateBlockWeeks(
-          total,
-          matchesPerWeek,
-        );
-
-        // Calculate the number of weeks occupied by previous blocks
-        let previousWeeks = 0;
-
-        for (let i = 0; i < index; i++) {
-          const previousBlock = dashboardData?.blocks?.[i + 1];
-
-          const previousTotal = previousBlock?.total ?? 0;
-
-          if (previousTotal > 0 && matchesPerWeek > 0) {
-            previousWeeks += calculateBlockWeeks(
-              previousTotal,
-              matchesPerWeek,
-            ).totalWeeks;
-          }
-        }
-
-        const startWeek = blockWeeks > 0 ? previousWeeks + 1 : 0;
-
-        const endWeek = blockWeeks > 0 ? previousWeeks + blockWeeks : 0;
-
-        const weekRange =
-          blockWeeks > 0
-            ? `Weeks ${startWeek}-${endWeek}`
-            : 'No weeks scheduled';
+        const progressColors = [
+          'from-fuchsia-500 to-violet-400',
+          'from-cyan-500 to-blue-400',
+          'from-emerald-500 to-teal-400',
+          'from-amber-500 to-orange-400',
+          'from-rose-500 to-pink-400',
+        ];
+        const block = dashboardData?.blocks?.[String(index + 1)];
+        const total = block?.total ?? 0;
+        const completed = block?.completed ?? 0;
+        const scheduledWeeks =
+          total > 0 && matchesPerWeek > 0
+            ? Math.min(
+                weeksPerBlock || Number.POSITIVE_INFINITY,
+                Math.ceil(total / matchesPerWeek),
+              )
+            : 0;
+        const progress =
+          weeksPerBlock > 0
+            ? Math.round((scheduledWeeks / weeksPerBlock) * 100)
+            : 0;
 
         return (
           <motion.div
-            key={`summary-${index + 1}`}
+            key={`progress-${index}`}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.08 + 0.15, duration: 0.25 }}
+            transition={{ delay: index * 0.08 + 0.12, duration: 0.25 }}
           >
-            <Card>
-              <CardHeader>
-                <CardTitle>Block {index + 1}</CardTitle>
-                <CardDescription>
-                  {total > 0 ? weekRange : 'No matches scheduled yet'}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  <div className="flex justify-between">
-                    <span className="text-sm">Matches Scheduled:</span>
-                    <span className="text-sm">{total}</span>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <span className="text-sm">Matches Completed:</span>
-                    <span className="text-sm">{completed}</span>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <span className="text-sm">Matches Pending:</span>
-                    <span className="text-sm">{pending}</span>
-                  </div>
+            <Card className="border-violet-300/10 bg-[#15121c]">
+              <CardContent className="flex items-center gap-4 p-4 sm:p-5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                  <Trophy className="h-5 w-5" />
                 </div>
-
-                {total === 0 && (
-                  <div className="mt-3 flex items-start gap-2 rounded-md border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-800 dark:border-yellow-900 dark:bg-yellow-950/40 dark:text-yellow-300">
-                    <span className="font-semibold">ℹ</span>
-                    <p>
-                      No matches scheduled yet. Matches will appear here once
-                      they have been generated for this block.
-                    </p>
-                  </div>
-                )}
+                <div className="min-w-0 flex-1">
+                  <CardDescription className="text-xs text-slate-400">
+                    Block {index + 1} Progress
+                  </CardDescription>
+                  <CardTitle className="mt-1 text-xl font-semibold text-white">
+                    {scheduledWeeks}/{weeksPerBlock || '—'} weeks
+                    {weeksPerBlock > 0 && total > 0 ? ` (${progress}%)` : ''}
+                  </CardTitle>
+                  <p className="mt-1 text-xs text-slate-400">
+                    {total > 0
+                      ? `${completed} of ${total} scheduled matches completed`
+                      : 'Schedule not generated yet'}
+                  </p>
+                </div>
+                <div
+                  role="progressbar"
+                  aria-label={`Block ${index + 1} schedule progress`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={progress}
+                  className="hidden h-2 w-24 shrink-0 overflow-hidden rounded-full bg-violet-950/80 sm:block lg:w-36"
+                >
+                  <div
+                    className={`h-full rounded-full bg-gradient-to-r ${progressColors[index % progressColors.length]} transition-all`}
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
               </CardContent>
             </Card>
           </motion.div>
