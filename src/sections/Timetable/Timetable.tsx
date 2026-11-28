@@ -27,6 +27,7 @@ import {
   getUsedScheduleResources,
   resetScheduleFilters,
 } from '../../functions/timetable';
+import { RefreshCw } from 'lucide-react';
 
 export default function Timetable() {
   const {
@@ -287,12 +288,24 @@ export default function Timetable() {
   return (
     <div className="p-4">
       {/* PAGE HEADER */}
-      <div>
-        <h1>Timetable / Schedule</h1>
-
-        <p className="text-muted-foreground">
-          Manage match schedules for each block
-        </p>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1>Timetable / Schedule</h1>
+          <p className="text-muted-foreground">
+            Manage match schedules for each block
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          onClick={retryTimetable}
+          disabled={isLoadingTimetable || selectedLeague === null}
+          className="shrink-0 gap-2 border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]"
+        >
+          <RefreshCw
+            className={`h-4 w-4 ${isLoadingTimetable ? 'animate-spin' : ''}`}
+          />
+          Refresh
+        </Button>
       </div>
 
       {/* LOAD ERROR */}

@@ -38,6 +38,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '../../components/alert-dialog';
+import { formatAverage } from '../../functions/formatAverage';
 import { toast } from 'sonner';
 import {
 Search,
@@ -456,10 +457,15 @@ export default function Teams() {
               />
               <SetupRule
                 label="Open average threshold"
-                value={getTeamSetupRuleValue(
-                  setupConfig,
-                  TEAM_SETUP_RULE_KEYS.openAverageThreshold,
-                )}
+                value={(() => {
+                  const threshold = getTeamSetupRuleValue(
+                    setupConfig,
+                    TEAM_SETUP_RULE_KEYS.openAverageThreshold,
+                  );
+                  return threshold === 'Not set'
+                    ? threshold
+                    : formatAverage(threshold);
+                })()}
                 suffix=" average"
               />
               <SetupRule
