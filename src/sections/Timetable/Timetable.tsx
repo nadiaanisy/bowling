@@ -447,6 +447,12 @@ export default function Timetable() {
             }}
             bulkDeleteDialogOpen={bulkDeleteDialogOpen}
             setBulkDeleteDialogOpen={setBulkDeleteDialogOpen}
+            expectedMatchesPerWeek={Math.ceil(
+              timetableTeams.filter(
+                (team) => String(team.name).toLowerCase() !== 'blind',
+              ).length / 2,
+            )}
+            weeksPerBlock={maxWeeksPerBlock ?? 0}
           />
         </div>
       )}

@@ -11,8 +11,10 @@ import { catchError } from '../../functions/toasts';
 import { getBowlerCategory } from '../../functions/players';
 import { supabase } from '../supabase/supabaseClient';
 import {
-getHelper,
-insertHelper
+  deleteHelper,
+  getHelper,
+  insertHelper,
+  updateHelper,
 } from '../supabase/supabaseHelper';
 import { errorToastStyle } from '../../functions/toast-styles';
 import { toast } from 'sonner';
@@ -69,6 +71,9 @@ const validatePlayerBowlerRules = async (
   // An average is optional at registration; it can be filled from game results later.
   const category = getBowlerCategory(profile.average, config);
   if (category !== 'open') return;
+  if (config.allow_open_bowlers !== true) {
+    throw new Error('Open Bowlers are disabled in League Setup.');
+  }
   const maximumOpen = Number(config.open_bowlers_max);
   if (!Number.isSafeInteger(maximumOpen) || maximumOpen < 0) return;
 
@@ -77,7 +82,7 @@ const validatePlayerBowlerRules = async (
       !player.archived_at &&
       player.average !== null &&
       player.average !== undefined &&
-      Number(player.average) < threshold,
+      Number(player.average) >= threshold,
   ).length;
   if (openCount >= maximumOpen) {
     throw new Error(
@@ -406,7 +411,7 @@ export const addPlayerToTeam = async (
     }
 
     const playerProfile = {
-      average: profile.average ?? null,
+      average: profile.average ?? 0,
       gender: profile.gender ?? null,
     };
     await validatePlayerBowlerRules(
@@ -447,6 +452,7 @@ export const addPlayerToTeam = async (
       league_id: leagueId,
       type,
       average: playerProfile.average,
+      games: 0,
       gender: playerProfile.gender,
       status: 'active',
       created_at: createdAt,
@@ -502,7 +508,7 @@ export const addPlayersToTeam = async (
       if (!uniqueNames.has(key))
         uniqueNames.set(key, {
           name,
-          average: player.average ?? null,
+          average: player.average ?? 0,
           gender: player.gender ?? null,
         });
     }
@@ -567,7 +573,6 @@ export const addPlayersToTeam = async (
     const threshold = Number(setupConfig.open_average_threshold);
     const maximumOpen = Number(setupConfig.open_bowlers_max);
     if (
-      setupConfig.allow_open_bowlers === true &&
       Number.isFinite(threshold) &&
       threshold > 0 &&
       Number.isSafeInteger(maximumOpen) &&
@@ -577,10 +582,10 @@ export const addPlayersToTeam = async (
         (player) =>
           !player.archived_at &&
           player.average != null &&
-          Number(player.average) < threshold,
+          Number(player.average) >= threshold,
       ).length;
       const newOpenCount = namesToInsert.filter(
-        (player) => player.average !== null && player.average < threshold,
+        (player) => player.average !== null && player.average >= threshold,
       ).length;
       if (existingOpenCount + newOpenCount > maximumOpen) {
         toast.error(
@@ -621,7 +626,8 @@ export const addPlayersToTeam = async (
       team_id: teamId,
       league_id: leagueId,
       type,
-      average: player.average,
+      average: player.average ?? 0,
+      games: 0,
       gender: player.gender,
       status: 'active',
       created_at: createdAt,
@@ -653,6 +659,411 @@ export const addPlayersToTeam = async (
   } catch (err) {
     catchError('Error creating players: ', err);
     return [];
+  }
+};
+
+/** Saves a head-to-head match's player and per-game scores. */
+export const addMatchResults = async (
+  matchIndex: number,
+  match: any,
+  playerScores: any,
+  _setPlayerScores: any,
+  reloadMatchData: (
+    week: string | number,
+    blockId: string | number,
+  ) => Promise<void>,
+  weekNumber: string | number,
+  blockId: string | number,
+  setIsLoading: (loading: boolean) => void,
+  activePlayers: any,
+  leagueId: string | number | null,
+  gamesPerWeek: number,
+  playersPerGame = 1,
+  blindScore = 0,
+  preserveLineupOrder = false,
+  showSuccessToast = true,
+): Promise<boolean> => {
+  if (!leagueId || !match?.match_id || !blockId) return false;
+  setIsLoading(true);
+
+  try {
+    const { data: leagueConfig, error: configError } = await supabase
+      .from(table.leagues)
+      .select('setup_config')
+      .eq('id', leagueId)
+      .maybeSingle();
+    if (configError)
+      throw new Error(`Unable to read score rules: ${configError.message}`);
+    const setup = (leagueConfig?.setup_config ?? {}) as Record<string, unknown>;
+    const handicapEnabled =
+      (setup.enable_handicap === true || setup.enable_handicap === 'true') &&
+      setup.calculation_method !== 'No handicap';
+
+    const rows: Array<
+      Record<string, any> & {
+        teamId: string;
+        playerKey: string;
+        _gameScores: number[];
+        _rankAverage: number;
+      }
+    > = [];
+    for (const teamNumber of [1, 2] as const) {
+      const team = match[`team${teamNumber}`];
+      const teamId = String(team?.id ?? '');
+      const isBlind =
+        String(team?.name ?? '')
+          .trim()
+          .toLowerCase() === 'blind';
+      if (!teamId) throw new Error('A scheduled team is missing its team ID.');
+
+      if (isBlind) {
+        for (
+          let orderIndex = 1;
+          orderIndex <= playersPerGame;
+          orderIndex += 1
+        ) {
+          const playerGames = Array.from({ length: gamesPerWeek }, () =>
+            Math.max(0, Math.round(Number(blindScore) || 0)),
+          );
+          rows.push({
+            match_id: match.match_id,
+            player_id: null,
+            week_number: String(weekNumber),
+            scratch: playerGames.reduce((sum, score) => sum + score, 0),
+            hdc: 0,
+            total_hdc: playerGames.reduce((sum, score) => sum + score, 0),
+            avg: playerGames.length
+              ? playerGames.reduce((sum, score) => sum + score, 0) /
+                playerGames.length
+              : 0,
+            team_id: team.id,
+            league_id: leagueId,
+            order_index: orderIndex,
+            games: Object.fromEntries(
+              playerGames.map((score, index) => [`g${index + 1}`, score]),
+            ),
+            teamId,
+            playerKey: `blind-${orderIndex}`,
+            _gameScores: playerGames,
+            _rankAverage: 0,
+          });
+        }
+        continue;
+      }
+
+      const selectedIds: Array<string | number> =
+        activePlayers?.[matchIndex]?.[`team${teamNumber}`] ?? [];
+      if (!selectedIds.length)
+        throw new Error(`${team.name} must have at least one player selected.`);
+      for (
+        let orderIndex = 0;
+        orderIndex < selectedIds.length;
+        orderIndex += 1
+      ) {
+        const playerId = selectedIds[orderIndex];
+        const player = (team.players ?? []).find(
+          (entry: any) => String(entry.id) === String(playerId),
+        );
+        if (!player)
+          throw new Error(
+            `Could not find a selected player on ${team.name}. Refresh the match and try again.`,
+          );
+        const score =
+          playerScores?.[matchIndex]?.[`team${teamNumber}`]?.[playerId] ?? {};
+        const playerGames = Array.from(
+          { length: gamesPerWeek },
+          (_, gameIndex) => {
+            const raw = score[`game${gameIndex + 1}`];
+            if (
+              raw === '' ||
+              raw === undefined ||
+              raw === null ||
+              !/^\d+$/.test(String(raw)) ||
+              Number(raw) > 300
+            ) {
+              throw new Error(
+                `Enter a whole-number score from 0 to 300 for ${player.name}, Game ${gameIndex + 1}.`,
+              );
+            }
+            return Number(raw);
+          },
+        );
+        const hdcRaw =
+          score.hdc === undefined || score.hdc === null || score.hdc === ''
+            ? String(player.previousHdc ?? 0)
+            : String(score.hdc);
+        if (!/^\d+$/.test(String(hdcRaw)) || Number(hdcRaw) < 0) {
+          throw new Error(
+            `Enter a valid non-negative handicap for ${player.name}.`,
+          );
+        }
+        const configuredMax =
+          String(player.gender ?? '').toLowerCase() === 'female'
+            ? Number(setup.ladies_maximum ?? 0)
+            : Number(setup.men_maximum ?? 0);
+        const hdc = handicapEnabled ? Number(hdcRaw) : 0;
+        if (!handicapEnabled && hdc !== 0) {
+          throw new Error(
+            'Handicap is disabled in League Setup. Set each player handicap to 0.',
+          );
+        }
+        if (
+          handicapEnabled &&
+          Number.isFinite(configuredMax) &&
+          hdc > configuredMax
+        ) {
+          throw new Error(
+            `${player.name}'s handicap exceeds the configured maximum of ${configuredMax}.`,
+          );
+        }
+        const scratch = playerGames.reduce((sum, value) => sum + value, 0);
+        rows.push({
+          match_id: match.match_id,
+          player_id: player.id,
+          week_number: String(weekNumber),
+          scratch,
+          hdc,
+          total_hdc: scratch + hdc * gamesPerWeek,
+          avg: player.avg ?? null,
+          team_id: team.id,
+          league_id: leagueId,
+          order_index: orderIndex + 1,
+          games: Object.fromEntries(
+            playerGames.map((value, index) => [`g${index + 1}`, value]),
+          ),
+          teamId,
+          playerKey: String(player.id),
+          _gameScores: playerGames,
+          _rankAverage: (() => {
+            const historyGames =
+              Number(player.historyGames ?? player.games ?? 0) || 0;
+            const historyScratch =
+              player.historyScratch !== undefined
+                ? Number(player.historyScratch) || 0
+                : (Number(player.avg ?? player.average) || 0) * historyGames;
+            return Math.round(
+              (historyScratch + scratch) / (historyGames + playerGames.length),
+            );
+          })(),
+        });
+      }
+    }
+
+    if (!preserveLineupOrder) {
+      // Manual score entry uses the recommended order: highest HDC, then average.
+      for (const teamId of Array.from(new Set(rows.map((row) => row.teamId)))) {
+        rows
+          .filter((row) => row.teamId === teamId)
+          .sort(
+            (left, right) =>
+              Number(right.hdc) - Number(left.hdc) ||
+              right._rankAverage - left._rankAverage,
+          )
+          .forEach((row, index) => {
+            row.order_index = index + 1;
+          });
+      }
+    }
+
+    const { data: existing, error: existingError } = await getHelper(
+      table.weeklyScore,
+      'id, team_id, player_id, order_index',
+    )
+      .eq('match_id', match.match_id)
+      .eq('league_id', leagueId);
+    if (existingError)
+      throw new Error(
+        `Unable to check existing scores: ${existingError.message}`,
+      );
+
+    const existingRows = (existing ?? []) as Array<Record<string, any>>;
+    const rowKey = (row: Record<string, any>) =>
+      `${row.team_id}:${row.player_id ?? `blind-${row.order_index ?? 1}`}`;
+    const desiredKeys = new Set(
+      rows.map(
+        (row) =>
+          `${row.team_id}:${row.player_id ?? `blind-${row.order_index}`}`,
+      ),
+    );
+    const staleIds = existingRows
+      .filter((row) => !desiredKeys.has(rowKey(row)))
+      .map((row) => row.id);
+    if (staleIds.length) {
+      const { error: childDeleteError } = await deleteHelper(
+        table.gameScore,
+      ).in('weekly_score_id', staleIds);
+      if (childDeleteError)
+        throw new Error(
+          `Unable to replace previous game scores: ${childDeleteError.message}`,
+        );
+      const { error: parentDeleteError } = await deleteHelper(
+        table.weeklyScore,
+      ).in('id', staleIds);
+      if (parentDeleteError)
+        throw new Error(
+          `Unable to replace previous weekly scores: ${parentDeleteError.message}`,
+        );
+    }
+
+    for (const row of rows) {
+      const {
+        teamId: _teamId,
+        playerKey: _playerKey,
+        _gameScores,
+        _rankAverage,
+        ...weeklyRow
+      } = row;
+      const existingRow = existingRows.find(
+        (candidate) =>
+          rowKey(candidate) ===
+          `${row.team_id}:${row.player_id ?? `blind-${row.order_index}`}`,
+      );
+      let weeklyScoreId: string | number;
+      if (existingRow) {
+        const { data, error } = await updateHelper(table.weeklyScore, {
+          ...weeklyRow,
+          updated_at: new Date().toISOString(),
+        })
+          .eq('id', existingRow.id)
+          .select('id')
+          .single();
+        if (error || !data)
+          throw new Error(
+            `Unable to update weekly score: ${error?.message ?? 'No score row returned.'}`,
+          );
+        weeklyScoreId = data.id;
+        const { error: deleteError } = await deleteHelper(table.gameScore).eq(
+          'weekly_score_id',
+          weeklyScoreId,
+        );
+        if (deleteError)
+          throw new Error(
+            `Unable to replace game scores: ${deleteError.message}`,
+          );
+      } else {
+        const { data, error } = await insertHelper(table.weeklyScore, {
+          ...weeklyRow,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        })
+          .select('id')
+          .single();
+        if (error || !data)
+          throw new Error(
+            `Unable to save weekly score: ${error?.message ?? 'No score row returned.'}`,
+          );
+        weeklyScoreId = data.id;
+      }
+      const gameRows = (_gameScores as number[]).map((score, index) => ({
+        weekly_score_id: weeklyScoreId,
+        game_number: index + 1,
+        score,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      }));
+      const { error: gameInsertError } = await insertHelper(
+        table.gameScore,
+        gameRows,
+      );
+      if (gameInsertError)
+        throw new Error(
+          `Unable to save game scores: ${gameInsertError.message}`,
+        );
+    }
+
+    const affectedPlayerIds = Array.from(
+      new Set(
+        rows
+          .map((row) => row.player_id)
+          .filter(
+            (id): id is string | number => id !== null && id !== undefined,
+          )
+          .map(String),
+      ),
+    );
+    if (affectedPlayerIds.length) {
+      const { data: playerWeeklyRows, error: playerWeeklyError } =
+        await getHelper(table.weeklyScore, 'id, player_id')
+          .eq('league_id', leagueId)
+          .in('player_id', affectedPlayerIds);
+      if (playerWeeklyError)
+        throw new Error(
+          `Unable to load player game history: ${playerWeeklyError.message}`,
+        );
+      const weeklyRows = (playerWeeklyRows ?? []) as unknown as Array<{
+        id: string | number;
+        player_id: string | number;
+      }>;
+      const playerByWeeklyId = new Map(
+        weeklyRows.map((row) => [String(row.id), String(row.player_id)]),
+      );
+      const weeklyIds = weeklyRows.map((row) => row.id);
+      if (weeklyIds.length) {
+        const { data: gameRows, error: gameRowsError } = await getHelper(
+          table.gameScore,
+          'weekly_score_id, score',
+        ).in('weekly_score_id', weeklyIds);
+        if (gameRowsError)
+          throw new Error(
+            `Unable to calculate player averages: ${gameRowsError.message}`,
+          );
+        const totals = new Map<string, { pins: number; games: number }>();
+        for (const gameRow of (gameRows ?? []) as unknown as Array<{
+          weekly_score_id: string | number;
+          score: number;
+        }>) {
+          const playerId = playerByWeeklyId.get(
+            String(gameRow.weekly_score_id),
+          );
+          if (!playerId) continue;
+          const current = totals.get(playerId) ?? { pins: 0, games: 0 };
+          current.pins += Number(gameRow.score) || 0;
+          current.games += 1;
+          totals.set(playerId, current);
+        }
+        for (const playerId of affectedPlayerIds) {
+          const total = totals.get(playerId);
+          if (!total || total.games === 0) continue;
+          const average = Math.round(total.pins / total.games);
+          const { error: playerUpdateError } = await updateHelper(
+            table.players,
+            {
+              average,
+              games: total.games,
+              updated_at: new Date().toISOString(),
+            },
+          )
+            .eq('id', playerId)
+            .eq('league_id', leagueId);
+          if (playerUpdateError)
+            throw new Error(
+              `Unable to update player average: ${playerUpdateError.message}`,
+            );
+          const { error: weeklyAvgError } = await updateHelper(
+            table.weeklyScore,
+            { avg: average },
+          )
+            .eq('match_id', match.match_id)
+            .eq('player_id', playerId)
+            .eq('league_id', leagueId);
+          if (weeklyAvgError)
+            throw new Error(
+              `Unable to save the average snapshot: ${weeklyAvgError.message}`,
+            );
+        }
+      }
+    }
+
+    await reloadMatchData(weekNumber, blockId);
+    if (showSuccessToast) toast.success('Match scores saved.');
+    return true;
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : 'Unable to save match scores.';
+    toast.error(message, errorToastStyle);
+    return false;
+  } finally {
+    setIsLoading(false);
   }
 };
 

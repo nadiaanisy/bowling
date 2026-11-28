@@ -206,11 +206,6 @@ export default function ScoreTable({
                           e.target.value,
                           setPlayerScores,
                           (nextScores) => {
-                            if (
-                              player.previousHdc !== null &&
-                              player.previousHdc !== undefined
-                            )
-                              return null;
                             const enteredGames = Array.from(
                               { length: gamesPerWeek },
                               (_, gameIndex) =>
@@ -222,6 +217,9 @@ export default function ScoreTable({
                                 score !== null,
                             );
                             if (!enteredGames.length) return null;
+                            const hasPreviousHandicap =
+                              player.previousHdc !== null &&
+                              player.previousHdc !== undefined;
                             const scratch =
                               Number(player.historyScratch ?? 0) +
                               enteredGames.reduce(
@@ -232,6 +230,15 @@ export default function ScoreTable({
                               Number(player.historyGames ?? 0) +
                               enteredGames.length;
                             const average = Math.round(scratch / games);
+                            // Preserve last week's HDC for normal averages, but
+                            // apply the league's low/high average boundaries.
+                            if (
+                              hasPreviousHandicap &&
+                              average > 140 &&
+                              average < 199
+                            ) {
+                              return null;
+                            }
                             return getScoreHandicapFromAverage(
                               average,
                               player.gender,

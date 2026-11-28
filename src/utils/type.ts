@@ -1,4 +1,8 @@
 import {
+Dispatch,
+SetStateAction
+} from 'react';
+import {
 LeagueMember,
 MatchData
 } from './interfaces';
@@ -71,4 +75,105 @@ export type BowlerCategory = 'graded' | 'open' | 'unclassified';
 export type PlayerProfileInput = {
   average: number | null;
   gender: string | null;
+};
+
+export type TeamStanding = {
+  id: string;
+  name: string;
+  matches: number;
+  wins: number;
+  points: number;
+  pins: number;
+};
+
+export type WeeklyStatistic = {
+  blockId: string;
+  blockNumber: number;
+  week: number;
+  matches: number;
+  completed: number;
+  totalPins: number;
+};
+
+export type BlockTeamPoints = {
+  blockId: string;
+  blockNumber: number;
+  teams: TeamStanding[];
+};
+
+export type LeagueStatistics = {
+  matches: MatchData[];
+  standings: TeamStanding[];
+  weekly: WeeklyStatistic[];
+  pointsByBlock: BlockTeamPoints[];
+};
+
+export type ScoreRecord = Record<string, any>;
+
+export type MatchPointsSummary = {
+  complete: boolean;
+  blindMatch: boolean;
+  team1: {
+    name: string;
+    teamGames: number;
+    teamOverall: number;
+    teamSeries: number;
+    individual: number;
+    bonuses: number;
+    peterson: number;
+    gamePoints: number[];
+    total: number;
+  };
+  team2: {
+    name: string;
+    teamGames: number;
+    teamOverall: number;
+    teamSeries: number;
+    individual: number;
+    bonuses: number;
+    peterson: number;
+    gamePoints: number[];
+    total: number;
+  };
+};
+
+export type HandicapCaps = { enabled: boolean; men: number; women: number };
+
+export type LeagueSetupFieldUpdaterOptions = {
+  key: string;
+  value: string | boolean;
+  previewMode: boolean;
+  groups: BlockSetupDialogGroup[][];
+  setPreviewHasChanges: (changed: boolean) => void;
+  setSavedSteps: Dispatch<SetStateAction<number[]>>;
+  setTouchedFields: Dispatch<SetStateAction<Record<string, boolean>>>;
+  setRejectedInputErrors: Dispatch<SetStateAction<Record<string, string>>>;
+  setValues: Dispatch<SetStateAction<Record<string, string | boolean>>>;
+};
+
+export type RecapPlayer = {
+  name: string;
+  handicap: number;
+  games: number[];
+  lineId: string;
+};
+
+export type RecapTeam = {
+  lane: number;
+  name: string;
+  players: RecapPlayer[];
+  expectedPoints: number | null;
+};
+
+export type ParsedRecap = {
+  date: string | null;
+  week: number | null;
+  teams: RecapTeam[];
+};
+
+export type RecapMatchMapping = {
+  matchIndex: number;
+  match: any;
+  team1: RecapTeam;
+  team2: RecapTeam;
 };

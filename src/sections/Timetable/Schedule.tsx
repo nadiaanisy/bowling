@@ -1,3 +1,7 @@
+import {
+useEffect,
+useState
+} from 'react';
 import { Row } from './Row';
 import {
   Card,
@@ -63,6 +67,8 @@ interface ScheduleProps {
   retryTimetable: () => Promise<void>;
   bulkDeleteDialogOpen: boolean;
   setBulkDeleteDialogOpen: (value: boolean) => void;
+  expectedMatchesPerWeek: number;
+  weeksPerBlock: number;
 }
 
 export function Schedule({
@@ -81,6 +87,8 @@ export function Schedule({
   retryTimetable,
   bulkDeleteDialogOpen,
   setBulkDeleteDialogOpen,
+  expectedMatchesPerWeek,
+  weeksPerBlock,
 }: ScheduleProps) {
   const getFilteredMatches = (blockId: string | number): MatchData[] => {
     const blockKey = `block${blockId}`;
@@ -225,6 +233,8 @@ export function Schedule({
               setDeletingMatch={setDeletingMatch}
               retryTimetable={retryTimetable}
               setBulkDeleteDialogOpen={setBulkDeleteDialogOpen}
+              expectedMatchesPerWeek={expectedMatchesPerWeek}
+              weeksPerBlock={weeksPerBlock}
             />
           </TabsContent>
         ))}
@@ -305,6 +315,8 @@ interface BlockScheduleProps {
   retryTimetable: () => Promise<void>;
 
   setBulkDeleteDialogOpen: (value: boolean) => void;
+  expectedMatchesPerWeek: number;
+  weeksPerBlock: number;
 }
 
 function BlockSchedule({
@@ -324,12 +336,40 @@ function BlockSchedule({
   retryTimetable,
 
   setBulkDeleteDialogOpen,
+  expectedMatchesPerWeek,
+  weeksPerBlock,
 }: BlockScheduleProps) {
+  const pageSize = 16;
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(filteredMatches.length / pageSize));
+  const paginatedMatches = filteredMatches.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  );
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [block.id, filterKey(filteredMatches)]);
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
   const allVisibleSelected =
-    filteredMatches.length > 0 &&
-    filteredMatches.every((match) =>
+    paginatedMatches.length > 0 &&
+    paginatedMatches.every((match) =>
       selectedMatchIds.some((id) => String(id) === String(match.match_id)),
     );
+  const scheduleByWeek = Array.from({ length: weeksPerBlock }, (_, index) => {
+    const weekNumber = index + 1;
+    const count = filteredMatches.filter(
+      (match) => match.week_number === weekNumber,
+    ).length;
+    return {
+      weekNumber,
+      count,
+      complete: expectedMatchesPerWeek > 0 && count >= expectedMatchesPerWeek,
+    };
+  });
+  const isFullyScheduled =
+    scheduleByWeek.length > 0 && scheduleByWeek.every((week) => week.complete);
 
   return (
     <Card>
@@ -359,6 +399,12 @@ function BlockSchedule({
       </CardHeader>
 
       <CardContent>
+        {isFullyScheduled ? (
+          <p className="mb-4 rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
+            All {weeksPerBlock} weeks are fully scheduled (
+            {expectedMatchesPerWeek} matches per week).
+          </p>
+        ) : null}
         {filteredMatches.length === 0 ? (
           <p className="text-center text-muted-foreground py-8">
             {totalMatches > 0
@@ -376,7 +422,7 @@ function BlockSchedule({
                     checked={allVisibleSelected}
                     onChange={(event) =>
                       toggleSelectAllMatches(
-                        filteredMatches,
+                        paginatedMatches,
                         event.target.checked,
                       )
                     }
@@ -404,7 +450,7 @@ function BlockSchedule({
             </TableHeader>
 
             <TableBody>
-              {filteredMatches.map((match) => (
+              {paginatedMatches.map((match) => (
                 <Row
                   leagueId={leagueId}
                   key={match.match_id}
@@ -421,7 +467,42 @@ function BlockSchedule({
             </TableBody>
           </Table>
         )}
+        {filteredMatches.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-400">
+            <span>
+              Showing {(currentPage - 1) * pageSize + 1}-
+              {Math.min(currentPage * pageSize, filteredMatches.length)} of{' '}
+              {filteredMatches.length} matches
+            </span>
+            {totalPages > 1 && (
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={currentPage <= 1}
+                  onClick={() => setCurrentPage((page) => page - 1)}
+                >
+                  Previous
+                </Button>
+                <span>
+                  Page {currentPage} of {totalPages}
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setCurrentPage((page) => page + 1)}
+                >
+                  Next
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
       </CardContent>
     </Card>
   );
 }
+
+const filterKey = (matches: MatchData[]) =>
+  matches.map((match) => String(match.match_id)).join(',');

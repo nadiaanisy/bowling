@@ -330,22 +330,88 @@ export const getAllMatchesGroupedByMatchAndBlock = async (
   leagueId: string | number,
 ): Promise<MatchesByBlock> => {
   try {
-    const [{ data, error }, { data: rawScheduleDates, error: datesError }] =
-      await Promise.all([
-        supabase.rpc('get_full_timetable', { p_league_id: leagueId }),
-        getHelper(table.timetable, 'id, scheduled_date, schedule_type').eq(
-          'league_id',
-          leagueId,
-        ),
-      ]);
+    const [
+      { data, error },
+      { data: rawScheduleDates, error: datesError },
+      { data: rawWeeklyScores, error: weeklyScoresError },
+      { data: rawPlayers, error: playersError },
+    ] = await Promise.all([
+      supabase.rpc('get_full_timetable', { p_league_id: leagueId }),
+      getHelper(
+        table.timetable,
+        'id, scheduled_date, schedule_type, points_source, recap_points',
+      ).eq('league_id', leagueId),
+      getHelper(
+        table.weeklyScore,
+        'id, match_id, player_id, week_number, scratch, hdc, total_hdc, avg, team_id, order_index, games',
+      ).eq('league_id', leagueId),
+      getHelper(table.players, 'id, name').eq('league_id', leagueId),
+    ]);
 
     if (error)
       throw new Error(`Error fetching full timetable: ${error.message}`);
     if (datesError)
       throw new Error(`Error fetching schedule dates: ${datesError.message}`);
+    if (weeklyScoresError)
+      throw new Error(
+        `Error fetching saved weekly scores: ${weeklyScoresError.message}`,
+      );
+    if (playersError)
+      throw new Error(
+        `Error fetching score player names: ${playersError.message}`,
+      );
     if (!data) {
       return {};
     }
+
+    const weeklyScores = (rawWeeklyScores ?? []) as unknown as Array<{
+      id: string | number;
+      match_id: string | number;
+      player_id: string | number | null;
+      week_number: string | number;
+      scratch: number | null;
+      hdc: number | null;
+      total_hdc: number | null;
+      avg: number | null;
+      team_id: string | number;
+      order_index: number | null;
+      games: Record<string, unknown> | string | null;
+    }>;
+    const weeklyScoreIds = weeklyScores.map((score) => score.id);
+    const { data: rawGameScores, error: gameScoresError } =
+      weeklyScoreIds.length
+        ? await getHelper(
+            table.gameScore,
+            'weekly_score_id, game_number, score',
+          ).in('weekly_score_id', weeklyScoreIds)
+        : { data: [], error: null };
+    if (gameScoresError)
+      throw new Error(
+        `Error fetching saved game scores: ${gameScoresError.message}`,
+      );
+    const gameScoresByWeeklyId = new Map<
+      string,
+      Array<{ game_number: number; score: number }>
+    >();
+    for (const game of (rawGameScores ?? []) as unknown as Array<{
+      weekly_score_id: string | number;
+      game_number: number;
+      score: number;
+    }>) {
+      const key = String(game.weekly_score_id);
+      gameScoresByWeeklyId.set(key, [
+        ...(gameScoresByWeeklyId.get(key) ?? []),
+        game,
+      ]);
+    }
+    const playerNames = new Map(
+      (
+        (rawPlayers ?? []) as unknown as Array<{
+          id: string | number;
+          name: string;
+        }>
+      ).map((player) => [String(player.id), player.name] as const),
+    );
 
     const scheduleDetailsById = new Map(
       (
@@ -353,6 +419,8 @@ export const getAllMatchesGroupedByMatchAndBlock = async (
           id: string | number;
           scheduled_date: string | null;
           schedule_type: 'regular' | 'pre_bowl' | 'post_bowl';
+          points_source: 'system' | 'recap';
+          recap_points: { team1?: number | null; team2?: number | null } | null;
         }>
       ).map((row) => [String(row.id), row] as const),
     );
@@ -376,6 +444,10 @@ export const getAllMatchesGroupedByMatchAndBlock = async (
           schedule_type:
             scheduleDetailsById.get(String(matchId))?.schedule_type ??
             'regular',
+          points_source:
+            scheduleDetailsById.get(String(matchId))?.points_source ?? 'system',
+          recap_points:
+            scheduleDetailsById.get(String(matchId))?.recap_points ?? null,
           lane: row.lane,
           hasScore: false,
           status: 'pending',
@@ -395,31 +467,61 @@ export const getAllMatchesGroupedByMatchAndBlock = async (
           },
         };
       }
-
-      const match = blocks[blockId][matchId];
-      const teamKey = row.score_team_id === row.team1_id ? 'team1' : 'team2';
-
-      // ✅ If score exists, push player and mark scoreEntered true
-      if (row.score_id) {
-        const player: PlayerScoreDetails = {
-          id: row.player_id,
-          name: row.player_name,
-          g1: row.g1,
-          g2: row.g2,
-          g3: row.g3,
-          scratch: row.scratch,
-          totalWHdc: row.total_hdc,
-          hdc: row.hdc,
-          avg: row.avg,
-        };
-
-        match[teamKey].players.push(player);
-        match[teamKey].totalHdc += row.total_hdc || 0;
-
-        // ✅ Mark team as having score
-        match[teamKey].scoreEntered = true;
-      }
     });
+
+    // Scores live in weekly_scores + game_scores, not in the timetable RPC result.
+    weeklyScores
+      .slice()
+      .sort(
+        (left, right) =>
+          Number(left.order_index ?? 0) - Number(right.order_index ?? 0),
+      )
+      .forEach((scoreRow) => {
+        const match = Object.values(blocks)
+          .flatMap((matches) => Object.values(matches))
+          .find(
+            (candidate) =>
+              String(candidate.match_id) === String(scoreRow.match_id),
+          );
+        if (!match) return;
+        const teamKey =
+          String(scoreRow.team_id) === String(match.team1.id)
+            ? 'team1'
+            : String(scoreRow.team_id) === String(match.team2.id)
+              ? 'team2'
+              : null;
+        if (!teamKey) return;
+        const team = match[teamKey];
+        team.scoreEntered = true;
+        team.totalHdc += Number(scoreRow.total_hdc) || 0;
+        if (scoreRow.player_id === null) return;
+
+        let games: Record<string, unknown> = {};
+        try {
+          games =
+            typeof scoreRow.games === 'string'
+              ? (JSON.parse(scoreRow.games) as Record<string, unknown>)
+              : (scoreRow.games ?? {});
+        } catch {
+          games = {};
+        }
+        for (const game of gameScoresByWeeklyId.get(String(scoreRow.id)) ??
+          []) {
+          games[`g${game.game_number}`] = game.score;
+        }
+        const player: PlayerScoreDetails = {
+          id: Number(scoreRow.player_id),
+          name:
+            playerNames.get(String(scoreRow.player_id)) ??
+            `Player ${scoreRow.player_id}`,
+          ...(games as Pick<PlayerScoreDetails, `g${number}`>),
+          scratch: Number(scoreRow.scratch) || 0,
+          totalWHdc: Number(scoreRow.total_hdc) || 0,
+          hdc: Number(scoreRow.hdc) || 0,
+          avg: scoreRow.avg == null ? undefined : Number(scoreRow.avg),
+        };
+        team.players.push(player);
+      });
 
     // ✅ Update hasScore for each match
     Object.values(blocks).forEach((matches) => {
@@ -442,6 +544,161 @@ export const getAllMatchesGroupedByMatchAndBlock = async (
       ? err
       : new Error('Unexpected error while fetching the timetable.');
   }
+};
+
+/* Returns only one block and week, with roster members available for score entry. */
+export const getAllMatchesDataByWeekAndBlock = async (
+  week: string | number,
+  blockId: string | number,
+  leagueId: string | number,
+): Promise<MatchData[]> => {
+  const [matchesByBlock, teams] = await Promise.all([
+    getAllMatchesGroupedByMatchAndBlock(leagueId),
+    getTeamsWithMembersByLeague(leagueId),
+  ]);
+  const membersByTeam = new Map(
+    teams.map((team) => [String(team.id), team.members ?? []] as const),
+  );
+  const visibleMatches = (matchesByBlock[`block${blockId}`] ?? []).filter(
+    (match) => Number(match.week_number) === Number(week),
+  );
+  const rosterPlayers = visibleMatches
+    .flatMap((match) => [match.team1, match.team2])
+    .flatMap((team) => membersByTeam.get(String(team.id)) ?? []);
+  const playerIds = Array.from(
+    new Set(rosterPlayers.map((player) => String(player.id))),
+  );
+  let historyByPlayer = new Map<
+    string,
+    { previousHdc: number | null; scratch: number; games: number }
+  >();
+  if (playerIds.length) {
+    const { data: weeklyData, error: weeklyError } = await getHelper(
+      table.weeklyScore,
+      'id, player_id, match_id, hdc, scratch, created_at',
+    )
+      .eq('league_id', leagueId)
+      .in('player_id', playerIds)
+      .order('created_at', { ascending: false });
+    if (weeklyError)
+      throw new Error(
+        `Unable to load previous player handicaps: ${weeklyError.message}`,
+      );
+    const weeklyRows = (weeklyData ?? []) as unknown as Array<{
+      id: string | number;
+      player_id: string | number;
+      match_id: string | number;
+      hdc: number | null;
+      scratch: number | null;
+      created_at: string;
+    }>;
+    const weeklyIds = weeklyRows.map((row) => row.id);
+    const gameTotals = new Map<string, { scratch: number; games: number }>();
+    if (weeklyIds.length) {
+      const { data: gameData, error: gameError } = await getHelper(
+        table.gameScore,
+        'weekly_score_id, score',
+      ).in('weekly_score_id', weeklyIds);
+      if (gameError)
+        throw new Error(
+          `Unable to load previous player games: ${gameError.message}`,
+        );
+      const weeklyPlayer = new Map(
+        weeklyRows.map((row) => [String(row.id), String(row.player_id)]),
+      );
+      for (const game of (gameData ?? []) as unknown as Array<{
+        weekly_score_id: string | number;
+        score: number;
+      }>) {
+        const playerId = weeklyPlayer.get(String(game.weekly_score_id));
+        if (!playerId) continue;
+        const total = gameTotals.get(playerId) ?? { scratch: 0, games: 0 };
+        total.scratch += Number(game.score) || 0;
+        total.games += 1;
+        gameTotals.set(playerId, total);
+      }
+    }
+    historyByPlayer = new Map(
+      playerIds.map((playerId) => {
+        const playerRows = weeklyRows.filter(
+          (row) => String(row.player_id) === playerId,
+        );
+        const previous = playerRows.find(
+          (row) =>
+            !visibleMatches.some(
+              (match) => String(match.match_id) === String(row.match_id),
+            ),
+        );
+        const totals = gameTotals.get(playerId) ?? { scratch: 0, games: 0 };
+        return [
+          playerId,
+          {
+            previousHdc: previous?.hdc == null ? null : Number(previous.hdc),
+            ...totals,
+          },
+        ];
+      }),
+    );
+  }
+  return visibleMatches.map((match) => {
+    const withRoster = (team: MatchData['team1']) => {
+      const roster = membersByTeam.get(String(team.id)) ?? [];
+      const sourcePlayers =
+        team.players.length > 0
+          ? team.players
+          : roster.map((member) => ({
+              id: Number(member.id),
+              name: member.name,
+              avg: member.average ?? undefined,
+              hdc: undefined,
+              gender: member.gender ?? null,
+            }));
+      return {
+        ...team,
+        players: sourcePlayers.map((player: any) => {
+          const member = roster.find(
+            (entry) => String(entry.id) === String(player.id),
+          );
+          const history = historyByPlayer.get(String(player.id));
+          return {
+            ...player,
+            gender: player.gender ?? member?.gender ?? null,
+            previousHdc: history?.previousHdc ?? null,
+            historyScratch:
+              (history?.games ?? 0) > 0
+                ? history!.scratch
+                : (Number(member?.average) || 0) * (Number(member?.games) || 0),
+            historyGames:
+              (history?.games ?? 0) > 0
+                ? history!.games
+                : Number(member?.games) || 0,
+          };
+        }),
+      };
+    };
+    return {
+      ...match,
+      team1: withRoster(match.team1),
+      team2: withRoster(match.team2),
+    };
+  });
+};
+
+/* Returns the distinct scheduled weeks for a block. */
+export const getWeeksByBlocks = async (
+  blockId: string | number,
+  leagueId: string | number,
+): Promise<number[]> => {
+  const { data, error } = await getHelper(table.timetable, 'week_number')
+    .eq('league_id', leagueId)
+    .eq('block_id', blockId)
+    .order('week_number', { ascending: true });
+  if (error)
+    throw new Error(`Unable to load scheduled weeks: ${error.message}`);
+  const rows = (data ?? []) as unknown as Array<{ week_number: number }>;
+  return Array.from(new Set(rows.map((row) => Number(row.week_number)))).filter(
+    (week) => Number.isSafeInteger(week) && week > 0,
+  );
 };
 
 /* Fetches handicap settings for a league, sorted by average in ascending order. */

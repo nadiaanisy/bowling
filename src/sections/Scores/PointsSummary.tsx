@@ -5,8 +5,10 @@ const formatPoints = (value: number) =>
 
 export default function PointsSummary({
   result,
+  source = 'system',
 }: {
   result: MatchPointsSummary;
+  source?: 'system' | 'recap';
 }) {
   if (!result.complete) {
     return (
@@ -23,7 +25,9 @@ export default function PointsSummary({
         <p className="text-xs text-slate-400">
           {result.blindMatch
             ? 'Blind scores are used for comparison; only the registered team can earn points. Peterson points are included when enabled.'
-            : 'Calculated from the saved League Setup rules.'}
+            : source === 'recap'
+              ? 'Official totals imported from the recap PDF.'
+              : 'Calculated from the saved League Setup rules.'}
         </p>
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -40,14 +44,16 @@ export default function PointsSummary({
                 {formatPoints(team.total)} pts
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">
-              Team games {formatPoints(team.teamGames)} · Overall{' '}
-              {formatPoints(team.teamOverall)} · Series{' '}
-              {formatPoints(team.teamSeries)} · Individual{' '}
-              {formatPoints(team.individual)} · Bonuses{' '}
-              {formatPoints(team.bonuses)} · Peterson{' '}
-              {formatPoints(team.peterson)}
-            </p>
+            {source !== 'recap' && (
+              <p className="mt-1 text-xs text-slate-400">
+                Team games {formatPoints(team.teamGames)} · Overall{' '}
+                {formatPoints(team.teamOverall)} · Series{' '}
+                {formatPoints(team.teamSeries)} · Individual{' '}
+                {formatPoints(team.individual)} · Bonuses{' '}
+                {formatPoints(team.bonuses)} · Peterson{' '}
+                {formatPoints(team.peterson)}
+              </p>
+            )}
           </div>
         ))}
       </div>

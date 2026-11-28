@@ -13,5 +13,6 @@ export const table = {
   teamActivity: 'team_activity',
   timetable: 'timetable',
   weeklyScore: 'weekly_scores',
+  gameScore: 'game_scores',
   handicapSettings: 'handicap_settings',
 };

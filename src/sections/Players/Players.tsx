@@ -1,4 +1,8 @@
 import {
+useEffect,
+useState
+} from 'react';
+import {
 PlayerRuleRow as Rule,
 PlayerStatCard as Stat
 } from './PlayerCards';
@@ -61,6 +65,7 @@ import {
 } from 'lucide-react';
 
 export default function Players() {
+  const [currentPage, setCurrentPage] = useState(1);
   const {
     selectedLeague,
     config,
@@ -119,6 +124,18 @@ export default function Players() {
     saveBulk,
     executePendingAction,
   } = usePlayersSection();
+  const pageSize = 16;
+  const totalPages = Math.max(1, Math.ceil(filteredPlayers.length / pageSize));
+  const paginatedPlayers = filteredPlayers.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  );
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [query, teamFilter, typeFilter, statusFilter, selectedLeague]);
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-5 text-slate-100">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -335,7 +352,7 @@ export default function Players() {
                     </td>
                   </tr>
                 ) : (
-                  filteredPlayers.map((p) => (
+                  paginatedPlayers.map((p) => (
                     <tr
                       key={p.id}
                       className="border-b border-white/[0.07] last:border-0 hover:bg-white/[0.025]"
@@ -440,10 +457,35 @@ export default function Players() {
               </tbody>
             </table>
             <p className="px-1 pt-3 text-xs text-slate-500">
-              Showing {filteredPlayers.length} of {players.length} players.
-              Bowler category is derived from player average and this league’s
-              open average threshold.
+              Showing{' '}
+              {filteredPlayers.length ? (currentPage - 1) * pageSize + 1 : 0}–
+              {Math.min(currentPage * pageSize, filteredPlayers.length)} of{' '}
+              {filteredPlayers.length} players. Bowler category is derived from
+              player average and this league’s open average threshold.
             </p>
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-2 px-1 pt-3">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={currentPage <= 1}
+                  onClick={() => setCurrentPage((page) => page - 1)}
+                >
+                  Previous
+                </Button>
+                <span className="text-xs text-slate-300">
+                  Page {currentPage} of {totalPages}
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setCurrentPage((page) => page + 1)}
+                >
+                  Next
+                </Button>
+              </div>
+            )}
           </div>
         </section>
         <aside className="min-w-0 space-y-4">

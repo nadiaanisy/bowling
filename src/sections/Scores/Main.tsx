@@ -11,6 +11,7 @@ import {
   getWeeksByBlocks,
   getHandicapSettings,
 } from '../../utils/api/get';
+import ImportRecapDialog from './ImportRecapDialog';
 import {
 Card,
 CardContent
@@ -311,22 +312,42 @@ export default function Scores() {
             Enter and manage scores for each week
           </p>
         </div>
-        <Button
-          variant="outline"
-          onClick={() => setScoresRefreshKey((key) => key + 1)}
-          disabled={
-            isLoadingSkeleton ||
-            !selectedLeague ||
-            !blockNumber ||
-            !weekInScores
-          }
-          className="shrink-0 gap-2 border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]"
-        >
-          <RefreshCw
-            className={`h-4 w-4 ${isLoadingSkeleton ? 'animate-spin' : ''}`}
+        <div className="flex shrink-0 items-center gap-2">
+          <ImportRecapDialog
+            selectedLeague={selectedLeague}
+            weekNumber={weekInScores}
+            blockId={blockNumber}
+            matches={scores}
+            gamesPerWeek={gamesPerWeek}
+            playersPerGame={playersPerGame}
+            blindScore={blindScore}
+            setupConfig={selectedLeagueData?.setup_config ?? {}}
+            onImported={(refreshed) => {
+              setScores(refreshed);
+              setSavedMatches(
+                refreshed.flatMap((match: any, index: number) =>
+                  match.hasScore ? [index] : [],
+                ),
+              );
+            }}
           />
-          Refresh
-        </Button>
+          <Button
+            variant="outline"
+            onClick={() => setScoresRefreshKey((key) => key + 1)}
+            disabled={
+              isLoadingSkeleton ||
+              !selectedLeague ||
+              !blockNumber ||
+              !weekInScores
+            }
+            className="gap-2 border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${isLoadingSkeleton ? 'animate-spin' : ''}`}
+            />
+            Refresh
+          </Button>
+        </div>
       </div>
 
       {scoresLoadError && (

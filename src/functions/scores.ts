@@ -244,26 +244,29 @@ export const calculateMatchPoints = (args: {
     }
   }
   if (complete) {
-    summaries.forEach((summary, index) => {
-      if (blindMatch) {
-        // The registered team keeps the full configured overall award against Blind.
-        if (!sides[index].blind)
-          summary.teamOverall = numeric('team_win_points');
-      } else {
-        // The recap awards one overall point to each regular team.
-        summary.teamOverall = numeric('team_win_points') / 2;
-      }
-    });
+    // Compare the complete series for regular and Blind matches alike. Blind
+    // supplies its configured score as the comparison, but never receives points.
+    const [left, right] = awardComparison(
+      sides[0].series,
+      sides[1].series,
+      numeric('team_win_points'),
+      () => {},
+    );
+    if (!sides[0].blind) summaries[0].teamOverall = left;
+    if (!sides[1].blind) summaries[1].teamOverall = right;
   }
-  if (complete && config.team_high_series === true) {
+  // Award the documented 1 point for the higher team series in regular and
+  // Blind matches. Blind is only a comparison score and cannot receive points.
+  // If both scheduled sides are Blind, there is no real team to award points to.
+  if (complete && !(sides[0].blind && sides[1].blind)) {
     const [left, right] = awardComparison(
       sides[0].series,
       sides[1].series,
       1,
       () => {},
     );
-    summaries[0].teamSeries += left;
-    summaries[1].teamSeries += right;
+    if (!sides[0].blind) summaries[0].teamSeries += left;
+    if (!sides[1].blind) summaries[1].teamSeries += right;
   }
 
   const gameWinPoints = numeric('game_win_points');
@@ -361,9 +364,9 @@ export const calculateMatchPoints = (args: {
     });
   }
 
-  // The official league rules award this bonus when a team's total result
-  // exceeds its cumulative player average. Blind matches must still apply
-  // that documented rule even if the optional setup toggle was left off.
+  // Compare scratch pinfall against the players' combined expected scratch
+  // average for this many games. Handicap is not scratch and must not make a
+  // team qualify for this bonus by itself.
   if (complete && (config.team_above_average === true || blindMatch)) {
     sides.forEach((side, index) => {
       const teamAverage = side.players.reduce((sum: number, player: any) => {
@@ -388,7 +391,7 @@ export const calculateMatchPoints = (args: {
           storedAverage > 0 ? storedAverage : historyAverage || currentAverage;
         return sum + average * gamesPerWeek;
       }, 0);
-      if (teamAverage > 0 && side.series > teamAverage)
+      if (teamAverage > 0 && side.scratchSeries > teamAverage)
         summaries[index].bonuses += 1;
     });
   }
@@ -421,6 +424,22 @@ export const calculateMatchPoints = (args: {
       summary.bonuses +
       summary.peterson;
   });
+  if (
+    match.points_source === 'recap' &&
+    match.recap_points &&
+    typeof match.recap_points === 'object'
+  ) {
+    (['team1', 'team2'] as const).forEach((key, index) => {
+      const recapTotal = Number(match.recap_points[key]);
+      if (
+        !sides[index].blind &&
+        Number.isFinite(recapTotal) &&
+        recapTotal >= 0
+      ) {
+        summaries[index].total = Math.round(recapTotal * 100) / 100;
+      }
+    });
+  }
   return { team1: summaries[0], team2: summaries[1], complete, blindMatch };
 };
 
@@ -788,6 +807,15 @@ export const getScoreHandicapFromAverage = (
   if (!enabled || setupConfig.calculation_method === 'No handicap') return 0;
   const normalizedGender = String(gender ?? '').toLowerCase();
   if (normalizedGender !== 'male' && normalizedGender !== 'female') return 0;
+  const maximum = Number(
+    normalizedGender === 'female'
+      ? setupConfig.ladies_maximum
+      : setupConfig.men_maximum,
+  );
+  if (average >= 199) return 0;
+  if (average <= 140) {
+    return Number.isFinite(maximum) && maximum >= 0 ? maximum : 0;
+  }
   const rule = settings
     .filter(
       (setting) =>
@@ -798,11 +826,6 @@ export const getScoreHandicapFromAverage = (
   if (!rule) return 0;
   const value =
     normalizedGender === 'female' ? rule.women_handicap : rule.men_handicap;
-  const maximum = Number(
-    normalizedGender === 'female'
-      ? setupConfig.ladies_maximum
-      : setupConfig.men_maximum,
-  );
   const handicap = Math.max(0, Number(value) || 0);
   return Number.isFinite(maximum) && maximum >= 0
     ? Math.min(handicap, maximum)
@@ -876,3 +899,4 @@ export const handleWeekChanged = (
   setScores([]);
   setActivePlayers({});
 };
+export type { MatchPointsSummary };

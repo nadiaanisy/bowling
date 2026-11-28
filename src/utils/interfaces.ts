@@ -130,6 +130,8 @@ export interface MatchData {
   team2: TeamData;
   match_id: number;
   status: 'completed' | 'pending';
+  points_source?: 'system' | 'recap';
+  recap_points?: { team1?: number | null; team2?: number | null } | null;
   block1?: MatchData[];
   block2?: MatchData[];
 }
@@ -152,6 +154,10 @@ export interface PlayerScoreDetails {
   hdc?: number;
   totalWHdc?: number;
   avg?: number;
+  gender?: string | null;
+  previousHdc?: number | null;
+  historyScratch?: number;
+  historyGames?: number;
 }
 
 export interface LeagueSummary {

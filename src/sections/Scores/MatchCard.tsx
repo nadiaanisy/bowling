@@ -214,7 +214,10 @@ export default function ScoreMatchCard({
                 setSavedMatches={setSavedMatches}
               />
             </div>
-            <PointsSummary result={pointSummary} />
+            <PointsSummary
+              result={pointSummary}
+              source={match.points_source === 'recap' ? 'recap' : 'system'}
+            />
           </CardContent>
         </AccordionContent>
       </Card>

@@ -1,0 +1,223 @@
+import { calculateMatchPoints } from './scores';
+import {
+LeagueStatistics,
+TeamStanding,
+WeeklyStatistic
+} from '../utils/type';
+import type {
+  LeagueBlock,
+  LeagueTeam,
+  MatchData,
+  MatchesByBlock,
+} from '../utils/interfaces';
+
+const isBlind = (team: { name?: string | null }) =>
+  String(team.name ?? '')
+    .trim()
+    .toLowerCase() === 'blind';
+
+/** Builds standings and weekly summaries from saved timetable and score data. */
+export function buildLeagueStatistics(
+  matchesByBlock: MatchesByBlock,
+  teams: LeagueTeam[],
+  blocks: LeagueBlock[],
+  setupConfig: Record<string, unknown>,
+  gamesPerWeek: number,
+  playersPerGame: number,
+): LeagueStatistics {
+  const matches = Object.values(matchesByBlock).flat();
+  const blockNumbers = new Map(
+    blocks.map((block) => [String(block.id), Number(block.number)]),
+  );
+  const standings = new Map<string, TeamStanding>();
+  teams
+    .filter((team) => team.name.trim().toLowerCase() !== 'blind')
+    .forEach((team) => {
+      standings.set(String(team.id), {
+        id: String(team.id),
+        name: team.name,
+        matches: 0,
+        wins: 0,
+        points: 0,
+        pins: 0,
+      });
+    });
+  const weeklyMap = new Map<string, WeeklyStatistic>();
+  const standingsByBlock = new Map<string, Map<string, TeamStanding>>();
+
+  matches.forEach((match) => {
+    const blockId = String(match.block_id);
+    const blockStandings =
+      standingsByBlock.get(blockId) ?? new Map<string, TeamStanding>();
+    teams
+      .filter((team) => team.name.trim().toLowerCase() !== 'blind')
+      .forEach((team) => {
+        if (!blockStandings.has(String(team.id)))
+          blockStandings.set(String(team.id), {
+            id: String(team.id),
+            name: team.name,
+            matches: 0,
+            wins: 0,
+            points: 0,
+            pins: 0,
+          });
+      });
+    standingsByBlock.set(blockId, blockStandings);
+    const week = Number(match.week_number);
+    const weekKey = `${blockId}:${week}`;
+    const weekly = weeklyMap.get(weekKey) ?? {
+      blockId,
+      blockNumber: blockNumbers.get(blockId) ?? (Number(blockId) || 0),
+      week,
+      matches: 0,
+      completed: 0,
+      totalPins: 0,
+    };
+    const team1Standing = isBlind(match.team1)
+      ? undefined
+      : standings.get(String(match.team1.id));
+    const team2Standing = isBlind(match.team2)
+      ? undefined
+      : standings.get(String(match.team2.id));
+    const blockTeam1 = isBlind(match.team1)
+      ? undefined
+      : blockStandings.get(String(match.team1.id));
+    const blockTeam2 = isBlind(match.team2)
+      ? undefined
+      : blockStandings.get(String(match.team2.id));
+
+    // Synthetic Blind fixtures are excluded from official schedule counts.
+    if (team1Standing || team2Standing) {
+      weekly.matches += 1;
+      if (team1Standing) team1Standing.matches += 1;
+      if (team2Standing) team2Standing.matches += 1;
+      if (blockTeam1) blockTeam1.matches += 1;
+      if (blockTeam2) blockTeam2.matches += 1;
+    }
+
+    if (match.status === 'completed') {
+      const totalForTeam = (team: MatchData['team1']) =>
+        team.players.reduce((total, player) => {
+          const scratch = Array.from(
+            { length: gamesPerWeek },
+            (_, index) => Number(player[`g${index + 1}`]) || 0,
+          ).reduce((sum, score) => sum + score, 0);
+          return total + scratch + (Number(player.hdc) || 0) * gamesPerWeek;
+        }, 0);
+      const points = calculateMatchPoints({
+        match: match as any,
+        matchIndex: 0,
+        gamesPerWeek,
+        activePlayers: [
+          {
+            team1: match.team1.players.map((player) => player.id),
+            team2: match.team2.players.map((player) => player.id),
+          },
+        ],
+        playerScores: [
+          {
+            team1: Object.fromEntries(
+              match.team1.players.map((player) => [
+                String(player.id),
+                {
+                  hdc: player.hdc ?? player.previousHdc ?? 0,
+                  ...Object.fromEntries(
+                    Array.from({ length: gamesPerWeek }, (_, index) => [
+                      `game${index + 1}`,
+                      player[`g${index + 1}`] ?? null,
+                    ]),
+                  ),
+                },
+              ]),
+            ),
+            team2: Object.fromEntries(
+              match.team2.players.map((player) => [
+                String(player.id),
+                {
+                  hdc: player.hdc ?? player.previousHdc ?? 0,
+                  ...Object.fromEntries(
+                    Array.from({ length: gamesPerWeek }, (_, index) => [
+                      `game${index + 1}`,
+                      player[`g${index + 1}`] ?? null,
+                    ]),
+                  ),
+                },
+              ]),
+            ),
+          },
+        ],
+        config: { ...setupConfig, players_per_game: playersPerGame },
+      });
+      const leftPins = totalForTeam(match.team1);
+      const rightPins = totalForTeam(match.team2);
+      weekly.completed += 1;
+      weekly.totalPins += leftPins + rightPins;
+      if (team1Standing) {
+        team1Standing.points += points.team1.total;
+        team1Standing.pins += leftPins;
+        if (blockTeam1) {
+          blockTeam1.points += points.team1.total;
+          blockTeam1.pins += leftPins;
+        }
+      }
+      if (team2Standing) {
+        team2Standing.points += points.team2.total;
+        team2Standing.pins += rightPins;
+        if (blockTeam2) {
+          blockTeam2.points += points.team2.total;
+          blockTeam2.pins += rightPins;
+        }
+      }
+      if (team1Standing && team2Standing) {
+        if (points.team1.total > points.team2.total) {
+          team1Standing.wins += 1;
+          if (blockTeam1) blockTeam1.wins += 1;
+        } else if (points.team2.total > points.team1.total) {
+          team2Standing.wins += 1;
+          if (blockTeam2) blockTeam2.wins += 1;
+        }
+      } else if (team1Standing || team2Standing) {
+        const regularTeam = team1Standing ?? team2Standing!;
+        const regularPoints = team1Standing
+          ? points.team1.total
+          : points.team2.total;
+        const blindTeamPoints = team1Standing
+          ? points.team2.total
+          : points.team1.total;
+        if (regularPoints > blindTeamPoints) {
+          regularTeam.wins += 1;
+          (team1Standing ? blockTeam1 : blockTeam2)!.wins += 1;
+        }
+      }
+    }
+    weeklyMap.set(weekKey, weekly);
+  });
+
+  return {
+    matches,
+    standings: Array.from(standings.values()).sort(
+      (left, right) =>
+        right.points - left.points ||
+        right.wins - left.wins ||
+        right.pins - left.pins ||
+        left.name.localeCompare(right.name),
+    ),
+    weekly: Array.from(weeklyMap.values()).sort(
+      (left, right) =>
+        left.blockNumber - right.blockNumber || left.week - right.week,
+    ),
+    pointsByBlock: Array.from(standingsByBlock.entries())
+      .map(([blockId, blockStandings]) => ({
+        blockId,
+        blockNumber: blockNumbers.get(blockId) ?? (Number(blockId) || 0),
+        teams: Array.from(blockStandings.values()).sort(
+          (left, right) =>
+            right.points - left.points ||
+            right.wins - left.wins ||
+            right.pins - left.pins ||
+            left.name.localeCompare(right.name),
+        ),
+      }))
+      .sort((left, right) => left.blockNumber - right.blockNumber),
+  };
+}

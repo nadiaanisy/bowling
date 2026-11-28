@@ -3,12 +3,14 @@ import { Provider } from './utils/provider';
 import { Button } from './components/button';
 import { Toaster } from './components/sooner';
 import Login from './sections/Login/Login';
+import Scores from './sections/Scores/Main';
 import Teams from './sections/Teams/Teams';
 import { navigationGroups } from './utils/constants/menu';
 import Players from './sections/Players/Players';
 import Handicap from './sections/Handicap/Handicap';
 import Landing from './sections/Landings/MainPage';
 import Dashboard from './sections/Dashboard/MainPage';
+import Statistics from './sections/Statistics/MainPage';
 import Timetable from './sections/Timetable/Timetable';
 import LeagueSelection from './sections/LeagueSelection/MainPage';
 import {
@@ -66,6 +68,10 @@ function AppContent() {
     switch (currentPage) {
       case 'timetable':
         return <Timetable />;
+      case 'scores':
+        return <Scores />;
+      case 'statistics':
+        return <Statistics />;
       case 'teams':
         return <Teams />;
       case 'players':
@@ -230,7 +236,9 @@ function AppContent() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1600px] px-4 py-7 sm:px-6 xl:px-9">
+        <main
+          className={`mx-auto w-full ${currentPage === 'scores' ? 'max-w-[1840px]' : 'max-w-[1600px]'} px-4 py-7 sm:px-6 xl:px-9`}
+        >
           {renderPage()}
         </main>
       </div>

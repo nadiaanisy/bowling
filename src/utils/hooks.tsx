@@ -29,11 +29,32 @@ import {
   LeagueMember,
   LeagueTeam,
   LeagueTeamWithMembers,
+  MatchData,
   MatchesByBlock,
   User,
 } from './interfaces';
 import { TEAM_PAGE_SIZE } from './constants/teams';
 import { initialLeagueSetupValues } from './constants/league';
+import {
+  SCORES_INITIAL_ACTIVE_PLAYERS,
+  SCORES_INITIAL_BLOCK_NUMBER,
+  SCORES_INITIAL_BLOCKS,
+  SCORES_INITIAL_LOADING,
+  SCORES_INITIAL_LOAD_ERROR,
+  SCORES_INITIAL_PLAYER_DIALOG_OPEN,
+  SCORES_INITIAL_PLAYER_TEAM_ID,
+  SCORES_INITIAL_PLAYER_NAME,
+  SCORES_INITIAL_PLAYER_TYPE,
+  SCORES_INITIAL_PLAYER_GENDER,
+  SCORES_INITIAL_PLAYER_CREATING,
+  SCORES_INITIAL_HANDICAP_SETTINGS,
+  SCORES_INITIAL_MATCHES,
+  SCORES_INITIAL_PLAYER_DROPDOWNS,
+  SCORES_INITIAL_PLAYER_SCORES,
+  SCORES_INITIAL_SAVED_MATCHES,
+  SCORES_INITIAL_WEEK,
+  SCORES_INITIAL_WEEKS,
+} from './constants/scores';
 import {
   PLAYER_DEFAULT_FILTERS,
   PLAYER_DEFAULT_STATUS,
@@ -317,10 +338,12 @@ export const usePlayersSection = () => {
     (player) => (player.status ?? 'active') === 'active',
   ).length;
   const gradedCount = players.filter(
-    (player) => getBowlerCategory(player.average, config) === 'graded',
+    (player) =>
+      getBowlerCategory(player.average, config, player.games) === 'graded',
   ).length;
   const openCount = players.filter(
-    (player) => getBowlerCategory(player.average, config) === 'open',
+    (player) =>
+      getBowlerCategory(player.average, config, player.games) === 'open',
   ).length;
   const rosterMax = positiveSetupNumber(
     config,
@@ -381,7 +404,6 @@ export const usePlayersSection = () => {
       rosterType,
       status,
       notes,
-      average,
       gender,
       setDialogOpen,
       resetForm,
@@ -718,6 +740,57 @@ export const useCustomHook = () => {
   >(null);
   const [archivedPlayersRefreshKey, setArchivedPlayersRefreshKey] = useState(0);
   const [playersDialogOpen, setPlayersDialogOpen] = useState(false);
+
+  /* Scores.tsx */
+  const [scoreBlockNumber, setScoreBlockNumber] = useState<number | null>(
+    SCORES_INITIAL_BLOCK_NUMBER,
+  );
+  const [scoreBlocksData, setScoreBlocksData] = useState<LeagueBlock[]>(
+    SCORES_INITIAL_BLOCKS,
+  );
+  const [weekInScores, setWeekInScores] = useState(SCORES_INITIAL_WEEK);
+  const [scores, setScores] = useState<MatchData[]>(SCORES_INITIAL_MATCHES);
+  const [weeksAvailable, setWeeksAvailable] =
+    useState<number[]>(SCORES_INITIAL_WEEKS);
+  const [activePlayers, setActivePlayers] = useState(
+    SCORES_INITIAL_ACTIVE_PLAYERS,
+  );
+  const [selectedPlayerDropdown, setSelectedPlayerDropdown] = useState(
+    SCORES_INITIAL_PLAYER_DROPDOWNS,
+  );
+  const [playerScores, setPlayerScores] = useState(
+    SCORES_INITIAL_PLAYER_SCORES,
+  );
+  const [savedMatches, setSavedMatches] = useState(
+    SCORES_INITIAL_SAVED_MATCHES,
+  );
+  const [isLoadingScores, setIsLoadingScores] = useState(
+    SCORES_INITIAL_LOADING,
+  );
+  const [scoresLoadError, setScoresLoadError] = useState(
+    SCORES_INITIAL_LOAD_ERROR,
+  );
+  const [scorePlayerDialogOpen, setScorePlayerDialogOpen] = useState(
+    SCORES_INITIAL_PLAYER_DIALOG_OPEN,
+  );
+  const [scorePlayerTeamId, setScorePlayerTeamId] = useState(
+    SCORES_INITIAL_PLAYER_TEAM_ID,
+  );
+  const [scorePlayerName, setScorePlayerName] = useState(
+    SCORES_INITIAL_PLAYER_NAME,
+  );
+  const [scorePlayerType, setScorePlayerType] = useState<
+    'regular' | 'substitute'
+  >(SCORES_INITIAL_PLAYER_TYPE);
+  const [scorePlayerGender, setScorePlayerGender] = useState(
+    SCORES_INITIAL_PLAYER_GENDER,
+  );
+  const [isCreatingScorePlayer, setIsCreatingScorePlayer] = useState(
+    SCORES_INITIAL_PLAYER_CREATING,
+  );
+  const [scoreHandicapSettings, setScoreHandicapSettings] = useState<
+    HandicapSetting[]
+  >(SCORES_INITIAL_HANDICAP_SETTINGS);
 
   /* Timetable.tsx */
   const [blocksData, setBlocksData] = useState<LeagueBlock[]>(
@@ -1247,6 +1320,44 @@ export const useCustomHook = () => {
     setArchivedPlayersRefreshKey,
     playersDialogOpen,
     setPlayersDialogOpen,
+
+    /* Scores.tsx */
+    scoreBlockNumber,
+    setScoreBlockNumber,
+    scoreBlocksData,
+    setScoreBlocksData,
+    weekInScores,
+    setWeekInScores,
+    scores,
+    setScores,
+    weeksAvailable,
+    setWeeksAvailable,
+    activePlayers,
+    setActivePlayers,
+    selectedPlayerDropdown,
+    setSelectedPlayerDropdown,
+    playerScores,
+    setPlayerScores,
+    savedMatches,
+    setSavedMatches,
+    isLoadingScores,
+    setIsLoadingScores,
+    scoresLoadError,
+    setScoresLoadError,
+    scorePlayerDialogOpen,
+    setScorePlayerDialogOpen,
+    scorePlayerTeamId,
+    setScorePlayerTeamId,
+    scorePlayerName,
+    setScorePlayerName,
+    scorePlayerType,
+    setScorePlayerType,
+    scorePlayerGender,
+    setScorePlayerGender,
+    isCreatingScorePlayer,
+    setIsCreatingScorePlayer,
+    scoreHandicapSettings,
+    setScoreHandicapSettings,
 
     /* Timetable.tsx */
     blocksData,

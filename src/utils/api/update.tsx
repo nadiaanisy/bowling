@@ -406,7 +406,6 @@ export const bulkTransferPlayersToTeam = async (
     const openThreshold = Number(setupConfig.open_average_threshold);
     const maxOpen = Number(setupConfig.open_bowlers_max);
     if (
-      setupConfig.allow_open_bowlers === true &&
       Number.isFinite(openThreshold) &&
       openThreshold > 0 &&
       Number.isSafeInteger(maxOpen) &&
@@ -438,12 +437,19 @@ export const bulkTransferPlayersToTeam = async (
         []) as unknown as Array<{ average: number | null }>;
       const movingOpenCount = movingPlayerRows.filter(
         (player) =>
-          player.average != null && Number(player.average) < openThreshold,
+          player.average != null && Number(player.average) >= openThreshold,
       ).length;
       const destinationOpenCount = destinationPlayerRows.filter(
         (player) =>
-          player.average != null && Number(player.average) < openThreshold,
+          player.average != null && Number(player.average) >= openThreshold,
       ).length;
+      if (setupConfig.allow_open_bowlers !== true && movingOpenCount > 0) {
+        toast.error(
+          'Open Bowlers are disabled in League Setup.',
+          errorToastStyle,
+        );
+        return [];
+      }
       if (destinationOpenCount + movingOpenCount > maxOpen) {
         toast.error(
           `The destination team has only ${Math.max(0, maxOpen - destinationOpenCount)} Open Bowler slot(s) remaining.`,
@@ -694,7 +700,7 @@ export const updatePlayerInTeam = async (
 
     const { data: existingPlayers, error: playersError } = await getHelper(
       table.players,
-      'id, name, average, archived_at',
+      'id, name, average, games, archived_at',
     )
       .eq('team_id', teamId)
       .eq('league_id', leagueId);
@@ -714,6 +720,7 @@ export const updatePlayerInTeam = async (
       id: string | number;
       name: string | null;
       average: number | null;
+      games: number | null;
       archived_at: string | null;
     }>;
 
@@ -731,7 +738,6 @@ export const updatePlayerInTeam = async (
       return null;
     }
 
-    const threshold = Number(setupConfig.open_average_threshold);
     const currentPlayer = playersForDuplicateCheck.find(
       (player) => String(player.id) === String(playerId),
     );
@@ -740,20 +746,31 @@ export const updatePlayerInTeam = async (
         ? (currentPlayer?.average ?? null)
         : values.average;
     // Keep average optional until it can be derived from recorded games.
-    if (getBowlerCategory(effectiveAverage, setupConfig) === 'open') {
+    if (
+      getBowlerCategory(effectiveAverage, setupConfig, currentPlayer?.games) ===
+      'open'
+    ) {
+      if (setupConfig.allow_open_bowlers !== true) {
+        toast.error(
+          'Open Bowlers are disabled in League Setup.',
+          errorToastStyle,
+        );
+        return null;
+      }
       const maximumOpen = Number(setupConfig.open_bowlers_max);
       if (Number.isSafeInteger(maximumOpen) && maximumOpen >= 0) {
         const existingPlayerRows = (existingPlayers ?? []) as unknown as Array<{
           id: string | number;
           average: number | null;
+          games: number | null;
           archived_at: string | null;
         }>;
         const otherOpenPlayers = existingPlayerRows.filter(
           (player) =>
             String(player.id) !== String(playerId) &&
             !player.archived_at &&
-            player.average != null &&
-            Number(player.average) < threshold,
+            getBowlerCategory(player.average, setupConfig, player.games) ===
+              'open',
         ).length;
         if (otherOpenPlayers >= maximumOpen) {
           toast.error(
