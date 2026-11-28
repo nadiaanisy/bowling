@@ -156,7 +156,6 @@ export async function savePlayerRecord(args: {
   rosterType: PlayerRosterType;
   status: string;
   notes: string;
-  average: string;
   gender: string;
   setDialogOpen: (open: boolean) => void;
   resetForm: () => void;
@@ -175,7 +174,6 @@ export async function savePlayerRecord(args: {
     rosterType,
     status,
     notes,
-    average,
     gender,
     setDialogOpen,
     resetForm,
@@ -188,13 +186,6 @@ export async function savePlayerRecord(args: {
   }
   if (rosterType === 'substitute' && config.allow_substitutes !== true) {
     toast.error('Substitute players are disabled in League Setup.');
-    return;
-  }
-  let parsedAverage: number | null;
-  try {
-    parsedAverage = parseAverageInput(average);
-  } catch (error) {
-    toast.error(error instanceof Error ? error.message : 'Invalid average.');
     return;
   }
   const target = teams.find((team) => String(team.id) === teamId);
@@ -243,7 +234,6 @@ export async function savePlayerRecord(args: {
           type: rosterType,
           status,
           notes: notes.trim(),
-          average: parsedAverage,
           gender: gender || null,
         },
       );
@@ -262,7 +252,7 @@ export async function savePlayerRecord(args: {
       toast.success('Player updated.');
     } else {
       const added = await addPlayerToTeam(name, teamId, leagueId, rosterType, {
-        average: parsedAverage,
+        average: 0,
         gender: gender || null,
       });
       if (!added) return;
@@ -439,21 +429,38 @@ export async function runPlayerActions(args: {
 export function getBowlerCategory(
   average: number | null | undefined,
   setupConfig: Record<string, unknown>,
+  gamesPlayed?: number | null,
 ): BowlerCategory {
   if (
     average === null ||
     average === undefined ||
-    !Number.isFinite(Number(average))
+    !Number.isFinite(Number(average)) ||
+    (gamesPlayed !== undefined &&
+      gamesPlayed !== null &&
+      Number(gamesPlayed) < 1) ||
+    ((gamesPlayed === undefined || gamesPlayed === null) &&
+      Number(average) === 0)
   ) {
     return 'unclassified';
   }
 
   const threshold = Number(setupConfig.open_average_threshold);
+  const configuredGames = Number(setupConfig.games_for_average);
+  const minimumGames =
+    Number.isSafeInteger(configuredGames) && configuredGames > 0
+      ? configuredGames
+      : 1;
   if (
-    setupConfig.allow_open_bowlers === true &&
+    gamesPlayed !== undefined &&
+    gamesPlayed !== null &&
+    Number(gamesPlayed) < minimumGames
+  ) {
+    return 'unclassified';
+  }
+  if (
     Number.isFinite(threshold) &&
     threshold > 0 &&
-    Number(average) < threshold
+    Number(average) >= threshold
   ) {
     return 'open';
   }
@@ -475,7 +482,7 @@ export function parseAverageInput(value: string): number | null {
 
 export function parseBulkPlayerLines(value: string): Array<{
   name: string;
-  average: number | null;
+  average: number;
   gender: string | null;
 }> {
   const rows = value
@@ -483,23 +490,20 @@ export function parseBulkPlayerLines(value: string): Array<{
     .map((line) => line.trim())
     .filter(Boolean);
   return rows.map((row, index) => {
-    const [rawName, rawAverage = '', rawGender = ''] = row
+    const [rawName, rawGender = '', extra] = row
       .split('|')
       .map((part) => part.trim());
     if (!rawName)
       throw new Error(`Line ${index + 1}: player name is required.`);
-    let average: number | null;
-    try {
-      average = parseAverageInput(rawAverage);
-    } catch {
+    if (extra !== undefined) {
       throw new Error(
-        `Line ${index + 1}: average must be a whole number of 0 or higher.`,
+        `Line ${index + 1}: use Name | Gender. Average is calculated from saved game scores.`,
       );
     }
     const gender = rawGender.toLocaleLowerCase();
     if (gender && !['male', 'female'].includes(gender)) {
       throw new Error(`Line ${index + 1}: gender must be Male or Female.`);
     }
-    return { name: rawName, average, gender: gender || null };
+    return { name: rawName, average: 0, gender: gender || null };
   });
 }

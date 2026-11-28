@@ -32,6 +32,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '../../components/alert-dialog';
+import { formatAverage } from '../../functions/formatAverage';
 import {
   PLAYER_CARD_CLASS as cardClass,
   PLAYER_INPUT_CLASS as inputClass,
@@ -89,8 +90,6 @@ export default function Players() {
     setStatus,
     notes,
     setNotes,
-    average,
-    setAverage,
     gender,
     setGender,
     bulkNames,
@@ -365,22 +364,22 @@ export default function Players() {
                       </td>
                       <td className="px-3 py-3 text-slate-300">{p.teamName}</td>
                       <td className="px-3 py-3">
-                        {p.average == null ? (
-                          <span className="text-slate-500">
-                            Awaiting game average
+                        <span className="inline-flex items-center gap-2">
+                          <span className="font-medium text-white">
+                            {formatAverage(p.average ?? 0)}
                           </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-2">
-                            <span className="font-medium text-white">
-                              {p.average}
-                            </span>
+                          {Number(p.games ?? 0) > 0 ? (
                             <span
-                              className={`rounded-full px-2 py-0.5 text-xs capitalize ${getBowlerCategory(p.average, config) === 'open' ? 'bg-blue-500/15 text-blue-200' : 'bg-violet-500/15 text-violet-200'}`}
+                              className={`rounded-full px-2 py-0.5 text-xs capitalize ${getBowlerCategory(p.average, config, p.games) === 'open' ? 'bg-blue-500/15 text-blue-200' : 'bg-violet-500/15 text-violet-200'}`}
                             >
-                              {getBowlerCategory(p.average, config)}
+                              {getBowlerCategory(p.average, config, p.games)}
                             </span>
-                          </span>
-                        )}
+                          ) : (
+                            <span className="text-xs text-slate-500">
+                              No games yet
+                            </span>
+                          )}
+                        </span>
                       </td>
                       <td className="px-3 py-3">
                         <span className="rounded-full bg-violet-500/15 px-2.5 py-1 text-xs capitalize text-violet-200">
@@ -486,7 +485,11 @@ export default function Players() {
             />
             <Rule
               label="Open bowler threshold"
-              value={threshold !== null ? `${threshold} average` : 'Not set'}
+              value={
+                threshold !== null
+                  ? `${formatAverage(threshold)} average`
+                  : 'Not set'
+              }
             />
             <Rule
               label="Minimum players to start"
@@ -509,9 +512,8 @@ export default function Players() {
           <section className={`${cardClass} p-4`}>
             <h2 className="font-semibold text-white">Roster readiness</h2>
             <p className="mb-3 mt-1 text-xs text-slate-400">
-              Roster counts compared with league limits. Players without a
-              recorded average remain unclassified until game results are
-              available.
+              Roster counts compared with league limits. Players with no
+              recorded games remain unclassified until Scores are saved.
             </p>
             {teams.length ? (
               <div className="max-h-72 space-y-2 overflow-y-auto overscroll-contain pr-2">
@@ -521,14 +523,18 @@ export default function Players() {
                   ).length;
                   const members = team.members.filter((p) => !p.archived_at);
                   const gradedCount = members.filter(
-                    (p) => getBowlerCategory(p.average, config) === 'graded',
+                    (p) =>
+                      getBowlerCategory(p.average, config, p.games) ===
+                      'graded',
                   ).length;
                   const openCount = members.filter(
-                    (p) => getBowlerCategory(p.average, config) === 'open',
+                    (p) =>
+                      getBowlerCategory(p.average, config, p.games) === 'open',
                   ).length;
                   const unclassifiedCount = members.filter(
                     (p) =>
-                      getBowlerCategory(p.average, config) === 'unclassified',
+                      getBowlerCategory(p.average, config, p.games) ===
+                      'unclassified',
                   ).length;
                   const full = rosterMax !== null && count >= rosterMax;
                   const tooManyOpen = openMax !== null && openCount > openMax;
@@ -599,7 +605,10 @@ export default function Players() {
           }
         }}
       >
-        <DialogContent className="fixed left-1/2 top-1/2 max-h-[90vh] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto border-violet-300/20 bg-[#15121c] text-slate-100">
+        <DialogContent
+          className="max-w-auto max-h-[90vh] overflow-hidden rounded-md border top-[25%] md:top-[20%] left-auto md:left-[35%]"
+          onPointerDownOutside={(event) => event.preventDefault()}
+        >
           <DialogHeader>
             <DialogTitle>
               {editing
@@ -682,21 +691,21 @@ export default function Players() {
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="player-average">Bowling average</Label>
-                  <Input
-                    id="player-average"
-                    type="number"
-                    min="0"
-                    step="1"
-                    inputMode="numeric"
-                    value={average}
-                    onChange={(event) => setAverage(event.target.value)}
-                    placeholder="e.g. 185"
-                    className="border-white/10 bg-[#0b0912]"
-                  />
+                  <Label htmlFor="player-average-display">
+                    Bowling average
+                  </Label>
+                  <div
+                    id="player-average-display"
+                    className="rounded-lg border border-white/10 bg-[#0b0912] px-3 py-2.5 text-sm text-slate-300"
+                  >
+                    {formatAverage(editing ? (editing.average ?? 0) : 0)}
+                    <span className="ml-2 text-xs text-slate-500">
+                      Read only
+                    </span>
+                  </div>
                   <p className="text-xs text-slate-500">
-                    Optional. The average can be filled from game results when
-                    available.
+                    Starts at 0. Calculated from saved Scores: total pins
+                    divided by recorded games, rounded to a whole pin.
                   </p>
                 </div>
                 <div className="space-y-2">
@@ -721,14 +730,12 @@ export default function Players() {
                     rows={6}
                     value={bulkNames}
                     onChange={(e) => setBulkNames(e.target.value)}
-                    placeholder={
-                      'John Doe | 185 | Female\nJane Smith | 210 | Male'
-                    }
+                    placeholder={'John Doe | Female\nJane Smith | Male'}
                     className="max-h-[200px] resize-none overflow-y-auto"
                   />
                   <p className="text-sm text-muted-foreground">
-                    One player per line: Name | Average | Gender. Average and
-                    gender are optional until known.
+                    One player per line: Name | Gender. Gender is optional;
+                    average starts at 0 and is calculated from saved Scores.
                   </p>
                 </div>
               </TabsContent>
