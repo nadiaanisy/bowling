@@ -51,14 +51,24 @@ export const navigationGroups: NavigationGroup[] = [
         icon: CalendarDays,
         available: true,
       },
-      { id: 'scores', label: 'Scores', icon: Trophy },
+      {
+        id: 'scores',
+        label: 'Scores',
+        icon: Trophy,
+        available: true,
+      },
       { id: 'settings', label: 'Settings', icon: Settings2 },
     ],
   },
   {
     label: 'Insights',
     items: [
-      { id: 'statistics', label: 'Statistics', icon: BarChart3 },
+      {
+        id: 'statistics',
+        label: 'Statistics',
+        icon: BarChart3,
+        available: true,
+      },
       { id: 'analytics', label: 'Analytics', icon: Activity },
       { id: 'forecast', label: 'Forecast', icon: TrendingUp },
     ],

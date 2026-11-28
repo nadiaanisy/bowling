@@ -52,7 +52,7 @@ export const leagueSetupFieldHelp: Record<string, string> = {
   open_bowlers_per_week:
     'The maximum number of open bowlers from one team who may bowl in a week.',
   allow_open_bowlers:
-    'Allow bowlers without an established league average to join.',
+    'Allow bowlers whose average meets or exceeds the Open Bowler threshold.',
   open_average_threshold:
     'The average at or above which a bowler is treated as open.',
   minimum_players_start:
