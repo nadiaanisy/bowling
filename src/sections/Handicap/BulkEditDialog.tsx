@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '../../components/dialog';
+import { formatAverage } from '../../functions/formatAverage';
 
 interface BulkEditDialogProps {
   open: boolean;
@@ -114,7 +115,7 @@ export function BulkEditDialog({
               <tbody>
                 {rules.map((rule) => (
                   <tr key={rule.id} className="border-t">
-                    <td className="px-3 py-2">{rule.average}</td>
+                    <td className="px-3 py-2">{formatAverage(rule.average)}</td>
                     <td className="px-3 py-2">Men's / Women's</td>
                     <td className="px-3 py-2">
                       {rule.men_handicap ?? '—'} / {rule.women_handicap ?? '—'}

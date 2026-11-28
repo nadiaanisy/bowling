@@ -10,6 +10,7 @@ import { Input } from '../../components/input';
 import { Label } from '../../components/label';
 import { Button } from '../../components/button';
 import { useHandicap } from '../../functions/handicap';
+import { formatAverage } from '../../functions/formatAverage';
 import { Save } from 'lucide-react';
 
 interface MaximumHandicapProps {
@@ -66,7 +67,11 @@ export function MaximumHandicap({ leagueId }: MaximumHandicapProps) {
             <div>
               <dt className="text-xs text-muted-foreground">Base average</dt>
               <dd className="mt-0.5 font-medium">
-                {settingText(setup.base_average)}
+                {setup.base_average === null ||
+                setup.base_average === undefined ||
+                setup.base_average === ''
+                  ? 'Not configured'
+                  : formatAverage(setup.base_average)}
               </dd>
             </div>
             <div>

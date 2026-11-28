@@ -8,6 +8,7 @@ import {
 } from '../../components/table';
 import { HandicapSetting } from '../../utils/interfaces';
 import { Button } from '../../components/button';
+import { formatAverage } from '../../functions/formatAverage';
 import {
 Pencil,
 Trash2
@@ -125,7 +126,7 @@ export function HandicapTable({
                     />
                   </TableCell>
                   <TableCell className="px-4 py-2 text-center align-middle font-medium tabular-nums">
-                    {rule.average}
+                    {formatAverage(rule.average)}
                   </TableCell>
                   <TableCell className="px-4 py-2 text-center align-middle tabular-nums">
                     {rule.men_handicap}

@@ -1,6 +1,6 @@
 import {
-  ChangeEvent,
-  FormEvent
+ChangeEvent,
+FormEvent
 } from 'react';
 import { Label } from '../../components/label';
 import type { HandicapImportPreview } from '../../utils/interfaces';
@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '../../components/dialog';
+import { formatAverage } from '../../functions/formatAverage';
 
 interface BulkAddDialogProps {
   open: boolean;
@@ -146,7 +147,11 @@ export function BulkAddDialog({
                     {preview.rows.map((row) => (
                       <tr key={row.rowNumber} className="border-t align-top">
                         <td className="px-3 py-2">{row.rowNumber}</td>
-                        <td className="px-3 py-2">{row.averageText || '—'}</td>
+                        <td className="px-3 py-2">
+                          {row.average !== null
+                            ? formatAverage(row.average)
+                            : row.averageText || '—'}
+                        </td>
                         <td className="px-3 py-2">
                           {row.menHandicapText || '—'}
                         </td>

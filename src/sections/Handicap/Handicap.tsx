@@ -33,6 +33,7 @@ import {
 } from '../../utils/constants/handicap';
 import { undoHandicapChange } from '../../utils/api/undoHandicapChange';
 import { toast } from 'sonner';
+import { RefreshCw } from 'lucide-react';
 
 interface HandicapProps {
   leagueId: string | number | null;
@@ -361,20 +362,35 @@ export default function Handicap({ leagueId }: HandicapProps) {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <HandicapHeader />
-        <HandicapActions
-          leagueSelected={leagueId !== null}
-          selectedCount={handicap.selectedRuleIds.length}
-          isSaving={handicap.isSaving}
-          isLoading={handicap.isLoading}
-          historyLoading={historyLoading}
-          onAddSingle={handicap.openAddDialog}
-          onBulkAdd={handicap.openBulkDialog}
-          onBulkDelete={() => handicap.setBulkDeleteDialogOpen(true)}
-          onBulkEdit={handicap.openBulkEdit}
-          onExportRules={exportRulesCsv}
-          onExportHistory={exportHistoryCsv}
-          onExportBackup={exportJsonBackup}
-        />
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+          <Button
+            variant="outline"
+            onClick={() => {
+              void Promise.all([handicap.loadRules(), refreshHistory()]);
+            }}
+            disabled={handicap.isLoading || historyLoading || leagueId === null}
+            className="gap-2 border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${handicap.isLoading || historyLoading ? 'animate-spin' : ''}`}
+            />
+            Refresh
+          </Button>
+          <HandicapActions
+            leagueSelected={leagueId !== null}
+            selectedCount={handicap.selectedRuleIds.length}
+            isSaving={handicap.isSaving}
+            isLoading={handicap.isLoading}
+            historyLoading={historyLoading}
+            onAddSingle={handicap.openAddDialog}
+            onBulkAdd={handicap.openBulkDialog}
+            onBulkDelete={() => handicap.setBulkDeleteDialogOpen(true)}
+            onBulkEdit={handicap.openBulkEdit}
+            onExportRules={exportRulesCsv}
+            onExportHistory={exportHistoryCsv}
+            onExportBackup={exportJsonBackup}
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">

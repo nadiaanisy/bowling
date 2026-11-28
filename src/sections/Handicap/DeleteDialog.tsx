@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '../../components/dialog';
+import { formatAverage } from '../../functions/formatAverage';
 
 interface DeleteDialogProps {
   singleOpen: boolean;
@@ -72,7 +73,8 @@ export function DeleteDialog({
             <DialogTitle>Delete Handicap</DialogTitle>
             <DialogDescription>
               Are you sure you want to delete the handicap rule for average{' '}
-              <strong>{ruleToDelete?.average}</strong>? This cannot be undone.
+              <strong>{formatAverage(ruleToDelete?.average)}</strong>? This
+              cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-6">
