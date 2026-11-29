@@ -1,3 +1,4 @@
+import type { TimetableImportDialogState } from '../type';
 import type {
   Lane,
   LeagueBlock,
@@ -18,6 +19,19 @@ export const TIMETABLE_INITIAL_MATCH_FORM = {
   team1: '',
   team2: '',
   lane: '',
+};
+
+export const TIMETABLE_INITIAL_IMPORT_STATE: TimetableImportDialogState = {
+  open: false,
+  fileName: '',
+  matches: [],
+  sessionDate: '',
+  weekNumber: '',
+  blockId: '',
+  scheduleType: 'regular',
+  isReading: false,
+  isSaving: false,
+  error: '',
 };
 
 export const TIMETABLE_SCHEDULE_TYPES = [

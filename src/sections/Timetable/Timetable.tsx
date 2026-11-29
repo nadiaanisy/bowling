@@ -16,6 +16,7 @@ import {
 Card,
 CardContent
 } from '../../components/card';
+import { ImportLaneAssignment } from './ImportLaneAssignment';
 import { Button } from '../../components/button';
 import { Skeleton } from '../../components/skeleton';
 import {
@@ -295,17 +296,31 @@ export default function Timetable() {
             Manage match schedules for each block
           </p>
         </div>
-        <Button
-          variant="outline"
-          onClick={retryTimetable}
-          disabled={isLoadingTimetable || selectedLeague === null}
-          className="shrink-0 gap-2 border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]"
-        >
-          <RefreshCw
-            className={`h-4 w-4 ${isLoadingTimetable ? 'animate-spin' : ''}`}
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+          <ImportLaneAssignment
+            leagueId={selectedLeague}
+            blocks={blocksData}
+            currentBlockId={blockNumber}
+            teams={timetableTeams}
+            lanes={lanes}
+            matches={matches}
+            commencementDate={commencementDate}
+            maxWeeksPerBlock={maxWeeksPerBlock}
+            setupConfig={setupConfig}
+            retryTimetable={retryTimetable}
           />
-          Refresh
-        </Button>
+          <Button
+            variant="outline"
+            onClick={retryTimetable}
+            disabled={isLoadingTimetable || selectedLeague === null}
+            className="shrink-0 gap-2 border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${isLoadingTimetable ? 'animate-spin' : ''}`}
+            />
+            Refresh
+          </Button>
+        </div>
       </div>
 
       {/* LOAD ERROR */}

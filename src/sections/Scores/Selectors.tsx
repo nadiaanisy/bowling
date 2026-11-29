@@ -27,6 +27,7 @@ type ScoreSelectorsProps = {
   setWeekInScores: any;
   setScores: any;
   setActivePlayers: any;
+  disabled?: boolean;
 };
 
 export default function ScoreSelectors({
@@ -38,6 +39,7 @@ export default function ScoreSelectors({
   setWeekInScores,
   setScores,
   setActivePlayers,
+  disabled = false,
 }: ScoreSelectorsProps) {
   return (
     <Card>
@@ -52,6 +54,7 @@ export default function ScoreSelectors({
           <div className="space-y-2">
             <Label htmlFor="block-select">Block</Label>
             <Select
+              disabled={disabled}
               value={blockNumber?.toString() ?? ''}
               onValueChange={(v) =>
                 handleBlockChanged(
@@ -88,7 +91,7 @@ export default function ScoreSelectors({
                   setActivePlayers,
                 )
               }
-              disabled={!blockNumber || weeksAvailable.length === 0}
+              disabled={disabled || !blockNumber || weeksAvailable.length === 0}
             >
               <SelectTrigger id="week">
                 <SelectValue placeholder="Select week" />

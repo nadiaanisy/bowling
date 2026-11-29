@@ -168,6 +168,78 @@ export const getSuggestedSessionDate = (
   return suggestedDate.toISOString().slice(0, 10);
 };
 
+/** Suggests the week for an imported session using actual dates already in that block. */
+export const getWeekForScheduleDate = (
+  sessionDate: string,
+  blockMatches: MatchData[],
+  commencementDate: string,
+  blockOrderNumber: number | null,
+  maxWeeksPerBlock: number | null,
+): number => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(sessionDate)) return 1;
+  const datedMatches = blockMatches.filter((match) => match.scheduled_date);
+  const sameDate = datedMatches.filter(
+    (match) => match.scheduled_date === sessionDate,
+  );
+  if (sameDate.length)
+    return Math.min(...sameDate.map((match) => Number(match.week_number)));
+
+  const previousMatches = datedMatches.filter(
+    (match) => String(match.scheduled_date) < sessionDate,
+  );
+  if (previousMatches.length) {
+    const previousDate = previousMatches.reduce(
+      (latest, match) =>
+        String(match.scheduled_date) > latest
+          ? String(match.scheduled_date)
+          : latest,
+      '',
+    );
+    const previousWeek = Math.max(
+      ...previousMatches
+        .filter((match) => match.scheduled_date === previousDate)
+        .map((match) => Number(match.week_number)),
+    );
+    return previousWeek + 1;
+  }
+
+  const nextMatches = datedMatches.filter(
+    (match) => String(match.scheduled_date) > sessionDate,
+  );
+  if (nextMatches.length) {
+    const nextDate = nextMatches.reduce(
+      (earliest, match) =>
+        String(match.scheduled_date) < earliest
+          ? String(match.scheduled_date)
+          : earliest,
+      '9999-12-31',
+    );
+    return Math.max(
+      1,
+      Math.min(
+        ...nextMatches
+          .filter((match) => match.scheduled_date === nextDate)
+          .map((match) => Number(match.week_number)),
+      ) - 1,
+    );
+  }
+
+  if (!commencementDate) return 1;
+  const offsetWeeks =
+    blockOrderNumber && maxWeeksPerBlock
+      ? (blockOrderNumber - 1) * maxWeeksPerBlock
+      : 0;
+  const firstBlockDate = new Date(`${commencementDate}T00:00:00Z`);
+  firstBlockDate.setUTCDate(firstBlockDate.getUTCDate() + offsetWeeks * 7);
+  const importedDate = new Date(`${sessionDate}T00:00:00Z`);
+  return Math.max(
+    1,
+    Math.floor(
+      (importedDate.getTime() - firstBlockDate.getTime()) / 604800000,
+    ) + 1,
+  );
+};
+
 export const handleAddMatch = async (
   event: FormEvent,
   creatingMatch: boolean,

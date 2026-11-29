@@ -40,6 +40,8 @@ type ScoreMatchCardProps = {
   onAddPlayer: (team: any) => void;
   setupConfig: Record<string, unknown>;
   handicapSettings: HandicapSetting[];
+  savingMatchIndex: number | null;
+  setSavingMatchIndex: (index: number | null) => void;
 };
 
 export default function ScoreMatchCard({
@@ -64,7 +66,11 @@ export default function ScoreMatchCard({
   onAddPlayer,
   setupConfig,
   handicapSettings,
+  savingMatchIndex,
+  setSavingMatchIndex,
 }: ScoreMatchCardProps) {
+  const isSaving = savingMatchIndex === index;
+  const isSavingScores = savingMatchIndex !== null;
   const team1 = match.team1;
   const team2 = match.team2;
   const scoringConfig = { ...setupConfig, players_per_game: playersPerGame };
@@ -128,7 +134,10 @@ export default function ScoreMatchCard({
   return (
     <AccordionItem value={`match-${index}`} className="border rounded-lg">
       <Card>
-        <AccordionTrigger className="px-6 py-4 hover:no-underline">
+        <AccordionTrigger
+          disabled={isSavingScores}
+          className="px-6 py-4 hover:no-underline"
+        >
           <div className="flex items-center justify-between w-full pr-4">
             <div className="flex items-center gap-4">
               <span>{team1.name}</span>
@@ -169,6 +178,7 @@ export default function ScoreMatchCard({
                 teamPoints={pointSummary.team1}
                 setupConfig={setupConfig}
                 handicapSettings={handicapSettings}
+                disabled={isSavingScores}
                 winningGames={individualGameWinners.team1}
                 playerPoints={individualPlayerPoints.team1}
               />
@@ -191,6 +201,7 @@ export default function ScoreMatchCard({
                 teamPoints={pointSummary.team2}
                 setupConfig={setupConfig}
                 handicapSettings={handicapSettings}
+                disabled={isSavingScores}
                 winningGames={individualGameWinners.team2}
                 playerPoints={individualPlayerPoints.team2}
               />
@@ -212,6 +223,9 @@ export default function ScoreMatchCard({
                 setPlayerScores={setPlayerScores}
                 setScores={setScores}
                 setSavedMatches={setSavedMatches}
+                isSaving={isSaving}
+                isSavingScores={isSavingScores}
+                setSavingMatchIndex={setSavingMatchIndex}
               />
             </div>
             <PointsSummary

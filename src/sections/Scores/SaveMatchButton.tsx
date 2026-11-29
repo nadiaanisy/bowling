@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { addMatchResults } from '../../utils/api/add';
 import { getAllMatchesDataByWeekAndBlock } from '../../utils/api/get';
 import { handleGetActivePlayersForTeam } from '../../functions/scores';
@@ -19,6 +18,9 @@ type SaveMatchButtonProps = {
   setPlayerScores: any;
   setScores: any;
   setSavedMatches: any;
+  isSaving: boolean;
+  isSavingScores: boolean;
+  setSavingMatchIndex: (index: number | null) => void;
 };
 
 export default function SaveMatchButton({
@@ -36,8 +38,10 @@ export default function SaveMatchButton({
   setPlayerScores,
   setScores,
   setSavedMatches,
+  isSaving,
+  isSavingScores,
+  setSavingMatchIndex,
 }: SaveMatchButtonProps) {
-  const [isSaving, setIsSaving] = useState(false);
   const team1 = match.team1;
   const team2 = match.team2;
 
@@ -85,7 +89,8 @@ export default function SaveMatchButton({
   return (
     <Button
       onClick={async () => {
-        setIsSaving(true);
+        if (isSavingScores) return;
+        setSavingMatchIndex(index);
         try {
           const saved = await addMatchResults(
             index,
@@ -122,12 +127,16 @@ export default function SaveMatchButton({
           );
           if (saved) setSavedMatches((prev: number[]) => [...prev, index]);
         } finally {
-          setIsSaving(false);
+          setSavingMatchIndex(null);
         }
       }}
       hidden={isHidden}
-      disabled={!canSave || isSaving}
-      className={!canSave || isSaving ? 'opacity-50 cursor-not-allowed' : ''}
+      disabled={!canSave || isSavingScores || isSaving}
+      className={
+        !canSave || isSavingScores || isSaving
+          ? 'opacity-50 cursor-not-allowed'
+          : ''
+      }
       title={
         !canSave
           ? team1IsBlind || team2IsBlind

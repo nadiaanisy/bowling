@@ -16,6 +16,7 @@ import {
 sql_query,
 table
 } from '../constants/db';
+import { getScoreHandicapFromAverage } from '../../functions/scores';
 import { catchError } from '../../functions/toasts';
 import { supabase } from '../supabase/supabaseClient';
 import { getHelper } from '../supabase/supabaseHelper';
@@ -343,7 +344,7 @@ export const getAllMatchesGroupedByMatchAndBlock = async (
       ).eq('league_id', leagueId),
       getHelper(
         table.weeklyScore,
-        'id, match_id, player_id, week_number, scratch, hdc, total_hdc, avg, team_id, order_index, games',
+        'id, match_id, player_id, week_number, scratch, hdc, next_handicap, total_hdc, avg, team_id, order_index, games',
       ).eq('league_id', leagueId),
       getHelper(table.players, 'id, name').eq('league_id', leagueId),
     ]);
@@ -371,6 +372,7 @@ export const getAllMatchesGroupedByMatchAndBlock = async (
       week_number: string | number;
       scratch: number | null;
       hdc: number | null;
+      next_handicap: number | null;
       total_hdc: number | null;
       avg: number | null;
       team_id: string | number;
@@ -575,7 +577,7 @@ export const getAllMatchesDataByWeekAndBlock = async (
   if (playerIds.length) {
     const { data: weeklyData, error: weeklyError } = await getHelper(
       table.weeklyScore,
-      'id, player_id, match_id, hdc, scratch, created_at',
+      'id, player_id, match_id, week_number, hdc, next_handicap, scratch, created_at',
     )
       .eq('league_id', leagueId)
       .in('player_id', playerIds)
@@ -588,12 +590,35 @@ export const getAllMatchesDataByWeekAndBlock = async (
       id: string | number;
       player_id: string | number;
       match_id: string | number;
+      week_number: string | number;
       hdc: number | null;
+      next_handicap: number | null;
       scratch: number | null;
       created_at: string;
     }>;
+    const [
+      { data: handicapRules, error: handicapRulesError },
+      { data: leagueRules, error: leagueRulesError },
+    ] = await Promise.all([
+      getHelper(table.handicapSettings, 'average, men_handicap, women_handicap')
+        .eq('league_id', leagueId)
+        .order('average', { ascending: true }),
+      supabase
+        .from(table.leagues)
+        .select('setup_config')
+        .eq('id', leagueId)
+        .maybeSingle(),
+    ]);
+    if (handicapRulesError || leagueRulesError)
+      throw new Error(
+        `Unable to load handicap rules: ${(handicapRulesError ?? leagueRulesError)?.message}`,
+      );
+    const setupConfig = (leagueRules?.setup_config ?? {}) as Record<
+      string,
+      unknown
+    >;
     const weeklyIds = weeklyRows.map((row) => row.id);
-    const gameTotals = new Map<string, { scratch: number; games: number }>();
+    const gamesByWeeklyId = new Map<string, number[]>();
     if (weeklyIds.length) {
       const { data: gameData, error: gameError } = await getHelper(
         table.gameScore,
@@ -603,19 +628,15 @@ export const getAllMatchesDataByWeekAndBlock = async (
         throw new Error(
           `Unable to load previous player games: ${gameError.message}`,
         );
-      const weeklyPlayer = new Map(
-        weeklyRows.map((row) => [String(row.id), String(row.player_id)]),
-      );
       for (const game of (gameData ?? []) as unknown as Array<{
         weekly_score_id: string | number;
         score: number;
       }>) {
-        const playerId = weeklyPlayer.get(String(game.weekly_score_id));
-        if (!playerId) continue;
-        const total = gameTotals.get(playerId) ?? { scratch: 0, games: 0 };
-        total.scratch += Number(game.score) || 0;
-        total.games += 1;
-        gameTotals.set(playerId, total);
+        const key = String(game.weekly_score_id);
+        gamesByWeeklyId.set(key, [
+          ...(gamesByWeeklyId.get(key) ?? []),
+          Number(game.score) || 0,
+        ]);
       }
     }
     historyByPlayer = new Map(
@@ -623,18 +644,46 @@ export const getAllMatchesDataByWeekAndBlock = async (
         const playerRows = weeklyRows.filter(
           (row) => String(row.player_id) === playerId,
         );
-        const previous = playerRows.find(
-          (row) =>
-            !visibleMatches.some(
-              (match) => String(match.match_id) === String(row.match_id),
-            ),
+        const previous = playerRows
+          .filter((row) => Number(row.week_number) < Number(week))
+          .sort(
+            (left, right) =>
+              Number(right.week_number) - Number(left.week_number) ||
+              new Date(right.created_at).getTime() -
+                new Date(left.created_at).getTime(),
+          )[0];
+        const priorRows = playerRows.filter(
+          (row) => Number(row.week_number) < Number(week),
         );
-        const totals = gameTotals.get(playerId) ?? { scratch: 0, games: 0 };
+        const priorGames = priorRows.flatMap(
+          (row) => gamesByWeeklyId.get(String(row.id)) ?? [],
+        );
+        const priorAverage = priorGames.length
+          ? Math.round(
+              priorGames.reduce((sum, score) => sum + score, 0) /
+                priorGames.length,
+            )
+          : 0;
+        const playerGender = rosterPlayers.find(
+          (player) => String(player.id) === playerId,
+        )?.gender;
+        const calculatedNextHandicap = getScoreHandicapFromAverage(
+          priorAverage,
+          playerGender,
+          (handicapRules ?? []) as unknown as HandicapSetting[],
+          setupConfig,
+        );
         return [
           playerId,
           {
-            previousHdc: previous?.hdc == null ? null : Number(previous.hdc),
-            ...totals,
+            previousHdc:
+              previous == null
+                ? null
+                : previous.next_handicap != null
+                  ? Number(previous.next_handicap)
+                  : calculatedNextHandicap,
+            scratch: priorGames.reduce((sum, score) => sum + score, 0),
+            games: priorGames.length,
           },
         ];
       }),
@@ -663,6 +712,9 @@ export const getAllMatchesDataByWeekAndBlock = async (
           return {
             ...player,
             gender: player.gender ?? member?.gender ?? null,
+            // Per-week score history is authoritative. The player profile's
+            // next_handicap may already belong to a later week (or still be
+            // its default 0), so don't let it overwrite the historical value.
             previousHdc: history?.previousHdc ?? null,
             historyScratch:
               (history?.games ?? 0) > 0
@@ -756,7 +808,7 @@ export const getTeamsWithMembersByLeague = async (
   try {
     const { data, error } = await getHelper(
       table.teams,
-      'id, name, league_id, notes, created_at, updated_at, members:players!players_team_id_fkey(id, name, team_id, league_id, type, status, average, games, gender, notes, position, created_at, updated_at, archived_at)',
+      'id, name, league_id, notes, created_at, updated_at, members:players!players_team_id_fkey(id, name, team_id, league_id, type, status, average, games, next_handicap, gender, notes, position, created_at, updated_at, archived_at)',
     )
       .eq('league_id', leagueId)
       .is('archived_at', null)

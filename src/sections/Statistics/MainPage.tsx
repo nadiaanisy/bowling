@@ -439,7 +439,7 @@ export default function Statistics() {
                   <th className="px-3 py-3 text-right">Matches</th>
                   <th className="px-3 py-3 text-right">Wins</th>
                   <th className="px-3 py-3 text-right">Points</th>
-                  <th className="px-3 py-3 text-right">Pins + HDC</th>
+                  <th className="px-3 py-3 text-right">Total (Pins + HDC)</th>
                 </tr>
               </thead>
               <tbody>

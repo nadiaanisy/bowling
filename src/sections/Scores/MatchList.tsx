@@ -23,6 +23,8 @@ type ScoresMatchListProps = {
   onAddPlayer: (team: any) => void;
   setupConfig: Record<string, unknown>;
   handicapSettings: HandicapSetting[];
+  savingMatchIndex: number | null;
+  setSavingMatchIndex: (index: number | null) => void;
 };
 
 export default function ScoresMatchList({
@@ -45,6 +47,8 @@ export default function ScoresMatchList({
   onAddPlayer,
   setupConfig,
   handicapSettings,
+  savingMatchIndex,
+  setSavingMatchIndex,
 }: ScoresMatchListProps) {
   return (
     <div className="space-y-4 mt-10">
@@ -80,6 +84,8 @@ export default function ScoresMatchList({
             onAddPlayer={onAddPlayer}
             setupConfig={setupConfig}
             handicapSettings={handicapSettings}
+            savingMatchIndex={savingMatchIndex}
+            setSavingMatchIndex={setSavingMatchIndex}
           />
         ))}
       </Accordion>

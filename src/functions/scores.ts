@@ -65,20 +65,137 @@ export const createPlayerFromScores = async (args: {
   }
 };
 
-/** Orders the bowling lineup by highest handicap, then highest average. */
+/** Places ungraded new bowlers first, then highest handicap; tied handicaps use lower average first. */
 export const sortPlayersByLineupRank = <T extends Record<string, any>>(
   players: T[],
 ): T[] =>
   [...players].sort((left, right) => {
+    const leftIsNew = Number(left.historyGames ?? left.games ?? 0) <= 0;
+    const rightIsNew = Number(right.historyGames ?? right.games ?? 0) <= 0;
+    if (leftIsNew !== rightIsNew) return leftIsNew ? -1 : 1;
     const handicapDifference =
       Number(right.hdc ?? right.previousHdc ?? 0) -
       Number(left.hdc ?? left.previousHdc ?? 0);
     if (handicapDifference !== 0) return handicapDifference;
     return (
-      Number(right.avg ?? right.average ?? 0) -
-      Number(left.avg ?? left.average ?? 0)
+      Number(left.avg ?? left.average ?? 0) -
+      Number(right.avg ?? right.average ?? 0)
     );
   });
+
+/** Uses the same live, sorted player order as the score table for H2H pairing. */
+export const getScoringOrderPlayers = (args: {
+  match: ScoreRecord;
+  matchIndex: number;
+  teamNumber: 1 | 2;
+  activePlayers: ScoreRecord;
+  playerScores: ScoreRecord;
+  gamesPerWeek: number;
+}) => {
+  const {
+    match,
+    matchIndex,
+    teamNumber,
+    activePlayers,
+    playerScores,
+    gamesPerWeek,
+  } = args;
+  const team = match[`team${teamNumber}`];
+  const teamKey = `team${teamNumber}`;
+  const isSaved = Boolean(team?.scoreEntered);
+  const ids: Array<string | number> = isSaved
+    ? (team.players ?? []).map((player: any) => player.id)
+    : (activePlayers?.[matchIndex]?.[teamKey] ?? []);
+  const players = ids
+    .map((id) =>
+      (team.players ?? []).find(
+        (player: any) => String(player.id) === String(id),
+      ),
+    )
+    .filter(Boolean)
+    .map((player: any) => {
+      const entered = playerScores?.[matchIndex]?.[teamKey]?.[player.id] ?? {};
+      const gameValues = Array.from(
+        { length: gamesPerWeek },
+        (_, index) => entered[`game${index + 1}`] ?? player[`g${index + 1}`],
+      );
+      const complete = gameValues.every(
+        (score) => score !== undefined && score !== null && score !== '',
+      );
+      const currentGames = gameValues.filter(
+        (score) => score !== undefined && score !== null && score !== '',
+      );
+      const priorGames = Number(player.historyGames ?? 0) || 0;
+      const totalGames = priorGames + (complete ? currentGames.length : 0);
+      const average =
+        totalGames > 0
+          ? Number(
+              (
+                ((Number(player.historyScratch) || 0) +
+                  (complete
+                    ? currentGames.reduce<number>(
+                        (sum, score) => sum + Number(score),
+                        0,
+                      )
+                    : 0)) /
+                totalGames
+              ).toFixed(2),
+            )
+          : Number(player.avg ?? player.average ?? 0) || 0;
+      return {
+        ...player,
+        hdc: Number(entered.hdc ?? player.previousHdc ?? player.hdc ?? 0) || 0,
+        avg: complete
+          ? average
+          : Number(player.avg ?? player.average ?? 0) || 0,
+        _scoreEntryComplete: complete,
+      };
+    });
+  const manualOrder = Boolean(
+    activePlayers?.[matchIndex]?.[`${teamKey}ManualOrder`],
+  );
+  if (isSaved || manualOrder) return players;
+  const ranked = sortPlayersByLineupRank(players);
+  return ranked.sort(
+    (left: any, right: any) =>
+      Number(Boolean(right._scoreEntryComplete)) -
+      Number(Boolean(left._scoreEntryComplete)),
+  );
+};
+
+/** Reorders a team's selected players and locks that match's explicit lineup order. */
+export const reorderMatchLineup = (
+  matchIndex: number,
+  teamNumber: 1 | 2,
+  draggedPlayerId: string | number,
+  targetPlayerId: string | number,
+  setActivePlayers: (update: (current: ScoreRecord) => ScoreRecord) => void,
+) => {
+  if (String(draggedPlayerId) === String(targetPlayerId)) return;
+  const teamKey = `team${teamNumber}`;
+  setActivePlayers((current) => {
+    const match = current[matchIndex];
+    const currentIds: Array<string | number> = match?.[teamKey] ?? [];
+    const fromIndex = currentIds.findIndex(
+      (id) => String(id) === String(draggedPlayerId),
+    );
+    const toIndex = currentIds.findIndex(
+      (id) => String(id) === String(targetPlayerId),
+    );
+    if (fromIndex < 0 || toIndex < 0) return current;
+    const reordered = [...currentIds];
+    const [movedPlayer] = reordered.splice(fromIndex, 1);
+    reordered.splice(toIndex, 0, movedPlayer);
+    return {
+      ...current,
+      [matchIndex]: {
+        ...(match ?? {}),
+        [teamKey]: reordered,
+        [`${teamKey}ManualOrder`]: true,
+      },
+    };
+  });
+};
 
 /** Calculates head-to-head points from the league's setup_config scoring rules. */
 export const calculateMatchPoints = (args: {
@@ -105,8 +222,6 @@ export const calculateMatchPoints = (args: {
         .toLowerCase() === 'blind';
     const blindPlayerCount = Math.max(1, Number(config.players_per_game) || 1);
     const blindScore = Math.max(0, Number(config.blind_score) || 0);
-    const ids: Array<string | number> =
-      activePlayers?.[matchIndex]?.[teamKey(teamNumber)] ?? [];
     const players = blind
       ? Array.from({ length: blindPlayerCount }, (_, index) => ({
           id: `blind-${index + 1}`,
@@ -115,15 +230,14 @@ export const calculateMatchPoints = (args: {
           avg: blindScore,
           isBlindPlayer: true,
         }))
-      : sortPlayersByLineupRank(
-          ids
-            .map((id) =>
-              (team.players ?? []).find(
-                (player: any) => String(player.id) === String(id),
-              ),
-            )
-            .filter(Boolean),
-        );
+      : getScoringOrderPlayers({
+          match,
+          matchIndex,
+          teamNumber,
+          activePlayers,
+          playerScores,
+          gamesPerWeek,
+        });
     let complete = blind || players.length > 0;
     const gameScores = players.map((player: any) => {
       if (blind) {
@@ -480,18 +594,14 @@ export const getIndividualGameWinners = (args: {
         ),
       }));
     }
-    const ids: Array<string | number> = team?.scoreEntered
-      ? (team.players ?? []).map((player: any) => player.id)
-      : (activePlayers?.[matchIndex]?.[teamKey(teamNumber)] ?? []);
-    return sortPlayersByLineupRank(
-      ids
-        .map((id) =>
-          (team.players ?? []).find(
-            (player: any) => String(player.id) === String(id),
-          ),
-        )
-        .filter(Boolean),
-    );
+    return getScoringOrderPlayers({
+      match,
+      matchIndex,
+      teamNumber,
+      activePlayers,
+      playerScores,
+      gamesPerWeek,
+    });
   });
   const winners: Record<'team1' | 'team2', Record<string, boolean[]>> = {
     team1: {},
@@ -562,9 +672,6 @@ export const calculateIndividualPlayerPoints = (args: {
         .toLowerCase() === 'blind';
     const blindPlayerCount = Math.max(1, Number(config.players_per_game) || 1);
     const blindScore = Math.max(0, Number(config.blind_score) || 0);
-    const ids: Array<string | number> = team?.scoreEntered
-      ? (team.players ?? []).map((player: any) => player.id)
-      : (activePlayers?.[matchIndex]?.[teamKey(teamNumber)] ?? []);
     const players = blind
       ? Array.from({ length: blindPlayerCount }, (_, index) => ({
           id: `blind-${index + 1}`,
@@ -573,15 +680,14 @@ export const calculateIndividualPlayerPoints = (args: {
           avg: blindScore,
           isBlindPlayer: true,
         }))
-      : sortPlayersByLineupRank(
-          ids
-            .map((id) =>
-              (team.players ?? []).find(
-                (player: any) => String(player.id) === String(id),
-              ),
-            )
-            .filter(Boolean),
-        );
+      : getScoringOrderPlayers({
+          match,
+          matchIndex,
+          teamNumber,
+          activePlayers,
+          playerScores,
+          gamesPerWeek,
+        });
     return players.map((player: any) => {
       if (blind) {
         return {
@@ -649,11 +755,9 @@ export const handleGetActivePlayersForTeam = (
   const ids: Array<string | number> =
     activePlayers?.[matchIndex]?.[teamKey(teamNumber)] ?? [];
   const players: any[] = team?.players ?? [];
-  return sortPlayersByLineupRank(
-    ids
-      .map((id) => players.find((player) => String(player.id) === String(id)))
-      .filter(Boolean),
-  );
+  return ids
+    .map((id) => players.find((player) => String(player.id) === String(id)))
+    .filter(Boolean);
 };
 
 export const handleGetAvailablePlayers = (
@@ -720,7 +824,6 @@ export const handleScoreChange = (
       const automaticHandicap = calculateAutoHandicap(nextPlayer);
       if (automaticHandicap !== null)
         nextPlayer.hdc = String(automaticHandicap);
-      else delete nextPlayer.hdc;
     }
     return {
       ...current,

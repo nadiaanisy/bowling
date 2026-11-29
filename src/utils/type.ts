@@ -110,6 +110,27 @@ export type LeagueStatistics = {
 
 export type ScoreRecord = Record<string, any>;
 
+export type LaneAssignmentMatch = {
+  lane: string;
+  team1Name: string;
+  team2Name: string;
+  team1Id: string;
+  team2Id: string;
+};
+
+export type TimetableImportDialogState = {
+  open: boolean;
+  fileName: string;
+  matches: LaneAssignmentMatch[];
+  sessionDate: string;
+  weekNumber: string;
+  blockId: string;
+  scheduleType: 'regular' | 'pre_bowl' | 'post_bowl';
+  isReading: boolean;
+  isSaving: boolean;
+  error: string;
+};
+
 export type MatchPointsSummary = {
   complete: boolean;
   blindMatch: boolean;

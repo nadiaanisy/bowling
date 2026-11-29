@@ -1,3 +1,4 @@
+import type { LaneAssignmentMatch } from '../type';
 import {
   HandicapSetting,
   League,
@@ -7,6 +8,7 @@ import {
 } from '../interfaces';
 import { recordTeamActivity } from './teamArchive';
 import { table } from '../constants/db';
+import { getScoreHandicapFromAverage } from '../../functions/scores';
 import { catchError } from '../../functions/toasts';
 import { getBowlerCategory } from '../../functions/players';
 import { supabase } from '../supabase/supabaseClient';
@@ -698,6 +700,43 @@ export const addMatchResults = async (
     const handicapEnabled =
       (setup.enable_handicap === true || setup.enable_handicap === 'true') &&
       setup.calculation_method !== 'No handicap';
+    const selectedPlayerIds = Array.from(
+      new Set(
+        ([1, 2] as const)
+          .flatMap(
+            (teamNumber) =>
+              activePlayers?.[matchIndex]?.[`team${teamNumber}`] ?? [],
+          )
+          .map(String),
+      ),
+    );
+    const [
+      { data: priorScoreRows, error: priorScoreError },
+      { data: scoreHandicapRules, error: scoreHandicapRulesError },
+    ] = selectedPlayerIds.length
+      ? await Promise.all([
+          getHelper(table.weeklyScore, 'player_id, week_number')
+            .eq('league_id', leagueId)
+            .in('player_id', selectedPlayerIds),
+          getHelper(
+            table.handicapSettings,
+            'average, men_handicap, women_handicap',
+          )
+            .eq('league_id', leagueId)
+            .order('average', { ascending: true }),
+        ])
+      : [
+          { data: [], error: null },
+          { data: [], error: null },
+        ];
+    if (priorScoreError || scoreHandicapRulesError)
+      throw new Error(
+        `Unable to load player handicap history: ${(priorScoreError ?? scoreHandicapRulesError)?.message}`,
+      );
+    const priorScores = (priorScoreRows ?? []) as unknown as Array<{
+      player_id: string | number;
+      week_number: string | number;
+    }>;
 
     const rows: Array<
       Record<string, any> & {
@@ -801,7 +840,26 @@ export const addMatchResults = async (
           String(player.gender ?? '').toLowerCase() === 'female'
             ? Number(setup.ladies_maximum ?? 0)
             : Number(setup.men_maximum ?? 0);
-        const hdc = handicapEnabled ? Number(hdcRaw) : 0;
+        let hdc = handicapEnabled ? Number(hdcRaw) : 0;
+        const hasEarlierScores = priorScores.some(
+          (historyRow) =>
+            String(historyRow.player_id) === String(player.id) &&
+            Number(historyRow.week_number) < Number(weekNumber),
+        );
+        if (handicapEnabled && !hasEarlierScores && !score.hdcManual) {
+          const firstSessionAverage = Number(
+            (
+              playerGames.reduce((sum, value) => sum + value, 0) /
+              playerGames.length
+            ).toFixed(2),
+          );
+          hdc = getScoreHandicapFromAverage(
+            firstSessionAverage,
+            player.gender,
+            (scoreHandicapRules ?? []) as unknown as HandicapSetting[],
+            setup,
+          );
+        }
         if (!handicapEnabled && hdc !== 0) {
           throw new Error(
             'Handicap is disabled in League Setup. Set each player handicap to 0.',
@@ -841,8 +899,11 @@ export const addMatchResults = async (
               player.historyScratch !== undefined
                 ? Number(player.historyScratch) || 0
                 : (Number(player.avg ?? player.average) || 0) * historyGames;
-            return Math.round(
-              (historyScratch + scratch) / (historyGames + playerGames.length),
+            return Number(
+              (
+                (historyScratch + scratch) /
+                (historyGames + playerGames.length)
+              ).toFixed(2),
             );
           })(),
         });
@@ -850,14 +911,21 @@ export const addMatchResults = async (
     }
 
     if (!preserveLineupOrder) {
-      // Manual score entry uses the recommended order: highest HDC, then average.
+      // Explicitly dragged lineups define the user's H2H pairings. Otherwise
+      // auto-rank by handicap and then the lower calculated average.
       for (const teamId of Array.from(new Set(rows.map((row) => row.teamId)))) {
+        const manualTeamOrder = ([1, 2] as const).some(
+          (teamNumber) =>
+            String(match[`team${teamNumber}`]?.id) === teamId &&
+            activePlayers?.[matchIndex]?.[`team${teamNumber}ManualOrder`],
+        );
+        if (manualTeamOrder) continue;
         rows
           .filter((row) => row.teamId === teamId)
           .sort(
             (left, right) =>
               Number(right.hdc) - Number(left.hdc) ||
-              right._rankAverage - left._rankAverage,
+              left._rankAverage - right._rankAverage,
           )
           .forEach((row, index) => {
             row.order_index = index + 1;
@@ -983,7 +1051,10 @@ export const addMatchResults = async (
     );
     if (affectedPlayerIds.length) {
       const { data: playerWeeklyRows, error: playerWeeklyError } =
-        await getHelper(table.weeklyScore, 'id, player_id')
+        await getHelper(
+          table.weeklyScore,
+          'id, player_id, match_id, week_number, created_at',
+        )
           .eq('league_id', leagueId)
           .in('player_id', affectedPlayerIds);
       if (playerWeeklyError)
@@ -993,12 +1064,38 @@ export const addMatchResults = async (
       const weeklyRows = (playerWeeklyRows ?? []) as unknown as Array<{
         id: string | number;
         player_id: string | number;
+        match_id: string | number;
+        week_number: string | number;
+        created_at: string;
       }>;
-      const playerByWeeklyId = new Map(
-        weeklyRows.map((row) => [String(row.id), String(row.player_id)]),
-      );
       const weeklyIds = weeklyRows.map((row) => row.id);
       if (weeklyIds.length) {
+        const [
+          { data: handicapRules, error: handicapRulesError },
+          { data: playerDetails, error: playerDetailsError },
+        ] = await Promise.all([
+          getHelper(
+            table.handicapSettings,
+            'average, men_handicap, women_handicap',
+          )
+            .eq('league_id', leagueId)
+            .order('average', { ascending: true }),
+          getHelper(table.players, 'id, gender')
+            .eq('league_id', leagueId)
+            .in('id', affectedPlayerIds),
+        ]);
+        if (handicapRulesError || playerDetailsError)
+          throw new Error(
+            `Unable to calculate next-week handicaps: ${(handicapRulesError ?? playerDetailsError)?.message}`,
+          );
+        const playerInfoById = new Map(
+          (
+            (playerDetails ?? []) as unknown as Array<{
+              id: string | number;
+              gender: string | null;
+            }>
+          ).map((player) => [String(player.id), player]),
+        );
         const { data: gameRows, error: gameRowsError } = await getHelper(
           table.gameScore,
           'weekly_score_id, score',
@@ -1007,29 +1104,80 @@ export const addMatchResults = async (
           throw new Error(
             `Unable to calculate player averages: ${gameRowsError.message}`,
           );
-        const totals = new Map<string, { pins: number; games: number }>();
+        const gamesByWeeklyId = new Map<string, number[]>();
         for (const gameRow of (gameRows ?? []) as unknown as Array<{
           weekly_score_id: string | number;
           score: number;
         }>) {
-          const playerId = playerByWeeklyId.get(
-            String(gameRow.weekly_score_id),
-          );
-          if (!playerId) continue;
-          const current = totals.get(playerId) ?? { pins: 0, games: 0 };
-          current.pins += Number(gameRow.score) || 0;
-          current.games += 1;
-          totals.set(playerId, current);
+          const key = String(gameRow.weekly_score_id);
+          gamesByWeeklyId.set(key, [
+            ...(gamesByWeeklyId.get(key) ?? []),
+            Number(gameRow.score) || 0,
+          ]);
         }
         for (const playerId of affectedPlayerIds) {
-          const total = totals.get(playerId);
-          if (!total || total.games === 0) continue;
-          const average = Math.round(total.pins / total.games);
+          const playerRows = weeklyRows
+            .filter((row) => String(row.player_id) === String(playerId))
+            .sort(
+              (left, right) =>
+                Number(left.week_number) - Number(right.week_number) ||
+                new Date(left.created_at).getTime() -
+                  new Date(right.created_at).getTime(),
+            );
+          if (!playerRows.length) continue;
+          const gender = playerInfoById.get(String(playerId))?.gender;
+          let cumulativePins = 0;
+          let cumulativeGames = 0;
+          let lastAverage = 0;
+          let lastNextHandicap = 0;
+          for (let start = 0; start < playerRows.length;) {
+            const currentWeek = Number(playerRows[start].week_number);
+            let end = start + 1;
+            while (
+              end < playerRows.length &&
+              Number(playerRows[end].week_number) === currentWeek
+            ) {
+              end += 1;
+            }
+            const weekRows = playerRows.slice(start, end);
+            for (const weeklyRow of weekRows) {
+              const games = gamesByWeeklyId.get(String(weeklyRow.id)) ?? [];
+              cumulativePins += games.reduce((sum, score) => sum + score, 0);
+              cumulativeGames += games.length;
+            }
+            if (cumulativeGames > 0) {
+              lastAverage = Number(
+                (cumulativePins / cumulativeGames).toFixed(2),
+              );
+              lastNextHandicap = getScoreHandicapFromAverage(
+                lastAverage,
+                gender,
+                (handicapRules ?? []) as unknown as HandicapSetting[],
+                setup,
+              );
+              // Each week's row records the handicap that becomes available
+              // for the following week; the hdc column stays as-played.
+              const { error: nextWeeklyError } = await updateHelper(
+                table.weeklyScore,
+                { next_handicap: lastNextHandicap, avg: lastAverage },
+              ).in(
+                'id',
+                weekRows.map((row) => row.id),
+              );
+              if (nextWeeklyError)
+                throw new Error(
+                  `Unable to save next-week handicap: ${nextWeeklyError.message}`,
+                );
+            }
+            start = end;
+          }
+          if (cumulativeGames === 0) continue;
           const { error: playerUpdateError } = await updateHelper(
             table.players,
             {
-              average,
-              games: total.games,
+              average: Math.round(lastAverage),
+              games: cumulativeGames,
+              next_handicap: lastNextHandicap,
               updated_at: new Date().toISOString(),
             },
           )
@@ -1038,17 +1186,6 @@ export const addMatchResults = async (
           if (playerUpdateError)
             throw new Error(
               `Unable to update player average: ${playerUpdateError.message}`,
-            );
-          const { error: weeklyAvgError } = await updateHelper(
-            table.weeklyScore,
-            { avg: average },
-          )
-            .eq('match_id', match.match_id)
-            .eq('player_id', playerId)
-            .eq('league_id', leagueId);
-          if (weeklyAvgError)
-            throw new Error(
-              `Unable to save the average snapshot: ${weeklyAvgError.message}`,
             );
         }
       }
@@ -1479,5 +1616,189 @@ export const addMatchToSchedule = async (
   } catch (err) {
     catchError('Error scheduling match: ', err);
     return null;
+  }
+};
+
+/** Atomically imports a complete lane assignment into one block and week. */
+export const addImportedScheduleMatches = async (
+  leagueId: string | number,
+  blockId: string | number,
+  weekNumber: number,
+  scheduledDate: string,
+  scheduleType: 'regular' | 'pre_bowl' | 'post_bowl',
+  matches: LaneAssignmentMatch[],
+): Promise<boolean> => {
+  try {
+    if (!Number.isSafeInteger(weekNumber) || weekNumber < 1)
+      throw new Error('Week number must be a positive whole number.');
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(scheduledDate) ||
+      Number.isNaN(Date.parse(`${scheduledDate}T00:00:00Z`))
+    )
+      throw new Error('Choose a valid session date.');
+    if (!matches.length)
+      throw new Error('The PDF contains no matches to import.');
+
+    const { data: leagueData, error: leagueError } = await supabase
+      .from(table.leagues)
+      .select(
+        'number_of_weeks, number_of_teams, number_of_blocks, starting_lane, total_lanes, setup_config',
+      )
+      .eq('id', leagueId)
+      .maybeSingle();
+    if (leagueError || !leagueData)
+      throw new Error(leagueError?.message ?? 'League setup was not found.');
+    const league = leagueData as unknown as {
+      number_of_weeks: number | null;
+      number_of_teams: number | null;
+      number_of_blocks: number | null;
+      starting_lane: number | null;
+      total_lanes: number | null;
+      setup_config: Record<string, unknown> | null;
+    };
+    const setupConfig = league.setup_config ?? {};
+    const configuredWeeks = Number(
+      setupConfig.schedule_weeks ?? league.number_of_weeks,
+    );
+    const blockCount = Math.max(1, Number(league.number_of_blocks) || 1);
+    const plannedTeams = Number(league.number_of_teams) || 0;
+    const weekLimit =
+      Number.isSafeInteger(configuredWeeks) && configuredWeeks > 0
+        ? Math.ceil(configuredWeeks / blockCount)
+        : Math.max(0, plannedTeams + (plannedTeams % 2) - 1);
+    if (weekLimit > 0 && weekNumber > weekLimit)
+      throw new Error(
+        `Week must be between 1 and ${weekLimit} for this block.`,
+      );
+    if (scheduleType === 'pre_bowl' && setupConfig.allow_pre_bowl !== true)
+      throw new Error('Pre-bowling is disabled in League Setup.');
+    if (scheduleType === 'post_bowl' && setupConfig.allow_post_bowl !== true)
+      throw new Error('Post-bowling is disabled in League Setup.');
+    if (
+      scheduleType === 'post_bowl' &&
+      setupConfig.block_post_bowl_final === true &&
+      weekLimit > 0 &&
+      weekNumber === weekLimit
+    )
+      throw new Error(
+        'Post-bowling is blocked in the final week by League Setup.',
+      );
+
+    const { data: block, error: blockError } = await getHelper(
+      table.blocks,
+      'id',
+    )
+      .eq('id', blockId)
+      .eq('league_id', leagueId)
+      .maybeSingle();
+    if (blockError || !block)
+      throw new Error(
+        blockError?.message ?? 'The selected block is not in this league.',
+      );
+
+    const allTeamIds = matches.flatMap((match) => [
+      match.team1Id,
+      match.team2Id,
+    ]);
+    const normalizedTeamIds = allTeamIds.map(String);
+    if (normalizedTeamIds.some((id) => !id))
+      throw new Error('Choose a league team for every lane in the PDF.');
+    if (new Set(normalizedTeamIds).size !== normalizedTeamIds.length)
+      throw new Error(
+        'Each team may appear only once in this week’s lane assignment.',
+      );
+    if (
+      new Set(matches.map((match) => String(match.lane))).size !==
+      matches.length
+    )
+      throw new Error('The PDF contains a duplicate lane pair.');
+    if (
+      matches.some((match) => String(match.team1Id) === String(match.team2Id))
+    )
+      throw new Error('A team cannot play against itself.');
+
+    const startingLane = Number(league.starting_lane);
+    const lastLane = Number(league.total_lanes);
+    const validLanes =
+      Number.isInteger(startingLane) &&
+      Number.isInteger(lastLane) &&
+      lastLane >= startingLane
+        ? Array.from(
+            { length: Math.floor((lastLane - startingLane + 1) / 2) },
+            (_, index) =>
+              `${startingLane + index * 2}-${startingLane + index * 2 + 1}`,
+          )
+        : [];
+    if (
+      validLanes.length &&
+      matches.some((match) => !validLanes.includes(String(match.lane)))
+    )
+      throw new Error(
+        'The PDF includes a lane pair outside this league’s setup.',
+      );
+
+    const [
+      { data: leagueTeams, error: teamError },
+      { data: existingMatches, error: matchesError },
+    ] = await Promise.all([
+      getHelper(table.teams, 'id')
+        .in('id', allTeamIds)
+        .eq('league_id', leagueId)
+        .is('archived_at', null),
+      getHelper(table.timetable, 'team1_id, team2_id, lane')
+        .eq('league_id', leagueId)
+        .eq('block_id', blockId)
+        .eq('week_number', weekNumber),
+    ]);
+    if (
+      teamError ||
+      (leagueTeams?.length ?? 0) !== new Set(normalizedTeamIds).size
+    )
+      throw new Error(
+        teamError?.message ??
+          'One or more mapped teams are not active in this league.',
+      );
+    if (matchesError)
+      throw new Error(
+        `Unable to check existing matches: ${matchesError.message}`,
+      );
+    const plannedTeamSet = new Set(normalizedTeamIds);
+    const plannedLaneSet = new Set(matches.map((match) => String(match.lane)));
+    const conflicts = (existingMatches ?? []) as unknown as Array<{
+      team1_id: string | number;
+      team2_id: string | number;
+      lane: string;
+    }>;
+    const usedTeam = conflicts.find(
+      (match) =>
+        plannedTeamSet.has(String(match.team1_id)) ||
+        plannedTeamSet.has(String(match.team2_id)),
+    );
+    if (usedTeam)
+      throw new Error(
+        'One or more imported teams already have a match in this block and week.',
+      );
+    if (conflicts.some((match) => plannedLaneSet.has(String(match.lane))))
+      throw new Error(
+        'One or more imported lane pairs are already used in this block and week.',
+      );
+
+    const rows = matches.map((match) => ({
+      league_id: leagueId,
+      block_id: blockId,
+      week_number: weekNumber,
+      team1_id: match.team1Id,
+      team2_id: match.team2Id,
+      lane: match.lane,
+      scheduled_date: scheduledDate,
+      schedule_type: scheduleType,
+    }));
+    const { error: insertError } = await insertHelper(table.timetable, rows);
+    if (insertError)
+      throw new Error(`Unable to import timetable: ${insertError.message}`);
+    return true;
+  } catch (error) {
+    catchError('Unable to import lane assignment: ', error);
+    return false;
   }
 };

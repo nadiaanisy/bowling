@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Input } from '../../components/input';
 import {
   Table,
@@ -12,16 +13,20 @@ import {
   calculatePlayerTotal,
   calculatePlayerTotalHdc,
   calculateTeamColumnTotals,
+  getScoringOrderPlayers,
   handleGetActivePlayersForTeam,
   handleHdcChange,
   handleRemovePlayerFromMatch,
   handleScoreChange,
-  getScoreHandicapFromAverage,
-  sortPlayersByLineupRank,
+  reorderMatchLineup,
 } from '../../functions/scores';
+import { getScoreHandicapFromAverage } from '../../functions/scores';
 import type { HandicapSetting } from '../../utils/interfaces';
 import { Button } from '../../components/button';
-import { Trash2 } from 'lucide-react';
+import {
+GripVertical,
+Trash2
+} from 'lucide-react';
 
 type ScoreTableProps = {
   matchIndex: number;
@@ -38,6 +43,7 @@ type ScoreTableProps = {
   handicapSettings: HandicapSetting[];
   winningGames: Record<string, boolean[]>;
   playerPoints: Record<string, number>;
+  disabled?: boolean;
 };
 
 export default function ScoreTable({
@@ -55,7 +61,9 @@ export default function ScoreTable({
   handicapSettings,
   winningGames,
   playerPoints,
+  disabled = false,
 }: ScoreTableProps) {
+  const [draggedPlayerId, setDraggedPlayerId] = useState<string | null>(null);
   const isSaved = Boolean(team?.scoreEntered);
 
   const activeTeamPlayers = handleGetActivePlayersForTeam(
@@ -65,9 +73,14 @@ export default function ScoreTable({
     activePlayers,
   );
 
-  const players = sortPlayersByLineupRank(
-    isSaved ? team?.players || [] : activeTeamPlayers,
-  );
+  const players = getScoringOrderPlayers({
+    match: { [`team${teamNumber}`]: team } as any,
+    matchIndex,
+    teamNumber,
+    activePlayers,
+    playerScores,
+    gamesPerWeek,
+  });
 
   const totals = calculateTeamColumnTotals(
     isSaved ? team.players : activeTeamPlayers,
@@ -143,12 +156,55 @@ export default function ScoreTable({
           }
 
           return (
-            <TableRow key={player.id}>
+            <TableRow
+              key={player.id}
+              onDragOver={(event) => {
+                if (draggedPlayerId && !disabled) event.preventDefault();
+              }}
+              onDrop={(event) => {
+                event.preventDefault();
+                if (draggedPlayerId && !disabled) {
+                  reorderMatchLineup(
+                    matchIndex,
+                    teamNumber,
+                    draggedPlayerId,
+                    player.id,
+                    setActivePlayers,
+                  );
+                }
+                setDraggedPlayerId(null);
+              }}
+              className={
+                draggedPlayerId === String(player.id) ? 'opacity-50' : ''
+              }
+            >
               <TableCell className="text-muted-foreground">
-                {playerIndex + 1}
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    draggable={!disabled}
+                    disabled={disabled}
+                    aria-label={`Drag ${player.name} to change head-to-head lineup position`}
+                    title="Drag to change head-to-head position"
+                    className="cursor-grab touch-none text-muted-foreground hover:text-foreground active:cursor-grabbing disabled:cursor-not-allowed"
+                    onDragStart={(event) => {
+                      setDraggedPlayerId(String(player.id));
+                      event.dataTransfer.effectAllowed = 'move';
+                      event.dataTransfer.setData(
+                        'text/plain',
+                        String(player.id),
+                      );
+                    }}
+                    onDragEnd={() => setDraggedPlayerId(null)}
+                  >
+                    <GripVertical className="h-4 w-4" />
+                  </button>
+                  {playerIndex + 1}
+                </div>
               </TableCell>
               <TableCell>
                 <Input
+                  disabled={disabled}
                   type="number"
                   min="0"
                   max={
@@ -162,7 +218,8 @@ export default function ScoreTable({
                       player.id
                     ]?.hdc ??
                     player.previousHdc ??
-                    ''
+                    player.hdc ??
+                    0
                   }
                   onChange={(e) =>
                     handleHdcChange(
@@ -188,6 +245,7 @@ export default function ScoreTable({
                     }
                   >
                     <Input
+                      disabled={disabled}
                       type="number"
                       min="0"
                       max="300"
@@ -205,40 +263,33 @@ export default function ScoreTable({
                           gameNumber,
                           e.target.value,
                           setPlayerScores,
-                          (nextScores) => {
-                            const enteredGames = Array.from(
+                          (nextScore) => {
+                            if (
+                              Number(player.historyGames ?? 0) > 0 ||
+                              player.previousHdc != null
+                            )
+                              return null;
+                            const gameValues = Array.from(
                               { length: gamesPerWeek },
-                              (_, gameIndex) =>
-                                nextScores[`game${gameIndex + 1}`],
-                            ).filter(
+                              (_, index) => nextScore[`game${index + 1}`],
+                            );
+                            const allGamesEntered = gameValues.every(
                               (score) =>
                                 score !== '' &&
                                 score !== undefined &&
-                                score !== null,
+                                score !== null &&
+                                /^\d+$/.test(String(score)) &&
+                                Number(score) <= 300,
                             );
-                            if (!enteredGames.length) return null;
-                            const hasPreviousHandicap =
-                              player.previousHdc !== null &&
-                              player.previousHdc !== undefined;
-                            const scratch =
-                              Number(player.historyScratch ?? 0) +
-                              enteredGames.reduce(
-                                (sum, score) => sum + Number(score),
-                                0,
-                              );
-                            const games =
-                              Number(player.historyGames ?? 0) +
-                              enteredGames.length;
-                            const average = Math.round(scratch / games);
-                            // Preserve last week's HDC for normal averages, but
-                            // apply the league's low/high average boundaries.
-                            if (
-                              hasPreviousHandicap &&
-                              average > 140 &&
-                              average < 199
-                            ) {
-                              return null;
-                            }
+                            if (!allGamesEntered) return null;
+                            const average = Number(
+                              (
+                                gameValues.reduce(
+                                  (sum, score) => sum + Number(score),
+                                  0,
+                                ) / gamesPerWeek
+                              ).toFixed(2),
+                            );
                             return getScoreHandicapFromAverage(
                               average,
                               player.gender,
@@ -289,6 +340,7 @@ export default function ScoreTable({
                 <Button
                   variant="ghost"
                   size="sm"
+                  disabled={disabled}
                   onClick={() =>
                     handleRemovePlayerFromMatch(
                       matchIndex,

@@ -22,6 +22,7 @@ type ScorePlayerSelectorProps = {
   setActivePlayers: any;
   setSelectedPlayerDropdown: any;
   onAddPlayer: (team: any) => void;
+  disabled?: boolean;
 };
 
 export default function ScorePlayerSelector({
@@ -34,6 +35,7 @@ export default function ScorePlayerSelector({
   setActivePlayers,
   setSelectedPlayerDropdown,
   onAddPlayer,
+  disabled = false,
 }: ScorePlayerSelectorProps) {
   const availablePlayers = handleGetAvailablePlayers(
     matchIndex,
@@ -54,6 +56,7 @@ export default function ScorePlayerSelector({
   return (
     <div className="flex gap-2">
       <Select
+        disabled={disabled}
         value={selectedPlayerDropdown?.[matchIndex]?.[teamNumber] || ''}
         onValueChange={(playerId) => {
           if (playerId === ADD_PLAYER_VALUE) {

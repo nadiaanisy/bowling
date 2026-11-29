@@ -95,6 +95,7 @@ import {
   TIMETABLE_INITIAL_FILTERS,
   TIMETABLE_INITIAL_LOAD_ERROR,
   TIMETABLE_INITIAL_MATCH_FORM,
+  TIMETABLE_INITIAL_IMPORT_STATE,
   TIMETABLE_INITIAL_SAVING_SESSION_DATE,
   TIMETABLE_INITIAL_SESSION_DATE,
   TIMETABLE_INITIAL_SELECTED_IDS,
@@ -859,6 +860,9 @@ export const useCustomHook = () => {
   const [savingSessionDate, setSavingSessionDate] = useState(
     TIMETABLE_INITIAL_SAVING_SESSION_DATE,
   );
+  const [timetableImportState, setTimetableImportState] = useState(
+    TIMETABLE_INITIAL_IMPORT_STATE,
+  );
 
   /* Stores the session expiration timer reference. */
   const sessionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1412,5 +1416,7 @@ export const useCustomHook = () => {
     setEditedSessionDate,
     savingSessionDate,
     setSavingSessionDate,
+    timetableImportState,
+    setTimetableImportState,
   };
 };

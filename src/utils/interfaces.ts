@@ -228,6 +228,7 @@ export interface LeagueMember {
   type?: 'regular' | 'substitute';
   average?: number | null;
   games?: number | null;
+  next_handicap?: number | null;
   gender?: 'male' | 'female' | string | null;
   status?: string;
   position?: string | null;

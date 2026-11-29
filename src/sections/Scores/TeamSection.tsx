@@ -24,6 +24,7 @@ type ScoreTeamSectionProps = {
   handicapSettings: HandicapSetting[];
   winningGames: Record<string, boolean[]>;
   playerPoints: Record<string, number>;
+  disabled: boolean;
 };
 
 export default function ScoreTeamSection({
@@ -46,6 +47,7 @@ export default function ScoreTeamSection({
   handicapSettings,
   winningGames,
   playerPoints,
+  disabled,
 }: ScoreTeamSectionProps) {
   const activeTeamPlayers = handleGetActivePlayersForTeam(
     matchIndex,
@@ -85,14 +87,17 @@ export default function ScoreTeamSection({
               setActivePlayers={setActivePlayers}
               setSelectedPlayerDropdown={setSelectedPlayerDropdown}
               onAddPlayer={onAddPlayer}
+              disabled={disabled}
             />
           )}
 
           {team && (team.hasScore || activeTeamPlayers.length > 0) ? (
             <>
               <p className="text-xs text-muted-foreground">
-                Lineup: highest handicap first; tied handicaps use the higher
-                average. New players are ranked after scores are saved.
+                Drag the grip to set this team's head-to-head order. Matching
+                row positions play each other; points recalculate automatically.
+                Without a manual order, players rank by highest handicap, then
+                lower average.
               </p>
               <ScoreTable
                 matchIndex={matchIndex}
@@ -109,6 +114,7 @@ export default function ScoreTeamSection({
                 handicapSettings={handicapSettings}
                 winningGames={winningGames}
                 playerPoints={playerPoints}
+                disabled={disabled}
               />
             </>
           ) : (

@@ -24,6 +24,8 @@ import { RefreshCw } from 'lucide-react';
 
 export default function Scores() {
   const [scoresRefreshKey, setScoresRefreshKey] = useState(0);
+  const [savingMatchIndex, setSavingMatchIndex] = useState<number | null>(null);
+  const isSavingScores = savingMatchIndex !== null;
   const {
     scoreBlockNumber: blockNumber,
     weekInScores,
@@ -314,6 +316,7 @@ export default function Scores() {
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <ImportRecapDialog
+            disabled={isSavingScores}
             selectedLeague={selectedLeague}
             weekNumber={weekInScores}
             blockId={blockNumber}
@@ -335,6 +338,7 @@ export default function Scores() {
             variant="outline"
             onClick={() => setScoresRefreshKey((key) => key + 1)}
             disabled={
+              isSavingScores ||
               isLoadingSkeleton ||
               !selectedLeague ||
               !blockNumber ||
@@ -365,6 +369,7 @@ export default function Scores() {
 
       <div className="mt-5">
         <ScoreSelectors
+          disabled={isSavingScores}
           blockNumber={blockNumber}
           weekInScores={weekInScores}
           blocksData={blocksData}
@@ -408,6 +413,8 @@ export default function Scores() {
             }}
             setupConfig={selectedLeagueData?.setup_config ?? {}}
             handicapSettings={scoreHandicapSettings}
+            savingMatchIndex={savingMatchIndex}
+            setSavingMatchIndex={setSavingMatchIndex}
           />
         ) : (
           <Card style={{ marginTop: 48 }}>

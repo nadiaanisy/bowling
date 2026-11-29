@@ -40,6 +40,7 @@ type ImportRecapDialogProps = {
   blindScore: number;
   setupConfig: Record<string, unknown>;
   onImported: (matches: any[]) => void;
+  disabled?: boolean;
 };
 
 type ImportedLine = {
@@ -64,6 +65,7 @@ export default function ImportRecapDialog({
   blindScore,
   setupConfig,
   onImported,
+  disabled = false,
 }: ImportRecapDialogProps) {
   const [open, setOpen] = useState(false);
   const [parsed, setParsed] = useState<ParsedRecap | null>(null);
@@ -295,7 +297,12 @@ export default function ImportRecapDialog({
         variant="outline"
         className="gap-2 border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]"
         disabled={
-          !selectedLeague || !blockId || !weekNumber || isReading || isSaving
+          disabled ||
+          !selectedLeague ||
+          !blockId ||
+          !weekNumber ||
+          isReading ||
+          isSaving
         }
         onClick={() => setOpen(true)}
       >
