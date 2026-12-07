@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../components/table';
+import { formatPoints } from '../../functions/formatPoints';
 
 type BlindTeamTableProps = {
   matchIndex: number;
@@ -164,7 +165,7 @@ export default function BlindTeamTable({
           ))}
           <TableCell />
           <TableCell />
-          <TableCell>{teamPoints.total}</TableCell>
+          <TableCell>{formatPoints(teamPoints.total)}</TableCell>
           <TableCell />
         </TableRow>
       </TableFooter>

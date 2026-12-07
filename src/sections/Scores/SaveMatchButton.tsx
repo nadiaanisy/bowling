@@ -21,6 +21,9 @@ type SaveMatchButtonProps = {
   isSaving: boolean;
   isSavingScores: boolean;
   setSavingMatchIndex: (index: number | null) => void;
+  editingSaved: boolean;
+  onSaved: () => void;
+  pointTotals?: { team1: number; team2: number };
 };
 
 export default function SaveMatchButton({
@@ -41,6 +44,9 @@ export default function SaveMatchButton({
   isSaving,
   isSavingScores,
   setSavingMatchIndex,
+  editingSaved,
+  onSaved,
+  pointTotals,
 }: SaveMatchButtonProps) {
   const team1 = match.team1;
   const team2 = match.team2;
@@ -124,13 +130,21 @@ export default function SaveMatchButton({
             gamesPerWeek,
             playersPerGame,
             blindScore,
+            false,
+            true,
+            pointTotals,
           );
-          if (saved) setSavedMatches((prev: number[]) => [...prev, index]);
+          if (saved) {
+            setSavedMatches((prev: number[]) =>
+              Array.from(new Set([...prev, index])),
+            );
+            onSaved();
+          }
         } finally {
           setSavingMatchIndex(null);
         }
       }}
-      hidden={isHidden}
+      hidden={isHidden && !editingSaved}
       disabled={!canSave || isSavingScores || isSaving}
       className={
         !canSave || isSavingScores || isSaving
@@ -145,7 +159,11 @@ export default function SaveMatchButton({
           : ''
       }
     >
-      {isSaving ? 'Saving...' : 'Save Match Scores'}
+      {isSaving
+        ? 'Saving...'
+        : editingSaved
+          ? 'Save Changes'
+          : 'Save Match Scores'}
     </Button>
   );
 }

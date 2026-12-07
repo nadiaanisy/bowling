@@ -117,7 +117,9 @@ export function AddTeamsDialog({
         <form onSubmit={onSubmit} className="flex min-h-0 flex-col gap-4">
           <Textarea
             value={teamNames}
-            onChange={(event) => setTeamNames(event.target.value)}
+            onChange={(event) =>
+              setTeamNames(event.target.value.toLocaleUpperCase())
+            }
             placeholder={`Team A
 Team B
 Team C

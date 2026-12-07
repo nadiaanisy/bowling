@@ -76,7 +76,9 @@ export default function ManagementCard({
                 aria-label="New team name"
                 placeholder="Enter a new team name..."
                 value={newTeamName}
-                onChange={(event) => setNewTeamName(event.target.value)}
+                onChange={(event) =>
+                  setNewTeamName(event.target.value.toLocaleUpperCase())
+                }
                 disabled={creatingTeam}
                 aria-invalid={duplicateTeam}
                 className={

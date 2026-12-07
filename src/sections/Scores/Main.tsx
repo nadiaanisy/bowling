@@ -4,6 +4,7 @@ useState
 } from 'react';
 import ScoresMatchList from './MatchList';
 import ScoreSelectors from './Selectors';
+import { SharedHeader } from '../SharedHeader';
 import { UseHook } from '../../utils/hooks';
 import {
   getBlocksByLeague,
@@ -306,13 +307,13 @@ export default function Scores() {
   }, [scores, gamesPerWeek, setActivePlayers, setPlayerScores]);
 
   return (
-    <div className="p-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1>Score Input</h1>
-          <p className="text-muted-foreground">
-            Enter and manage scores for each week
-          </p>
+          <SharedHeader
+            title="Score Input"
+            description="Enter and manage scores for each week"
+          />
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <ImportRecapDialog

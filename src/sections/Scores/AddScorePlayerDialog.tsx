@@ -121,7 +121,9 @@ export default function AddScorePlayerDialog({
             <Input
               id="score-player-name"
               value={playerName}
-              onChange={(event) => setPlayerName(event.target.value)}
+              onChange={(event) =>
+                setPlayerName(event.target.value.toLocaleUpperCase())
+              }
               required
               maxLength={100}
               autoFocus

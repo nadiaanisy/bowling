@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
+import { SharedHeader } from '../SharedHeader';
 import {
 DashboardBlockProgress,
 DashboardSummaryCard
@@ -153,12 +154,10 @@ export default function Dashboard() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            Dashboard
-          </h1>
-          <p className="truncate text-sm text-slate-400">
-            Overview of {selectedLeagueName || 'your bowling league'}
-          </p>
+          <SharedHeader
+            title="Dashboard"
+            description={`Overview of ${selectedLeagueName || 'your bowling league'}`}
+          />
         </div>
         <Button
           variant="outline"
@@ -228,9 +227,8 @@ export default function Dashboard() {
 
               <button
                 type="button"
-                disabled
-                title="Coming soon"
-                className="group flex min-w-0 cursor-not-allowed items-center gap-4 rounded-xl border border-cyan-400/40 bg-gradient-to-r from-cyan-950/80 via-slate-900 to-violet-900/60 p-4 text-left opacity-90 transition sm:p-5"
+                onClick={() => setCurrentPage('timetable')}
+                className="group flex min-w-0 items-center gap-4 rounded-xl border border-cyan-400/40 bg-gradient-to-r from-cyan-950/80 via-slate-900 to-violet-900/60 p-4 text-left transition hover:border-cyan-300 hover:brightness-110 sm:p-5"
               >
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-cyan-300/15 text-cyan-100">
                   <CalendarPlus className="h-6 w-6" />
@@ -240,8 +238,8 @@ export default function Dashboard() {
                     <span className="font-semibold text-white">
                       Generate Schedule
                     </span>
-                    <span className="rounded-full bg-violet-200/20 px-2 py-0.5 text-[10px] font-medium text-violet-100">
-                      Coming soon
+                    <span className="rounded-full bg-cyan-200/15 px-2 py-0.5 text-[10px] font-medium text-cyan-100">
+                      Open timetable
                     </span>
                   </span>
                   <span className="block text-xs text-slate-300">
@@ -316,7 +314,7 @@ export default function Dashboard() {
                   </div>
                 </div>
                 {isLoadingSkeleton ? (
-                  <div className="space-y-2">
+                  <div className="max-h-[460px] space-y-2 overflow-y-auto overscroll-contain pr-1">
                     {[0, 1, 2].map((item) => (
                       <div
                         key={item}
@@ -325,7 +323,7 @@ export default function Dashboard() {
                     ))}
                   </div>
                 ) : dashboardData?.upcoming_matches.length ? (
-                  <div className="space-y-2">
+                  <div className="max-h-[460px] space-y-2 overflow-y-auto overscroll-contain pr-1">
                     {dashboardData.upcoming_matches.map((match) => (
                       <div
                         key={match.match_id}

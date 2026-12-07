@@ -539,7 +539,7 @@ export const calculateMatchPoints = (args: {
       summary.peterson;
   });
   if (
-    match.points_source === 'recap' &&
+    (match.points_source === 'recap' || match.points_source === 'manual') &&
     match.recap_points &&
     typeof match.recap_points === 'object'
   ) {

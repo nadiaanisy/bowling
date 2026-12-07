@@ -421,7 +421,7 @@ export const getAllMatchesGroupedByMatchAndBlock = async (
           id: string | number;
           scheduled_date: string | null;
           schedule_type: 'regular' | 'pre_bowl' | 'post_bowl';
-          points_source: 'system' | 'recap';
+          points_source: 'system' | 'recap' | 'manual';
           recap_points: { team1?: number | null; team2?: number | null } | null;
         }>
       ).map((row) => [String(row.id), row] as const),
@@ -808,7 +808,7 @@ export const getTeamsWithMembersByLeague = async (
   try {
     const { data, error } = await getHelper(
       table.teams,
-      'id, name, league_id, notes, created_at, updated_at, members:players!players_team_id_fkey(id, name, team_id, league_id, type, status, average, games, next_handicap, gender, notes, position, created_at, updated_at, archived_at)',
+      'id, name, league_id, notes, created_at, updated_at, members:players!players_team_id_fkey(id, name, team_id, league_id, type, status, average, games, next_handicap, gender, bowler_category, notes, position, created_at, updated_at, archived_at)',
     )
       .eq('league_id', leagueId)
       .is('archived_at', null)

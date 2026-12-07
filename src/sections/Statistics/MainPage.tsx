@@ -3,6 +3,7 @@ useEffect,
 useMemo,
 useState
 } from 'react';
+import { SharedHeader } from '../SharedHeader';
 import type { LeagueStatistics } from '../../utils/type';
 import { UseHook } from '../../utils/hooks';
 import {
@@ -19,6 +20,7 @@ import {
 } from '../../components/card';
 import { Button } from '../../components/button';
 import { buildLeagueStatistics } from '../../functions/statistics';
+import { formatPoints } from '../../functions/formatPoints';
 import { formatAverage } from '../../functions/formatAverage';
 import {
   STATISTICS_CARD_CLASS,
@@ -35,9 +37,6 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-const formatPoints = (value: number) =>
-  Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
-
 export default function Statistics() {
   const { selectedLeague, selectedLeagueName, listOfLeaguesByUser } = UseHook();
   const [statistics, setStatistics] = useState<LeagueStatistics | null>(null);
@@ -46,6 +45,7 @@ export default function Statistics() {
   const [reloadKey, setReloadKey] = useState(0);
   const [blockFilter, setBlockFilter] = useState('all');
   const [teamFilter, setTeamFilter] = useState('all');
+  const [awardWeekFilter, setAwardWeekFilter] = useState('all');
 
   const league = listOfLeaguesByUser.find(
     (item) => String(item.id) === String(selectedLeague),
@@ -155,6 +155,13 @@ export default function Statistics() {
       ),
     [standingsForBlock, teamFilter],
   );
+  const ascendingTeamOptions = useMemo(
+    () =>
+      [...(statistics?.standings ?? [])].sort((a, b) =>
+        a.name.localeCompare(b.name),
+      ),
+    [statistics],
+  );
   const filteredWeekly = useMemo(
     () =>
       (statistics?.weekly ?? []).filter(
@@ -200,6 +207,28 @@ export default function Statistics() {
   const completedFixtures = filteredMatches.filter(
     (match) => match.status === 'completed',
   );
+  const awardWeeks = useMemo(() => {
+    const unique = new Map<string, { key: string; label: string }>();
+    filteredWeekly.forEach((week) => {
+      const key = `${week.blockId}:${week.week}`;
+      unique.set(key, {
+        key,
+        label: `Block ${week.blockNumber} · Week ${week.week}`,
+      });
+    });
+    return Array.from(unique.values()).sort((a, b) =>
+      a.label.localeCompare(b.label, undefined, { numeric: true }),
+    );
+  }, [filteredWeekly]);
+  const awardFixtures = useMemo(
+    () =>
+      completedFixtures.filter(
+        (match) =>
+          awardWeekFilter === 'all' ||
+          `${match.block_id}:${match.week_number}` === awardWeekFilter,
+      ),
+    [completedFixtures, awardWeekFilter],
+  );
   const overallPins = completedFixtures.reduce((sum, match) => {
     const sumTeam = (team: typeof match.team1) =>
       team.name.trim().toLowerCase() === 'blind'
@@ -220,6 +249,31 @@ export default function Statistics() {
       Number(match.team2.name.trim().toLowerCase() !== 'blind'),
     0,
   );
+  const teamHighs = useMemo(() => {
+    const highs = new Map<string, { game: number; series: number }>();
+    completedFixtures.forEach((match) =>
+      [match.team1, match.team2].forEach((team) => {
+        if (team.name.trim().toLowerCase() === 'blind') return;
+        const games = Array.from({ length: gamesPerWeek }, (_, gameIndex) =>
+          team.players.reduce(
+            (sum, player) =>
+              sum +
+              (Number(player[`g${gameIndex + 1}`]) || 0) +
+              (Number(player.hdc) || 0),
+            0,
+          ),
+        );
+        const current = highs.get(String(team.id)) ?? { game: 0, series: 0 };
+        current.game = Math.max(current.game, ...games);
+        current.series = Math.max(
+          current.series,
+          games.reduce((sum, value) => sum + value, 0),
+        );
+        highs.set(String(team.id), current);
+      }),
+    );
+    return highs;
+  }, [completedFixtures, gamesPerWeek]);
   const awards = useMemo(() => {
     const teamGames: Array<{ name: string; value: number; detail: string }> =
       [];
@@ -233,7 +287,7 @@ export default function Statistics() {
     }> = [];
     const playerSeries: Array<{ name: string; value: number; detail: string }> =
       [];
-    completedFixtures.forEach((match) =>
+    awardFixtures.forEach((match) =>
       [match.team1, match.team2].forEach((team) => {
         if (team.name.trim().toLowerCase() === 'blind' || !team.players.length)
           return;
@@ -302,19 +356,16 @@ export default function Statistics() {
       playerGames: rank(playerGames, 10),
       playerSeries: rank(playerSeries, 10),
     };
-  }, [completedFixtures, gamesPerWeek]);
+  }, [awardFixtures, gamesPerWeek]);
 
   return (
-    <main className="space-y-5 p-4 sm:p-6 xl:p-8">
+    <main className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            Statistics
-          </h1>
-          <p className="text-sm text-slate-400">
-            League results and standings ·{' '}
-            {selectedLeagueName || 'Current League'}
-          </p>
+          <SharedHeader
+            title="Statistics"
+            description={`League results and standings · ${selectedLeagueName || 'Current League'}`}
+          />
         </div>
         <Button
           variant="outline"
@@ -369,7 +420,7 @@ export default function Statistics() {
               onChange={(event) => setTeamFilter(event.target.value)}
             >
               <option value="all">All teams</option>
-              {statistics?.standings.map((team) => (
+              {ascendingTeamOptions.map((team) => (
                 <option key={team.id} value={team.id}>
                   {team.name}
                 </option>
@@ -439,7 +490,13 @@ export default function Statistics() {
                   <th className="px-3 py-3 text-right">Matches</th>
                   <th className="px-3 py-3 text-right">Wins</th>
                   <th className="px-3 py-3 text-right">Points</th>
-                  <th className="px-3 py-3 text-right">Total (Pins + HDC)</th>
+                  <th className="px-3 py-3 text-right">
+                    Total
+                    <br />
+                    (Pins + HDC)
+                  </th>
+                  <th className="px-3 py-3 text-right">High GH</th>
+                  <th className="px-3 py-3 text-right">High SH</th>
                 </tr>
               </thead>
               <tbody>
@@ -470,12 +527,22 @@ export default function Statistics() {
                     <td className="px-3 py-3 text-right tabular-nums text-slate-300">
                       {team.pins.toLocaleString()}
                     </td>
+                    <td className="px-3 py-3 text-right tabular-nums text-slate-300">
+                      {(
+                        teamHighs.get(String(team.id))?.game ?? 0
+                      ).toLocaleString()}
+                    </td>
+                    <td className="px-3 py-3 text-right tabular-nums text-slate-300">
+                      {(
+                        teamHighs.get(String(team.id))?.series ?? 0
+                      ).toLocaleString()}
+                    </td>
                   </tr>
                 ))}
                 {!loading && filteredStandings.length === 0 && (
                   <tr>
                     <td
-                      colSpan={6}
+                      colSpan={8}
                       className="px-3 py-10 text-center text-slate-400"
                     >
                       No team results to show yet.
@@ -485,7 +552,7 @@ export default function Statistics() {
                 {loading && (
                   <tr>
                     <td
-                      colSpan={6}
+                      colSpan={8}
                       className="px-3 py-10 text-center text-slate-400"
                     >
                       Loading league statistics…
@@ -696,6 +763,29 @@ export default function Statistics() {
         </Card>
       </div>
 
+      <Card className={STATISTICS_CARD_CLASS}>
+        <CardContent className="flex flex-wrap items-center gap-3 p-4">
+          <label
+            htmlFor="award-week-filter"
+            className="text-sm font-medium text-slate-300"
+          >
+            High game/series week
+          </label>
+          <select
+            id="award-week-filter"
+            className={STATISTICS_INPUT_CLASS}
+            value={awardWeekFilter}
+            onChange={(event) => setAwardWeekFilter(event.target.value)}
+          >
+            <option value="all">All weeks</option>
+            {awardWeeks.map((week) => (
+              <option key={week.key} value={week.key}>
+                {week.label}
+              </option>
+            ))}
+          </select>
+        </CardContent>
+      </Card>
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <AwardsCard
           title="Team High Game & Series"

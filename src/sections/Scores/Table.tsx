@@ -23,6 +23,7 @@ import {
 import { getScoreHandicapFromAverage } from '../../functions/scores';
 import type { HandicapSetting } from '../../utils/interfaces';
 import { Button } from '../../components/button';
+import { formatPoints } from '../../functions/formatPoints';
 import {
 GripVertical,
 Trash2
@@ -44,6 +45,7 @@ type ScoreTableProps = {
   winningGames: Record<string, boolean[]>;
   playerPoints: Record<string, number>;
   disabled?: boolean;
+  editingSaved?: boolean;
 };
 
 export default function ScoreTable({
@@ -62,9 +64,10 @@ export default function ScoreTable({
   winningGames,
   playerPoints,
   disabled = false,
+  editingSaved = false,
 }: ScoreTableProps) {
   const [draggedPlayerId, setDraggedPlayerId] = useState<string | null>(null);
-  const isSaved = Boolean(team?.scoreEntered);
+  const isSaved = Boolean(team?.scoreEntered) && !editingSaved;
 
   const activeTeamPlayers = handleGetActivePlayersForTeam(
     matchIndex,
@@ -335,7 +338,9 @@ export default function ScoreTable({
                   gamesPerWeek,
                 )}
               </TableCell>
-              <TableCell>{playerPoints[String(player.id)] ?? 0}</TableCell>
+              <TableCell>
+                {formatPoints(playerPoints[String(player.id)] ?? 0)}
+              </TableCell>
               <TableCell>
                 <Button
                   variant="ghost"
@@ -424,7 +429,7 @@ export default function ScoreTable({
           })}
           <TableCell />
           <TableCell />
-          <TableCell>{teamPoints.total}</TableCell>
+          <TableCell>{formatPoints(teamPoints.total)}</TableCell>
           <TableCell />
         </TableRow>
       </TableFooter>

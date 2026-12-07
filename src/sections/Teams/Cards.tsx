@@ -81,6 +81,7 @@ export interface CardsProps {
   playerType: 'regular' | 'substitute';
   setPlayerType: (type: 'regular' | 'substitute') => void;
   allowSubstitutes: boolean;
+  allowOpenBowlers: boolean;
   newPlayerName: string;
   setNewPlayerName: (name: string) => void;
   multiplePlayerNames: string;
@@ -150,6 +151,7 @@ export function Cards({
   playerType,
   setPlayerType,
   allowSubstitutes,
+  allowOpenBowlers,
   newPlayerName,
   setNewPlayerName,
   multiplePlayerNames,
@@ -325,6 +327,7 @@ export function Cards({
               playerType={playerType}
               setPlayerType={setPlayerType}
               allowSubstitutes={allowSubstitutes}
+              allowOpenBowlers={allowOpenBowlers}
               addMode={addMode}
               setAddMode={setAddMode}
               newPlayerName={newPlayerName}
@@ -353,7 +356,7 @@ export function Cards({
                   profile,
                 );
               }}
-              onSubmitMultiple={(event) => {
+              onSubmitMultiple={(event, bowlerCategory, defaultGender) => {
                 event.preventDefault();
                 if (selectedTeam === null) return;
 
@@ -371,6 +374,8 @@ export function Cards({
                     setMultiplePlayerNames(names);
                     if (!names) setDialogOpen(false);
                   },
+                  bowlerCategory,
+                  defaultGender,
                 );
               }}
             />

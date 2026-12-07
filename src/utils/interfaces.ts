@@ -130,7 +130,7 @@ export interface MatchData {
   team2: TeamData;
   match_id: number;
   status: 'completed' | 'pending';
-  points_source?: 'system' | 'recap';
+  points_source?: 'system' | 'recap' | 'manual';
   recap_points?: { team1?: number | null; team2?: number | null } | null;
   block1?: MatchData[];
   block2?: MatchData[];
@@ -229,6 +229,7 @@ export interface LeagueMember {
   average?: number | null;
   games?: number | null;
   next_handicap?: number | null;
+  bowler_category?: 'graded' | 'open' | null;
   gender?: 'male' | 'female' | string | null;
   status?: string;
   position?: string | null;

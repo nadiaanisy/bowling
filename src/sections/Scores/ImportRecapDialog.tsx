@@ -312,7 +312,7 @@ export default function ImportRecapDialog({
       <Dialog
         open={open}
         onOpenChange={(nextOpen) => {
-          if (!isSaving) {
+          if (!isSaving && !isReading) {
             setOpen(nextOpen);
             if (!nextOpen) reset();
           }
@@ -321,6 +321,9 @@ export default function ImportRecapDialog({
         <DialogContent
           className="fixed inset-x-0 top-[5vh] mx-auto flex h-[90vh] max-h-[90vh] w-[96vw] max-w-[96vw] flex-col overflow-hidden rounded-md border sm:max-w-[96vw] 2xl:max-w-[1600px]"
           onPointerDownOutside={(event) => event.preventDefault()}
+          onEscapeKeyDown={(event) => {
+            if (isReading || isSaving) event.preventDefault();
+          }}
         >
           <DialogHeader className="shrink-0">
             <DialogTitle>Import score recap</DialogTitle>
@@ -606,7 +609,7 @@ export default function ImportRecapDialog({
           <DialogFooter className="sticky bottom-0 shrink-0 border-t bg-background pt-3">
             <Button
               variant="outline"
-              disabled={isSaving}
+              disabled={isSaving || isReading}
               onClick={() => {
                 setOpen(false);
                 reset();

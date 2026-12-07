@@ -7,10 +7,10 @@ useState
 import { FormDialog } from './FormDialog';
 import { MaximumHandicap } from './MaxHandicap';
 import { DeleteDialog } from './DeleteDialog';
+import { SharedHeader } from '../SharedHeader';
 import { BulkAddDialog } from './BulkAddDialog';
 import { HandicapTable } from './HandicapTable';
 import { BulkEditDialog } from './BulkEditDialog';
-import { HandicapHeader } from './HandicapHeader';
 import { UseHook } from '../../utils/hooks';
 import { HandicapActions } from './HandicapActions';
 import { getHandicapChangeHistory } from '../../utils/api/get';
@@ -361,7 +361,10 @@ export default function Handicap({ leagueId }: HandicapProps) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <HandicapHeader />
+        <SharedHeader
+          title="Handicap Setup"
+          description="Configure average-based handicap values separately for men and women."
+        />
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
           <Button
             variant="outline"

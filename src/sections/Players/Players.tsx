@@ -6,6 +6,7 @@ import {
 PlayerRuleRow as Rule,
 PlayerStatCard as Stat
 } from './PlayerCards';
+import { SharedHeader } from '../SharedHeader';
 import { usePlayersSection } from '../../utils/hooks';
 import {
   Tabs,
@@ -97,6 +98,8 @@ export default function Players() {
     setNotes,
     gender,
     setGender,
+    bowlerCategory,
+    setBowlerCategory,
     bulkNames,
     setBulkNames,
     bulkMode,
@@ -130,6 +133,12 @@ export default function Players() {
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
   );
+  const resetEntryFields = () => {
+    setName('');
+    setBulkNames('');
+    setGender('');
+    setNotes('');
+  };
   useEffect(() => {
     setCurrentPage(1);
   }, [query, teamFilter, typeFilter, statusFilter, selectedLeague]);
@@ -137,15 +146,13 @@ export default function Players() {
     if (currentPage > totalPages) setCurrentPage(totalPages);
   }, [currentPage, totalPages]);
   return (
-    <div className="mx-auto w-full max-w-[1600px] space-y-5 text-slate-100">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white sm:text-3xl">
-            Players Management
-          </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Manage player records and league roster eligibility.
-          </p>
+          <SharedHeader
+            title="Players Management"
+            description="Manage player records and league roster eligibility."
+          />
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -153,7 +160,7 @@ export default function Players() {
             size="sm"
             onClick={reload}
             disabled={loading}
-            className="gap-2 border-white/10 bg-white/[0.03] text-slate-200"
+            className="gap-2 border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -385,11 +392,16 @@ export default function Players() {
                           <span className="font-medium text-white">
                             {formatAverage(p.average ?? 0)}
                           </span>
-                          {Number(p.games ?? 0) > 0 ? (
+                          {Number(p.games ?? 0) > 0 || p.bowler_category ? (
                             <span
-                              className={`rounded-full px-2 py-0.5 text-xs capitalize ${getBowlerCategory(p.average, config, p.games) === 'open' ? 'bg-blue-500/15 text-blue-200' : 'bg-violet-500/15 text-violet-200'}`}
+                              className={`rounded-full px-2 py-0.5 text-xs capitalize ${getBowlerCategory(p.average, config, p.games, p.bowler_category) === 'open' ? 'bg-blue-500/15 text-blue-200' : 'bg-violet-500/15 text-violet-200'}`}
                             >
-                              {getBowlerCategory(p.average, config, p.games)}
+                              {getBowlerCategory(
+                                p.average,
+                                config,
+                                p.games,
+                                p.bowler_category,
+                              )}
                             </span>
                           ) : (
                             <span className="text-xs text-slate-500">
@@ -460,8 +472,9 @@ export default function Players() {
               Showing{' '}
               {filteredPlayers.length ? (currentPage - 1) * pageSize + 1 : 0}–
               {Math.min(currentPage * pageSize, filteredPlayers.length)} of{' '}
-              {filteredPlayers.length} players. Bowler category is derived from
-              player average and this league’s open average threshold.
+              {filteredPlayers.length} players. Bowler category is chosen by the
+              user and remains stable as average changes; legacy players may
+              still use the setup threshold.
             </p>
             {totalPages > 1 && (
               <div className="flex items-center justify-center gap-2 px-1 pt-3">
@@ -547,8 +560,9 @@ export default function Players() {
               </p>
             )}
             <p className="mt-3 rounded-lg border border-violet-300/10 bg-violet-500/[0.06] p-3 text-xs text-slate-400">
-              Player Type means Regular or Substitute. Graded/Open is derived
-              from average and the league threshold.
+              Player Type means Regular or Substitute. Bowler Category is
+              selected by the user and stays the same when the player's average
+              changes.
             </p>
           </section>
           <section className={`${cardClass} p-4`}>
@@ -566,17 +580,30 @@ export default function Players() {
                   const members = team.members.filter((p) => !p.archived_at);
                   const gradedCount = members.filter(
                     (p) =>
-                      getBowlerCategory(p.average, config, p.games) ===
-                      'graded',
+                      getBowlerCategory(
+                        p.average,
+                        config,
+                        p.games,
+                        p.bowler_category,
+                      ) === 'graded',
                   ).length;
                   const openCount = members.filter(
                     (p) =>
-                      getBowlerCategory(p.average, config, p.games) === 'open',
+                      getBowlerCategory(
+                        p.average,
+                        config,
+                        p.games,
+                        p.bowler_category,
+                      ) === 'open',
                   ).length;
                   const unclassifiedCount = members.filter(
                     (p) =>
-                      getBowlerCategory(p.average, config, p.games) ===
-                      'unclassified',
+                      getBowlerCategory(
+                        p.average,
+                        config,
+                        p.games,
+                        p.bowler_category,
+                      ) === 'unclassified',
                   ).length;
                   const full = rosterMax !== null && count >= rosterMax;
                   const tooManyOpen = openMax !== null && openCount > openMax;
@@ -650,6 +677,9 @@ export default function Players() {
         <DialogContent
           className="max-w-auto max-h-[90vh] overflow-hidden rounded-md border top-[25%] md:top-[20%] left-auto md:left-[35%]"
           onPointerDownOutside={(event) => event.preventDefault()}
+          onEscapeKeyDown={(event) => {
+            if (saving) event.preventDefault();
+          }}
         >
           <DialogHeader>
             <DialogTitle>
@@ -669,7 +699,10 @@ export default function Players() {
           >
             <Tabs
               value={bulkMode ? 'bulk' : 'single'}
-              onValueChange={(value) => setBulkMode(value === 'bulk')}
+              onValueChange={(value) => {
+                resetEntryFields();
+                setBulkMode(value === 'bulk');
+              }}
               className="space-y-4"
             >
               <TabsList className="grid w-full grid-cols-2">
@@ -695,7 +728,10 @@ export default function Players() {
                 <select
                   id="player-team"
                   value={teamId}
-                  onChange={(e) => setTeamId(e.target.value)}
+                  onChange={(e) => {
+                    resetEntryFields();
+                    setTeamId(e.target.value);
+                  }}
                   className={inputClass}
                   required
                 >
@@ -712,9 +748,10 @@ export default function Players() {
                 <select
                   id="player-type"
                   value={rosterType}
-                  onChange={(e) =>
-                    setRosterType(e.target.value as PlayerRosterType)
-                  }
+                  onChange={(e) => {
+                    resetEntryFields();
+                    setRosterType(e.target.value as PlayerRosterType);
+                  }}
                   className={inputClass}
                 >
                   <option value="regular">Regular</option>
@@ -730,6 +767,36 @@ export default function Players() {
                       : ''}
                   </option>
                 </select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="player-bowler-category">Bowler Category</Label>
+                <select
+                  id="player-bowler-category"
+                  value={bowlerCategory}
+                  onChange={(e) => {
+                    resetEntryFields();
+                    setBowlerCategory(e.target.value as 'graded' | 'open');
+                  }}
+                  disabled={saving}
+                  className={inputClass}
+                >
+                  <option value="graded">Graded</option>
+                  <option
+                    value="open"
+                    disabled={
+                      config[PLAYER_SETUP_RULE_KEYS.allowOpenBowlers] !== true
+                    }
+                  >
+                    Open
+                    {config[PLAYER_SETUP_RULE_KEYS.allowOpenBowlers] === true
+                      ? ''
+                      : ' (disabled in setup)'}
+                  </option>
+                </select>
+                <p className="text-xs text-slate-500">
+                  Selected manually. In Bulk Add, this applies to every player.
+                  It does not change automatically when average changes.
+                </p>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
@@ -751,7 +818,9 @@ export default function Players() {
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="player-gender">Gender</Label>
+                  <Label htmlFor="player-gender">
+                    {bulkMode ? 'Default gender' : 'Gender'}
+                  </Label>
                   <select
                     id="player-gender"
                     value={gender}
@@ -771,13 +840,17 @@ export default function Players() {
                     id="bulk-player-names"
                     rows={6}
                     value={bulkNames}
-                    onChange={(e) => setBulkNames(e.target.value)}
+                    onChange={(e) =>
+                      setBulkNames(e.target.value.toLocaleUpperCase())
+                    }
+                    disabled={saving}
                     placeholder={'John Doe | Female\nJane Smith | Male'}
                     className="max-h-[200px] resize-none overflow-y-auto"
                   />
                   <p className="text-sm text-muted-foreground">
-                    One player per line: Name | Gender. Gender is optional;
-                    average starts at 0 and is calculated from saved Scores.
+                    One player per line: Name | Gender. The selected gender is
+                    used unless a line specifies Male or Female. Average starts
+                    at 0 and is calculated from saved Scores.
                   </p>
                 </div>
               </TabsContent>
@@ -788,7 +861,10 @@ export default function Players() {
                     id="player-name"
                     autoFocus
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) =>
+                      setName(e.target.value.toLocaleUpperCase())
+                    }
+                    disabled={saving}
                     className="border-white/10 bg-[#0b0912]"
                     required={!bulkMode}
                   />

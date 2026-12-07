@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import ScoreTeamSection from './TeamSection';
 import PointsSummary from './PointsSummary';
 import SaveMatchButton from './SaveMatchButton';
@@ -12,6 +13,7 @@ import {
   getIndividualGameWinners,
 } from '../../functions/scores';
 import type { HandicapSetting } from '../../utils/interfaces';
+import { Button } from '../../components/button';
 import {
   AccordionContent,
   AccordionItem,
@@ -69,6 +71,12 @@ export default function ScoreMatchCard({
   savingMatchIndex,
   setSavingMatchIndex,
 }: ScoreMatchCardProps) {
+  const [editingSaved, setEditingSaved] = useState(false);
+  const [pointDraft, setPointDraft] = useState<{
+    team1: string;
+    team2: string;
+  } | null>(null);
+  const [pointsChanged, setPointsChanged] = useState(false);
   const isSaving = savingMatchIndex === index;
   const isSavingScores = savingMatchIndex !== null;
   const team1 = match.team1;
@@ -106,7 +114,46 @@ export default function ScoreMatchCard({
   };
   const isMatchComplete =
     teamHasFullScore(team1, 1) && teamHasFullScore(team2, 2);
-  const pointSummary = calculateMatchPoints({
+  const scoreProgress = [team1, team2].reduce(
+    (total, team, teamNumberIndex) => {
+      if (
+        String(team?.name ?? '')
+          .trim()
+          .toLowerCase() === 'blind'
+      )
+        return total;
+      const teamNumber = (teamNumberIndex + 1) as 1 | 2;
+      const savedPlayers = team?.scoreEntered ? (team.players ?? []) : [];
+      const playerIds: Array<string | number> = team?.scoreEntered
+        ? savedPlayers
+            .map((player: any) => player.id)
+            .filter((id: unknown) => id != null)
+        : (activePlayers?.[index]?.[`team${teamNumber}`] ?? []);
+      const entered = playerIds.reduce<number>((count, playerId) => {
+        const saved = savedPlayers.find(
+          (player: any) => String(player.id) === String(playerId),
+        );
+        return (
+          count +
+          Array.from({ length: gamesPerWeek }, (_, gameIndex) => {
+            const score =
+              playerScores?.[index]?.[`team${teamNumber}`]?.[playerId]?.[
+                `game${gameIndex + 1}`
+              ] ?? saved?.[`g${gameIndex + 1}`];
+            return score !== undefined && score !== null && score !== ''
+              ? 1
+              : 0;
+          }).reduce<number>((sum, value) => sum + value, 0)
+        );
+      }, 0);
+      return {
+        entered: total.entered + entered,
+        total: total.total + playerIds.length * gamesPerWeek,
+      };
+    },
+    { entered: 0, total: 0 },
+  );
+  const calculatedPointSummary = calculateMatchPoints({
     match,
     matchIndex: index,
     gamesPerWeek,
@@ -114,6 +161,19 @@ export default function ScoreMatchCard({
     playerScores,
     config: scoringConfig,
   });
+  const pointSummary = pointDraft
+    ? {
+        ...calculatedPointSummary,
+        team1: {
+          ...calculatedPointSummary.team1,
+          total: pointDraft.team1.trim() === '' ? 0 : Number(pointDraft.team1),
+        },
+        team2: {
+          ...calculatedPointSummary.team2,
+          total: pointDraft.team2.trim() === '' ? 0 : Number(pointDraft.team2),
+        },
+      }
+    : calculatedPointSummary;
   const individualGameWinners = getIndividualGameWinners({
     match,
     matchIndex: index,
@@ -147,12 +207,18 @@ export default function ScoreMatchCard({
             <Badge
               variant="outline"
               className={`ml-4 shrink-0 ${
-                isMatchComplete
+                match.hasScore && isMatchComplete
                   ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-300'
-                  : 'border-amber-400/40 bg-amber-500/10 text-amber-300'
+                  : isMatchComplete
+                    ? 'border-cyan-400/40 bg-cyan-500/10 text-cyan-200'
+                    : 'border-amber-400/40 bg-amber-500/10 text-amber-300'
               }`}
             >
-              {isMatchComplete ? 'Complete' : 'Incomplete'}
+              {match.hasScore && isMatchComplete
+                ? 'Complete'
+                : isMatchComplete
+                  ? 'Ready to save'
+                  : `Incomplete · ${scoreProgress.entered}/${scoreProgress.total} games`}
             </Badge>
           </div>
         </AccordionTrigger>
@@ -179,6 +245,7 @@ export default function ScoreMatchCard({
                 setupConfig={setupConfig}
                 handicapSettings={handicapSettings}
                 disabled={isSavingScores}
+                editingSaved={editingSaved}
                 winningGames={individualGameWinners.team1}
                 playerPoints={individualPlayerPoints.team1}
               />
@@ -202,12 +269,30 @@ export default function ScoreMatchCard({
                 setupConfig={setupConfig}
                 handicapSettings={handicapSettings}
                 disabled={isSavingScores}
+                editingSaved={editingSaved}
                 winningGames={individualGameWinners.team2}
                 playerPoints={individualPlayerPoints.team2}
               />
             </div>
 
             <div className="flex justify-end pt-4 border-t">
+              {match.hasScore && !editingSaved && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setPointDraft({
+                      team1: String(pointSummary.team1.total),
+                      team2: String(pointSummary.team2.total),
+                    });
+                    setPointsChanged(false);
+                    setEditingSaved(true);
+                  }}
+                  disabled={isSavingScores}
+                >
+                  Edit scores
+                </Button>
+              )}
               <SaveMatchButton
                 index={index}
                 match={match}
@@ -226,11 +311,42 @@ export default function ScoreMatchCard({
                 isSaving={isSaving}
                 isSavingScores={isSavingScores}
                 setSavingMatchIndex={setSavingMatchIndex}
+                editingSaved={editingSaved}
+                onSaved={() => setEditingSaved(false)}
+                pointTotals={
+                  pointsChanged
+                    ? {
+                        team1: Number(
+                          pointDraft?.team1 ?? pointSummary.team1.total,
+                        ),
+                        team2: Number(
+                          pointDraft?.team2 ?? pointSummary.team2.total,
+                        ),
+                      }
+                    : undefined
+                }
               />
             </div>
             <PointsSummary
               result={pointSummary}
-              source={match.points_source === 'recap' ? 'recap' : 'system'}
+              source={
+                match.points_source === 'manual'
+                  ? 'manual'
+                  : match.points_source === 'recap'
+                    ? 'recap'
+                    : 'system'
+              }
+              editable={!match.hasScore || editingSaved}
+              onTotalChange={(side, value) => {
+                setPointDraft((current) => ({
+                  team1: current?.team1 ?? String(pointSummary.team1.total),
+                  team2: current?.team2 ?? String(pointSummary.team2.total),
+                  [side]: value,
+                }));
+                setPointsChanged(true);
+              }}
+              pointValues={pointDraft}
+              disabled={isSavingScores}
             />
           </CardContent>
         </AccordionContent>

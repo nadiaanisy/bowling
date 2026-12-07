@@ -5,6 +5,7 @@ useMemo
 import { Filters } from './Filters';
 import { AddMatch } from './AddMatch';
 import { Schedule } from './Schedule';
+import { SharedHeader } from '../SharedHeader';
 import { UseHook } from '../../utils/hooks';
 import { ensureBlindTeamForLeague } from '../../utils/api/add';
 import {
@@ -287,14 +288,14 @@ export default function Timetable() {
   ]);
 
   return (
-    <div className="p-4">
+    <div className="space-y-6">
       {/* PAGE HEADER */}
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1>Timetable / Schedule</h1>
-          <p className="text-muted-foreground">
-            Manage match schedules for each block
-          </p>
+          <SharedHeader
+            title="Timetable / Schedule"
+            description="Manage match schedules for each block"
+          />
         </div>
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
           <ImportLaneAssignment

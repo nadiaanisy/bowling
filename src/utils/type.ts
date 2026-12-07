@@ -75,6 +75,7 @@ export type BowlerCategory = 'graded' | 'open' | 'unclassified';
 export type PlayerProfileInput = {
   average: number | null;
   gender: string | null;
+  bowlerCategory?: 'graded' | 'open';
 };
 
 export type TeamStanding = {

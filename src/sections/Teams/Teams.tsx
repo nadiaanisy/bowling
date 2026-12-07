@@ -195,6 +195,8 @@ export default function Teams() {
     setPlayerType,
     allowSubstitutes:
       setupConfig[TEAM_SETUP_RULE_KEYS.allowSubstitutes] === true,
+    allowOpenBowlers:
+      setupConfig[TEAM_SETUP_RULE_KEYS.openBowlersAllowed] === true,
     newPlayerName,
     setNewPlayerName,
     multiplePlayerNames,
@@ -235,7 +237,7 @@ export default function Teams() {
   };
 
   return (
-    <div className="min-h-screen px-4 py-6 text-slate-100 sm:px-6 lg:px-8">
+    <div className="space-y-6">
       <div className="mx-auto w-full max-w-[1440px] space-y-5">
         <Header
           isLoadingTeams={isLoadingTeams}

@@ -55,7 +55,9 @@ export function EditTeamDialog({
             <Input
               id="edit-team-name"
               value={editingTeamName}
-              onChange={(event) => setEditingTeamName(event.target.value)}
+              onChange={(event) =>
+                setEditingTeamName(event.target.value.toLocaleUpperCase())
+              }
               disabled={updatingTeam}
             />
           </div>

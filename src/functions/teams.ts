@@ -188,7 +188,11 @@ export const handleCreatePlayer = async (
   playerType: 'regular' | 'substitute',
   setTeams: Dispatch<SetStateAction<LeagueTeamWithMembers[]>>,
   setPlayerName: (name: string) => void,
-  profile: PlayerProfileInput = { average: null, gender: null },
+  profile: PlayerProfileInput = {
+    average: null,
+    gender: null,
+    bowlerCategory: 'graded',
+  },
 ) => {
   if (creatingPlayer) return;
 
@@ -256,6 +260,8 @@ export const handleCreatePlayers = async (
   playerType: 'regular' | 'substitute',
   setTeams: Dispatch<SetStateAction<LeagueTeamWithMembers[]>>,
   setPlayerNames: (names: string) => void,
+  bowlerCategory: 'graded' | 'open' = 'graded',
+  defaultGender: string | null = null,
 ) => {
   if (creatingPlayer) return;
 
@@ -265,7 +271,7 @@ export const handleCreatePlayers = async (
     gender: string | null;
   }>;
   try {
-    playerRows = parseBulkPlayerLines(playerNames);
+    playerRows = parseBulkPlayerLines(playerNames, defaultGender);
   } catch (error) {
     toast.error(
       error instanceof Error ? error.message : 'Check the player list.',
@@ -310,7 +316,7 @@ export const handleCreatePlayers = async (
   setCreatingPlayer(true);
   try {
     const players = await addPlayersToTeam(
-      playersToAdd,
+      playersToAdd.map((player) => ({ ...player, bowlerCategory })),
       teamId,
       leagueId,
       playerType,

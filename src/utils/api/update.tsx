@@ -289,7 +289,7 @@ export const updateTeamInLeague = async (
   notes: string,
 ): Promise<LeagueTeam | null> => {
   try {
-    const trimmedName = name.trim();
+    const trimmedName = name.trim().toLocaleUpperCase();
     if (!trimmedName) {
       toast.error('Please enter a team name.', errorToastStyle);
       return null;
@@ -625,6 +625,7 @@ export const updatePlayerInTeam = async (
     notes?: string;
     average?: number | null;
     gender?: string | null;
+    bowler_category?: 'graded' | 'open';
   },
 ): Promise<LeagueMember | null> => {
   try {
@@ -691,7 +692,7 @@ export const updatePlayerInTeam = async (
       return null;
     }
 
-    const trimmedName = values.name.trim();
+    const trimmedName = values.name.trim().toLocaleUpperCase();
 
     if (!trimmedName) {
       toast.error('Please enter a player name.', errorToastStyle);
@@ -700,7 +701,7 @@ export const updatePlayerInTeam = async (
 
     const { data: existingPlayers, error: playersError } = await getHelper(
       table.players,
-      'id, name, average, games, archived_at',
+      'id, name, average, games, bowler_category, archived_at',
     )
       .eq('team_id', teamId)
       .eq('league_id', leagueId);
@@ -721,6 +722,7 @@ export const updatePlayerInTeam = async (
       name: string | null;
       average: number | null;
       games: number | null;
+      bowler_category?: 'graded' | 'open' | null;
       archived_at: string | null;
     }>;
 
@@ -746,9 +748,16 @@ export const updatePlayerInTeam = async (
         ? (currentPlayer?.average ?? null)
         : values.average;
     // Keep average optional until it can be derived from recorded games.
+    const selectedCategory =
+      values.bowler_category ?? currentPlayer?.bowler_category;
     if (
-      getBowlerCategory(effectiveAverage, setupConfig, currentPlayer?.games) ===
-      'open'
+      selectedCategory === 'open' ||
+      (selectedCategory == null &&
+        getBowlerCategory(
+          effectiveAverage,
+          setupConfig,
+          currentPlayer?.games,
+        ) === 'open')
     ) {
       if (setupConfig.allow_open_bowlers !== true) {
         toast.error(
@@ -763,14 +772,19 @@ export const updatePlayerInTeam = async (
           id: string | number;
           average: number | null;
           games: number | null;
+          bowler_category?: 'graded' | 'open' | null;
           archived_at: string | null;
         }>;
         const otherOpenPlayers = existingPlayerRows.filter(
           (player) =>
             String(player.id) !== String(playerId) &&
             !player.archived_at &&
-            getBowlerCategory(player.average, setupConfig, player.games) ===
-              'open',
+            getBowlerCategory(
+              player.average,
+              setupConfig,
+              player.games,
+              player.bowler_category,
+            ) === 'open',
         ).length;
         if (otherOpenPlayers >= maximumOpen) {
           toast.error(
@@ -791,13 +805,15 @@ export const updatePlayerInTeam = async (
     };
     if ('average' in values) playerUpdate.average = values.average ?? null;
     if ('gender' in values) playerUpdate.gender = values.gender ?? null;
+    if (values.bowler_category)
+      playerUpdate.bowler_category = values.bowler_category;
 
     const { data, error } = await updateHelper(table.players, playerUpdate)
       .eq('id', playerId)
       .eq('team_id', teamId)
       .eq('league_id', leagueId)
       .select(
-        'id, name, team_id, league_id, type, status, average, games, gender, notes, position, created_at, updated_at, archived_at',
+        'id, name, team_id, league_id, type, status, average, games, gender, bowler_category, notes, position, created_at, updated_at, archived_at',
       )
       .single();
 

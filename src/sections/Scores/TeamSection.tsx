@@ -25,6 +25,7 @@ type ScoreTeamSectionProps = {
   winningGames: Record<string, boolean[]>;
   playerPoints: Record<string, number>;
   disabled: boolean;
+  editingSaved: boolean;
 };
 
 export default function ScoreTeamSection({
@@ -48,6 +49,7 @@ export default function ScoreTeamSection({
   winningGames,
   playerPoints,
   disabled,
+  editingSaved,
 }: ScoreTeamSectionProps) {
   const activeTeamPlayers = handleGetActivePlayersForTeam(
     matchIndex,
@@ -115,6 +117,7 @@ export default function ScoreTeamSection({
                 winningGames={winningGames}
                 playerPoints={playerPoints}
                 disabled={disabled}
+                editingSaved={editingSaved}
               />
             </>
           ) : (

@@ -88,7 +88,9 @@ export function EditPlayerDialog({
             <Input
               id={`edit-player-name-${player.id}`}
               value={editingPlayerName}
-              onChange={(event) => setEditingPlayerName(event.target.value)}
+              onChange={(event) =>
+                setEditingPlayerName(event.target.value.toLocaleUpperCase())
+              }
               disabled={updatingPlayer}
             />
           </div>

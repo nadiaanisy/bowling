@@ -84,6 +84,7 @@ export const resetPlayerForm = (setters: {
   setNotes: (value: string) => void;
   setAverage: (value: string) => void;
   setGender: (value: string) => void;
+  setBowlerCategory: (value: 'graded' | 'open') => void;
   setBulkNames: (value: string) => void;
   setBulkMode: (value: boolean) => void;
   setEditing: (value: PlayerRow | null) => void;
@@ -95,6 +96,7 @@ export const resetPlayerForm = (setters: {
   setters.setNotes('');
   setters.setAverage('');
   setters.setGender('');
+  setters.setBowlerCategory('graded');
   setters.setBulkNames('');
   setters.setBulkMode(false);
   setters.setEditing(null);
@@ -139,6 +141,9 @@ export const openEditPlayerForm = (
   setters.setNotes(player.notes ?? '');
   setters.setAverage(player.average == null ? '' : String(player.average));
   setters.setGender(player.gender ?? '');
+  setters.setBowlerCategory(
+    player.bowler_category === 'open' ? 'open' : 'graded',
+  );
   setters.setBulkMode(false);
   setters.setDialogOpen(true);
 };
@@ -157,6 +162,7 @@ export async function savePlayerRecord(args: {
   status: string;
   notes: string;
   gender: string;
+  bowlerCategory: 'graded' | 'open';
   setDialogOpen: (open: boolean) => void;
   resetForm: () => void;
   onSaved: () => void;
@@ -175,6 +181,7 @@ export async function savePlayerRecord(args: {
     status,
     notes,
     gender,
+    bowlerCategory,
     setDialogOpen,
     resetForm,
     onSaved,
@@ -186,6 +193,10 @@ export async function savePlayerRecord(args: {
   }
   if (rosterType === 'substitute' && config.allow_substitutes !== true) {
     toast.error('Substitute players are disabled in League Setup.');
+    return;
+  }
+  if (bowlerCategory === 'open' && config.allow_open_bowlers !== true) {
+    toast.error('Open Bowlers are disabled in League Setup.');
     return;
   }
   const target = teams.find((team) => String(team.id) === teamId);
@@ -235,6 +246,7 @@ export async function savePlayerRecord(args: {
           status,
           notes: notes.trim(),
           gender: gender || null,
+          bowler_category: bowlerCategory,
         },
       );
       if (!updated) return;
@@ -254,6 +266,7 @@ export async function savePlayerRecord(args: {
       const added = await addPlayerToTeam(name, teamId, leagueId, rosterType, {
         average: 0,
         gender: gender || null,
+        bowlerCategory,
       });
       if (!added) return;
       await touchTeamUpdatedAt(teamId, leagueId);
@@ -282,6 +295,8 @@ export async function addPlayerRecordsInBulk(args: {
   teamId: string;
   rosterType: PlayerRosterType;
   bulkNames: string;
+  gender: string;
+  bowlerCategory: 'graded' | 'open';
   setDialogOpen: (open: boolean) => void;
   resetForm: () => void;
   onSaved: () => void;
@@ -296,6 +311,8 @@ export async function addPlayerRecordsInBulk(args: {
     teamId,
     rosterType,
     bulkNames,
+    gender,
+    bowlerCategory,
     setDialogOpen,
     resetForm,
     onSaved,
@@ -309,13 +326,17 @@ export async function addPlayerRecordsInBulk(args: {
     toast.error('Substitute players are disabled in League Setup.');
     return;
   }
+  if (bowlerCategory === 'open' && config.allow_open_bowlers !== true) {
+    toast.error('Open Bowlers are disabled in League Setup.');
+    return;
+  }
   let playersToAdd: Array<{
     name: string;
     average: number | null;
     gender: string | null;
   }>;
   try {
-    playersToAdd = parseBulkPlayerLines(bulkNames);
+    playersToAdd = parseBulkPlayerLines(bulkNames, gender || null);
   } catch (error) {
     toast.error(
       error instanceof Error ? error.message : 'Check the bulk player list.',
@@ -339,7 +360,7 @@ export async function addPlayerRecordsInBulk(args: {
   setSaving(true);
   try {
     const added = await addPlayersToTeam(
-      playersToAdd,
+      playersToAdd.map((player) => ({ ...player, bowlerCategory })),
       teamId,
       leagueId,
       rosterType,
@@ -430,7 +451,10 @@ export function getBowlerCategory(
   average: number | null | undefined,
   setupConfig: Record<string, unknown>,
   gamesPlayed?: number | null,
+  manualCategory?: string | null,
 ): BowlerCategory {
+  if (manualCategory === 'open' || manualCategory === 'graded')
+    return manualCategory;
   if (
     average === null ||
     average === undefined ||
@@ -480,7 +504,10 @@ export function parseAverageInput(value: string): number | null {
   return parsed;
 }
 
-export function parseBulkPlayerLines(value: string): Array<{
+export function parseBulkPlayerLines(
+  value: string,
+  defaultGender: string | null = null,
+): Array<{
   name: string;
   average: number;
   gender: string | null;
@@ -504,6 +531,6 @@ export function parseBulkPlayerLines(value: string): Array<{
     if (gender && !['male', 'female'].includes(gender)) {
       throw new Error(`Line ${index + 1}: gender must be Male or Female.`);
     }
-    return { name: rawName, average: 0, gender: gender || null };
+    return { name: rawName, average: 0, gender: gender || defaultGender };
   });
 }

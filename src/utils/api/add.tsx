@@ -49,10 +49,15 @@ const validatePlayerRosterRules = (
 };
 
 const validatePlayerBowlerRules = async (
-  profile: { average: number | null; gender: string | null },
+  profile: {
+    average: number | null;
+    gender: string | null;
+    bowlerCategory?: 'graded' | 'open';
+  },
   setupConfig: Record<string, unknown> | null | undefined,
   existingPlayers: Array<{
     average?: number | null;
+    bowler_category?: 'graded' | 'open' | null;
     archived_at?: string | null;
   }>,
 ) => {
@@ -69,9 +74,9 @@ const validatePlayerBowlerRules = async (
   }
 
   const config = setupConfig ?? {};
-  const threshold = Number(config.open_average_threshold);
   // An average is optional at registration; it can be filled from game results later.
-  const category = getBowlerCategory(profile.average, config);
+  const category =
+    profile.bowlerCategory ?? getBowlerCategory(profile.average, config);
   if (category !== 'open') return;
   if (config.allow_open_bowlers !== true) {
     throw new Error('Open Bowlers are disabled in League Setup.');
@@ -79,12 +84,16 @@ const validatePlayerBowlerRules = async (
   const maximumOpen = Number(config.open_bowlers_max);
   if (!Number.isSafeInteger(maximumOpen) || maximumOpen < 0) return;
 
+  const threshold = Number(config.open_average_threshold);
   const openCount = existingPlayers.filter(
     (player) =>
       !player.archived_at &&
-      player.average !== null &&
-      player.average !== undefined &&
-      Number(player.average) >= threshold,
+      (player.bowler_category === 'open' ||
+        (player.bowler_category == null &&
+          Number.isFinite(threshold) &&
+          threshold > 0 &&
+          player.average != null &&
+          Number(player.average) >= threshold)),
   ).length;
   if (openCount >= maximumOpen) {
     throw new Error(
@@ -367,10 +376,14 @@ export const addPlayerToTeam = async (
   teamId: string | number,
   leagueId: string | number,
   type: 'regular' | 'substitute' = 'regular',
-  profile: { average?: number | null; gender?: string | null } = {},
+  profile: {
+    average?: number | null;
+    gender?: string | null;
+    bowlerCategory?: 'graded' | 'open';
+  } = {},
 ): Promise<LeagueMember | null> => {
   try {
-    const trimmedName = name.trim();
+    const trimmedName = name.trim().toLocaleUpperCase();
 
     if (!trimmedName) {
       toast.error('Please enter a player name.', errorToastStyle);
@@ -400,7 +413,7 @@ export const addPlayerToTeam = async (
 
     const { data: existingPlayers, error: playersError } = await supabase
       .from(table.players)
-      .select('name, average, archived_at')
+      .select('name, average, bowler_category, archived_at')
       .eq('team_id', teamId)
       .eq('league_id', leagueId);
 
@@ -415,6 +428,7 @@ export const addPlayerToTeam = async (
     const playerProfile = {
       average: profile.average ?? 0,
       gender: profile.gender ?? null,
+      bowlerCategory: profile.bowlerCategory ?? 'graded',
     };
     await validatePlayerBowlerRules(
       playerProfile,
@@ -456,12 +470,13 @@ export const addPlayerToTeam = async (
       average: playerProfile.average,
       games: 0,
       gender: playerProfile.gender,
+      bowler_category: playerProfile.bowlerCategory,
       status: 'active',
       created_at: createdAt,
       updated_at: createdAt,
     })
       .select(
-        'id, name, team_id, league_id, type, status, average, games, gender, notes, position, created_at, updated_at, archived_at',
+        'id, name, team_id, league_id, type, status, average, games, gender, bowler_category, notes, position, created_at, updated_at, archived_at',
       )
       .single();
 
@@ -488,7 +503,13 @@ export const addPlayerToTeam = async (
 /* Adds multiple players to a team within a league. */
 export const addPlayersToTeam = async (
   names: Array<
-    string | { name: string; average?: number | null; gender?: string | null }
+    | string
+    | {
+        name: string;
+        average?: number | null;
+        gender?: string | null;
+        bowlerCategory?: 'graded' | 'open';
+      }
   >,
   teamId: string | number,
   leagueId: string | number,
@@ -497,13 +518,18 @@ export const addPlayersToTeam = async (
   try {
     const uniqueNames = new Map<
       string,
-      { name: string; average: number | null; gender: string | null }
+      {
+        name: string;
+        average: number | null;
+        gender: string | null;
+        bowlerCategory: 'graded' | 'open';
+      }
     >();
 
     for (const rawPlayer of names) {
       const player =
         typeof rawPlayer === 'string' ? { name: rawPlayer } : rawPlayer;
-      const name = player.name.trim();
+      const name = player.name.trim().toLocaleUpperCase();
       if (!name) continue;
 
       const key = normalizeName(name);
@@ -512,6 +538,7 @@ export const addPlayersToTeam = async (
           name,
           average: player.average ?? 0,
           gender: player.gender ?? null,
+          bowlerCategory: player.bowlerCategory ?? 'graded',
         });
     }
 
@@ -543,7 +570,7 @@ export const addPlayersToTeam = async (
 
     const { data: existingPlayers, error: playersError } = await supabase
       .from(table.players)
-      .select('name, average, archived_at')
+      .select('name, average, bowler_category, archived_at')
       .eq('team_id', teamId)
       .eq('league_id', leagueId);
 
@@ -574,20 +601,19 @@ export const addPlayersToTeam = async (
     const setupConfig = leagueRules?.setup_config ?? {};
     const threshold = Number(setupConfig.open_average_threshold);
     const maximumOpen = Number(setupConfig.open_bowlers_max);
-    if (
-      Number.isFinite(threshold) &&
-      threshold > 0 &&
-      Number.isSafeInteger(maximumOpen) &&
-      maximumOpen >= 0
-    ) {
+    if (Number.isSafeInteger(maximumOpen) && maximumOpen >= 0) {
       const existingOpenCount = (existingPlayers ?? []).filter(
         (player) =>
           !player.archived_at &&
-          player.average != null &&
-          Number(player.average) >= threshold,
+          (player.bowler_category === 'open' ||
+            (player.bowler_category == null &&
+              Number.isFinite(threshold) &&
+              threshold > 0 &&
+              player.average != null &&
+              Number(player.average) >= threshold)),
       ).length;
       const newOpenCount = namesToInsert.filter(
-        (player) => player.average !== null && player.average >= threshold,
+        (player) => player.bowlerCategory === 'open',
       ).length;
       if (existingOpenCount + newOpenCount > maximumOpen) {
         toast.error(
@@ -631,13 +657,14 @@ export const addPlayersToTeam = async (
       average: player.average ?? 0,
       games: 0,
       gender: player.gender,
+      bowler_category: player.bowlerCategory,
       status: 'active',
       created_at: createdAt,
       updated_at: createdAt,
     }));
 
     const { data, error } = await insertHelper(table.players, players).select(
-      'id, name, team_id, league_id, type, status, average, games, gender, notes, position, created_at, updated_at, archived_at',
+      'id, name, team_id, league_id, type, status, average, games, gender, bowler_category, notes, position, created_at, updated_at, archived_at',
     );
 
     if (error) {
@@ -684,6 +711,7 @@ export const addMatchResults = async (
   blindScore = 0,
   preserveLineupOrder = false,
   showSuccessToast = true,
+  pointTotals?: { team1: number; team2: number },
 ): Promise<boolean> => {
   if (!leagueId || !match?.match_id || !blockId) return false;
   setIsLoading(true);
@@ -1191,6 +1219,29 @@ export const addMatchResults = async (
       }
     }
 
+    if (pointTotals) {
+      if (
+        !Number.isFinite(pointTotals.team1) ||
+        !Number.isFinite(pointTotals.team2) ||
+        pointTotals.team1 < 0 ||
+        pointTotals.team2 < 0
+      )
+        throw new Error('Total points must be non-negative numbers.');
+      const { error: pointsError } = await updateHelper(table.timetable, {
+        points_source: 'manual',
+        recap_points: {
+          team1: Number(pointTotals.team1.toFixed(2)),
+          team2: Number(pointTotals.team2.toFixed(2)),
+        },
+      })
+        .eq('id', match.match_id)
+        .eq('league_id', leagueId);
+      if (pointsError)
+        throw new Error(
+          `Scores saved, but total points could not be updated: ${pointsError.message}`,
+        );
+    }
+
     await reloadMatchData(weekNumber, blockId);
     if (showSuccessToast) toast.success('Match scores saved.');
     return true;
@@ -1210,7 +1261,7 @@ export const addTeam = async (
   leagueId: string | number,
 ): Promise<LeagueTeam | null> => {
   try {
-    const trimmedName = name.trim();
+    const trimmedName = name.trim().toLocaleUpperCase();
 
     if (!trimmedName) {
       toast.error('Please enter a team name.', errorToastStyle);
@@ -1302,7 +1353,7 @@ export const addTeams = async (
     const uniqueNames = new Map<string, string>();
 
     for (const rawName of names) {
-      const name = rawName.trim();
+      const name = rawName.trim().toLocaleUpperCase();
       if (!name) continue;
 
       const key = normalizeName(name);

@@ -1,14 +1,21 @@
+import { Input } from '../../components/input';
 import type { MatchPointsSummary } from '../../functions/scores';
-
-const formatPoints = (value: number) =>
-  Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
+import { formatPoints } from '../../functions/formatPoints';
 
 export default function PointsSummary({
   result,
   source = 'system',
+  editable = false,
+  onTotalChange,
+  pointValues,
+  disabled = false,
 }: {
   result: MatchPointsSummary;
-  source?: 'system' | 'recap';
+  source?: 'system' | 'recap' | 'manual';
+  editable?: boolean;
+  onTotalChange?: (team: 'team1' | 'team2', value: string) => void;
+  pointValues?: { team1?: string; team2?: string } | null;
+  disabled?: boolean;
 }) {
   if (!result.complete) {
     return (
@@ -27,7 +34,9 @@ export default function PointsSummary({
             ? 'Blind scores are used for comparison; only the registered team can earn points. Peterson points are included when enabled.'
             : source === 'recap'
               ? 'Official totals imported from the recap PDF.'
-              : 'Calculated from the saved League Setup rules.'}
+              : source === 'manual'
+                ? 'Total points were manually adjusted.'
+                : 'Calculated from the saved League Setup rules.'}
         </p>
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -40,9 +49,36 @@ export default function PointsSummary({
               <span className="truncate text-sm font-medium text-white">
                 {team.name}
               </span>
-              <span className="font-semibold text-violet-200">
-                {formatPoints(team.total)} pts
-              </span>
+              {editable ? (
+                <label className="flex items-center gap-2 text-xs text-slate-400">
+                  Total points
+                  <Input
+                    aria-label={`${team.name} total points`}
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    disabled={
+                      disabled || team.name.trim().toLowerCase() === 'blind'
+                    }
+                    value={
+                      pointValues?.[
+                        team === result.team1 ? 'team1' : 'team2'
+                      ] ?? formatPoints(team.total)
+                    }
+                    onChange={(event) =>
+                      onTotalChange?.(
+                        team === result.team1 ? 'team1' : 'team2',
+                        event.target.value,
+                      )
+                    }
+                    className="h-8 w-24 px-2 text-right text-sm font-semibold text-violet-200"
+                  />
+                </label>
+              ) : (
+                <span className="font-semibold text-violet-200">
+                  {formatPoints(team.total)} pts
+                </span>
+              )}
             </div>
             {source !== 'recap' && (
               <p className="mt-1 text-xs text-slate-400">

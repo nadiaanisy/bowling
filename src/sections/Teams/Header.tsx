@@ -1,8 +1,9 @@
+import { SharedHeader } from '../SharedHeader';
 import { Button } from '../../components/button';
 import {
-  RefreshCw,
-  Trash2,
-  Archive
+RefreshCw,
+Trash2,
+Archive
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -39,12 +40,10 @@ export default function Header({
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 pb-1">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          Teams Management
-        </h1>
-        <p className="mt-1 text-sm text-slate-400 sm:text-base">
-          Manage teams and their players
-        </p>
+        <SharedHeader
+          title="Teams Management"
+          description="Manage teams and their players"
+        />
       </div>
 
       <div className="flex items-center gap-2">
@@ -54,7 +53,7 @@ export default function Header({
           size="sm"
           onClick={retryTeams}
           disabled={isLoadingTeams}
-          className="gap-2 border-2 border-gray-500 hover:border-gray-400 bg-gray-950/70 text-gray-300 hover:bg-gray-950/70 hover:text-gray-200"
+          className="gap-2 border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]"
         >
           <RefreshCw
             className={`h-4 w-4 ${isLoadingTeams ? 'animate-spin' : ''}`}

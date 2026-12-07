@@ -324,6 +324,9 @@ export const usePlayersSection = () => {
   const [notes, setNotes] = useState('');
   const [average, setAverage] = useState('');
   const [gender, setGender] = useState('');
+  const [bowlerCategory, setBowlerCategory] = useState<'graded' | 'open'>(
+    'graded',
+  );
   const [bulkNames, setBulkNames] = useState('');
   const [bulkMode, setBulkMode] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -340,11 +343,21 @@ export const usePlayersSection = () => {
   ).length;
   const gradedCount = players.filter(
     (player) =>
-      getBowlerCategory(player.average, config, player.games) === 'graded',
+      getBowlerCategory(
+        player.average,
+        config,
+        player.games,
+        player.bowler_category,
+      ) === 'graded',
   ).length;
   const openCount = players.filter(
     (player) =>
-      getBowlerCategory(player.average, config, player.games) === 'open',
+      getBowlerCategory(
+        player.average,
+        config,
+        player.games,
+        player.bowler_category,
+      ) === 'open',
   ).length;
   const rosterMax = positiveSetupNumber(
     config,
@@ -378,6 +391,7 @@ export const usePlayersSection = () => {
     setNotes,
     setAverage,
     setGender,
+    setBowlerCategory,
     setBulkNames,
     setBulkMode,
     setEditing,
@@ -406,6 +420,7 @@ export const usePlayersSection = () => {
       status,
       notes,
       gender,
+      bowlerCategory,
       setDialogOpen,
       resetForm,
       onSaved: reload,
@@ -423,6 +438,8 @@ export const usePlayersSection = () => {
       teamId,
       rosterType,
       bulkNames,
+      gender,
+      bowlerCategory,
       setDialogOpen,
       resetForm,
       onSaved: reload,
@@ -498,6 +515,8 @@ export const usePlayersSection = () => {
     setAverage,
     gender,
     setGender,
+    bowlerCategory,
+    setBowlerCategory,
     bulkNames,
     setBulkNames,
     bulkMode,

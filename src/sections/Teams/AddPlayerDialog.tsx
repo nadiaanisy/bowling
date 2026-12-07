@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import {
+useEffect,
+useState
+} from 'react';
 import type { FormEvent } from 'react';
 import { PlayerProfileInput } from '../../utils/type';
 import {
@@ -40,6 +43,7 @@ interface AddPlayerDialogProps {
   playerType: 'regular' | 'substitute';
   setPlayerType: (type: 'regular' | 'substitute') => void;
   allowSubstitutes: boolean;
+  allowOpenBowlers: boolean;
   addMode: 'single' | 'multiple';
   setAddMode: (mode: 'single' | 'multiple') => void;
   newPlayerName: string;
@@ -48,7 +52,11 @@ interface AddPlayerDialogProps {
   setMultiplePlayerNames: (names: string) => void;
   creatingPlayer: boolean;
   onSubmitSingle: (event: FormEvent, profile: PlayerProfileInput) => void;
-  onSubmitMultiple: (event: FormEvent) => void;
+  onSubmitMultiple: (
+    event: FormEvent,
+    bowlerCategory: 'graded' | 'open',
+    defaultGender: string | null,
+  ) => void;
 }
 
 export function AddPlayerDialog({
@@ -58,6 +66,7 @@ export function AddPlayerDialog({
   playerType,
   setPlayerType,
   allowSubstitutes,
+  allowOpenBowlers,
   addMode,
   setAddMode,
   newPlayerName,
@@ -70,12 +79,36 @@ export function AddPlayerDialog({
 }: AddPlayerDialogProps) {
   const [average, setAverage] = useState('');
   const [gender, setGender] = useState('');
+  const [bowlerCategory, setBowlerCategory] = useState<'graded' | 'open'>(
+    'graded',
+  );
+  const resetEntry = () => {
+    setAverage('');
+    setGender('');
+    setBowlerCategory('graded');
+    setNewPlayerName('');
+    setMultiplePlayerNames('');
+  };
+
+  useEffect(() => {
+    if (!open) resetEntry();
+  }, [open]);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (creatingPlayer) return;
+        if (!nextOpen) resetEntry();
+        onOpenChange(nextOpen);
+      }}
+    >
       <DialogContent
         className="max-w-auto max-h-[90vh] overflow-hidden rounded-md border top-[25%] md:top-[20%] left-auto md:left-[35%]"
         onPointerDownOutside={(event) => event.preventDefault()}
+        onEscapeKeyDown={(event) => {
+          if (creatingPlayer) event.preventDefault();
+        }}
       >
         <DialogHeader>
           <DialogTitle>Add Player(s) to {teamName}</DialogTitle>
@@ -86,14 +119,17 @@ export function AddPlayerDialog({
 
         <Tabs
           value={addMode}
-          onValueChange={(v) => setAddMode(v as 'single' | 'multiple')}
+          onValueChange={(v) => {
+            resetEntry();
+            setAddMode(v as 'single' | 'multiple');
+          }}
         >
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="single">
+            <TabsTrigger value="single" disabled={creatingPlayer}>
               <UserPlus className="h-4 w-4 mr-2" />
               Single Player
             </TabsTrigger>
-            <TabsTrigger value="multiple">
+            <TabsTrigger value="multiple" disabled={creatingPlayer}>
               <Users className="h-4 w-4 mr-2" />
               Bulk Add
             </TabsTrigger>
@@ -103,9 +139,11 @@ export function AddPlayerDialog({
             <Label htmlFor="player-type">Player Type</Label>
             <Select
               value={playerType}
-              onValueChange={(value) =>
-                setPlayerType(value as 'regular' | 'substitute')
-              }
+              disabled={creatingPlayer}
+              onValueChange={(value) => {
+                resetEntry();
+                setPlayerType(value as 'regular' | 'substitute');
+              }}
             >
               <SelectTrigger id="player-type">
                 <SelectValue />
@@ -118,6 +156,32 @@ export function AddPlayerDialog({
                 </SelectItem>
               </SelectContent>
             </Select>
+          </div>
+
+          <div className="my-4 space-y-2">
+            <Label htmlFor="bowler-category">Bowler Category</Label>
+            <Select
+              value={bowlerCategory}
+              disabled={creatingPlayer}
+              onValueChange={(value) => {
+                resetEntry();
+                setBowlerCategory(value as 'graded' | 'open');
+              }}
+            >
+              <SelectTrigger id="bowler-category" disabled={creatingPlayer}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="graded">Graded</SelectItem>
+                <SelectItem value="open" disabled={!allowOpenBowlers}>
+                  Open{allowOpenBowlers ? '' : ' (disabled in League Setup)'}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Choose the roster category; in Bulk Add, it applies to every
+              player. Average does not change it automatically.
+            </p>
           </div>
 
           <TabsContent value="single">
@@ -138,6 +202,7 @@ export function AddPlayerDialog({
                 onSubmitSingle(event, {
                   average: parsedAverage,
                   gender: gender || null,
+                  bowlerCategory,
                 });
               }}
             >
@@ -148,7 +213,10 @@ export function AddPlayerDialog({
                     id="playerName"
                     placeholder="Enter player name"
                     value={newPlayerName}
-                    onChange={(e) => setNewPlayerName(e.target.value)}
+                    onChange={(e) =>
+                      setNewPlayerName(e.target.value.toLocaleUpperCase())
+                    }
+                    disabled={creatingPlayer}
                   />
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -161,6 +229,7 @@ export function AddPlayerDialog({
                       step="1"
                       value={average}
                       onChange={(event) => setAverage(event.target.value)}
+                      disabled={creatingPlayer}
                       placeholder="e.g. 185"
                     />
                     <p className="text-xs text-muted-foreground">
@@ -175,6 +244,7 @@ export function AddPlayerDialog({
                       onValueChange={(value) =>
                         setGender(value === 'unspecified' ? '' : value)
                       }
+                      disabled={creatingPlayer}
                     >
                       <SelectTrigger id="team-player-gender">
                         <SelectValue />
@@ -200,25 +270,53 @@ export function AddPlayerDialog({
           </TabsContent>
 
           <TabsContent value="multiple">
-            <form onSubmit={onSubmitMultiple}>
+            <form
+              onSubmit={(event) =>
+                onSubmitMultiple(event, bowlerCategory, gender || null)
+              }
+            >
               <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="bulk-player-gender">Default gender</Label>
+                  <Select
+                    value={gender || 'unspecified'}
+                    disabled={creatingPlayer}
+                    onValueChange={(value) =>
+                      setGender(value === 'unspecified' ? '' : value)
+                    }
+                  >
+                    <SelectTrigger id="bulk-player-gender">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="unspecified">Not set</SelectItem>
+                      <SelectItem value="male">Male</SelectItem>
+                      <SelectItem value="female">Female</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    Applied to every player unless that player’s line specifies
+                    Male or Female.
+                  </p>
+                </div>
                 <div className="space-y-2">
                   <Label htmlFor="multiplePlayerNames">
                     Player Names (one per line)
                   </Label>
                   <Textarea
                     id="multiplePlayerNames"
-                    placeholder={
-                      'John Doe | 185 | Female\nJane Smith | 210 | Male'
-                    }
+                    placeholder={'John Doe | Female\nJane Smith | Male'}
                     value={multiplePlayerNames}
-                    onChange={(e) => setMultiplePlayerNames(e.target.value)}
+                    onChange={(e) =>
+                      setMultiplePlayerNames(e.target.value.toLocaleUpperCase())
+                    }
+                    disabled={creatingPlayer}
                     rows={6}
                     className="max-h-[200px] resize-none overflow-y-auto"
                   />
                   <p className="text-sm text-muted-foreground">
-                    One player per line: Name | Average | Gender. Average and
-                    gender are optional until known.
+                    One player per line: Name | Gender. The selected default
+                    gender is used when a line does not specify one.
                   </p>
                 </div>
               </div>
