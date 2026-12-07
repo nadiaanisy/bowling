@@ -9,6 +9,7 @@ import { UseHook } from '../../utils/hooks';
 import {
   getBlocksByLeague,
   getAllMatchesDataByWeekAndBlock,
+  getAllMatchesGroupedByMatchAndBlock,
   getWeeksByBlocks,
   getHandicapSettings,
 } from '../../utils/api/get';
@@ -25,6 +26,9 @@ import { RefreshCw } from 'lucide-react';
 
 export default function Scores() {
   const [scoresRefreshKey, setScoresRefreshKey] = useState(0);
+  const [weekStatuses, setWeekStatuses] = useState<
+    Record<number, 'complete' | 'partial' | 'needed'>
+  >({});
   const [savingMatchIndex, setSavingMatchIndex] = useState<number | null>(null);
   const isSavingScores = savingMatchIndex !== null;
   const {
@@ -183,8 +187,25 @@ export default function Scores() {
       try {
         const weekslist = await getWeeksByBlocks(blockNumber, selectedLeague);
         setWeeksAvailable(weekslist);
-        if (weekInScores && !weekslist.includes(Number(weekInScores)))
-          setWeekInScores('');
+        const matchesByBlock =
+          await getAllMatchesGroupedByMatchAndBlock(selectedLeague);
+        const blockMatches = matchesByBlock[`block${blockNumber}`] ?? [];
+        const statuses = Object.fromEntries(
+          weekslist.map((week) => {
+            const matches = blockMatches.filter(
+              (match) => Number(match.week_number) === week,
+            );
+            const scored = matches.filter((match) => match.hasScore).length;
+            const status: 'complete' | 'partial' | 'needed' =
+              matches.length > 0 && scored === matches.length
+                ? 'complete'
+                : scored > 0
+                  ? 'partial'
+                  : 'needed';
+            return [week, status];
+          }),
+        ) as Record<number, 'complete' | 'partial' | 'needed'>;
+        setWeekStatuses(statuses);
       } catch (error) {
         setScoresLoadError(
           error instanceof Error
@@ -198,11 +219,16 @@ export default function Scores() {
   }, [
     blockNumber,
     selectedLeague,
-    weekInScores,
     setWeeksAvailable,
+    setWeekStatuses,
     setWeekInScores,
     setScoresLoadError,
   ]);
+
+  useEffect(() => {
+    if (weekInScores && !weeksAvailable.includes(Number(weekInScores)))
+      setWeekInScores('');
+  }, [weekInScores, weeksAvailable, setWeekInScores]);
 
   useEffect(() => {
     const loadScores = async () => {
@@ -242,6 +268,16 @@ export default function Scores() {
     setIsLoadingSkeleton,
     setScoresLoadError,
   ]);
+
+  useEffect(() => {
+    if (!weekInScores) return;
+    const week = Number(weekInScores);
+    if (!scores.length) return;
+    const scored = scores.filter((match: any) => match.hasScore).length;
+    const status =
+      scored === scores.length ? 'complete' : scored > 0 ? 'partial' : 'needed';
+    setWeekStatuses((current) => ({ ...current, [week]: status }));
+  }, [scores, weekInScores]);
 
   useEffect(() => {
     if (!scores || !Array.isArray(scores) || scores.length === 0) {
@@ -375,6 +411,7 @@ export default function Scores() {
           weekInScores={weekInScores}
           blocksData={blocksData}
           weeksAvailable={weeksAvailable}
+          weekStatuses={weekStatuses}
           setBlockNumber={setBlockNumber}
           setWeekInScores={setWeekInScores}
           setScores={setScores}

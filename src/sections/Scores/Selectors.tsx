@@ -5,6 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from '../../components/card';
+import { Badge } from '../../components/badge';
 import { Label } from '../../components/label';
 import {
 handleBlockChanged,
@@ -23,6 +24,7 @@ type ScoreSelectorsProps = {
   weekInScores: string;
   blocksData: any[];
   weeksAvailable: number[];
+  weekStatuses: Record<number, 'complete' | 'partial' | 'needed'>;
   setBlockNumber: any;
   setWeekInScores: any;
   setScores: any;
@@ -35,6 +37,7 @@ export default function ScoreSelectors({
   weekInScores,
   blocksData,
   weeksAvailable,
+  weekStatuses,
   setBlockNumber,
   setWeekInScores,
   setScores,
@@ -100,7 +103,25 @@ export default function ScoreSelectors({
                 {weeksAvailable.length > 0 ? (
                   weeksAvailable.map((week) => (
                     <SelectItem key={week} value={week.toString()}>
-                      Week {week}
+                      <span className="flex w-full items-center justify-between gap-4">
+                        <span>Week {week}</span>
+                        <Badge
+                          variant="outline"
+                          className={
+                            weekStatuses[week] === 'complete'
+                              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                              : weekStatuses[week] === 'partial'
+                                ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
+                                : 'border-slate-500/30 bg-slate-500/10 text-slate-300'
+                          }
+                        >
+                          {weekStatuses[week] === 'complete'
+                            ? 'Completed'
+                            : weekStatuses[week] === 'partial'
+                              ? 'Partially entered'
+                              : 'Need scores'}
+                        </Badge>
+                      </span>
                     </SelectItem>
                   ))
                 ) : (
