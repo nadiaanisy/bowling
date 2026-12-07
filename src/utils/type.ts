@@ -199,3 +199,5 @@ export type RecapMatchMapping = {
   team1: RecapTeam;
   team2: RecapTeam;
 };
+
+export type AnalyticsScoreType = 'scratch' | 'handicap' | 'total';

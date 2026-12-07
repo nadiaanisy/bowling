@@ -69,8 +69,17 @@ export const navigationGroups: NavigationGroup[] = [
         icon: BarChart3,
         available: true,
       },
-      { id: 'analytics', label: 'Analytics', icon: Activity },
-      { id: 'forecast', label: 'Forecast', icon: TrendingUp },
+      {
+        id: 'analytics',
+        label: 'Analytics',
+        icon: Activity,
+        available: true,
+      },
+      {
+        id: 'forecast',
+        label: 'Forecast',
+        icon: TrendingUp,
+      },
     ],
   },
 ];

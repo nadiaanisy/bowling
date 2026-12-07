@@ -9,6 +9,7 @@ import { navigationGroups } from './utils/constants/menu';
 import Players from './sections/Players/Players';
 import Handicap from './sections/Handicap/Handicap';
 import Landing from './sections/Landings/MainPage';
+import Analytics from './sections/Analytics/MainPage';
 import Dashboard from './sections/Dashboard/MainPage';
 import Statistics from './sections/Statistics/MainPage';
 import Timetable from './sections/Timetable/Timetable';
@@ -72,6 +73,8 @@ function AppContent() {
         return <Scores />;
       case 'statistics':
         return <Statistics />;
+      case 'analytics':
+        return <Analytics />;
       case 'teams':
         return <Teams />;
       case 'players':

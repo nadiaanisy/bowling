@@ -255,6 +255,51 @@ export interface Lane {
   league_id?: string | number;
 }
 
+export interface AnalyticsSession {
+  key: string;
+  blockId: string;
+  blockNumber: number;
+  week: number;
+  date: string | null;
+  label: string;
+  order: number;
+  incompleteMatches: number;
+  incompleteGames: number;
+}
+
+export interface AnalyticsPlayerSession {
+  key: string;
+  playerId: string;
+  playerName: string;
+  teamId: string;
+  teamName: string;
+  sessionKey: string;
+  blockId: string;
+  blockNumber: number;
+  week: number;
+  date: string | null;
+  games: number[];
+  handicap: number;
+  scratch: number;
+  handicapPins: number;
+  total: number;
+  average: number;
+  leagueAverage: number;
+  missingGames: number;
+  highGame: number;
+  highSeries: number;
+}
+
+export interface AnalyticsData {
+  sessions: AnalyticsSession[];
+  playerSessions: AnalyticsPlayerSession[];
+  teamNames: string[];
+  playerNames: Array<{ id: string; name: string; teamName: string }>;
+  incompleteMatches: number;
+  incompleteGames: number;
+  gamesPerWeek: number;
+}
+
 // // export interface Player {
 // //   id: string;
 // //   name: string;
