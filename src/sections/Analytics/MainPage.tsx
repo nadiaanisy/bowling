@@ -19,8 +19,9 @@ import {
   CardTitle,
 } from '../../components/card';
 import {
-AnalyticsData,
-AnalyticsPlayerSession
+  AnalyticsSession,
+  AnalyticsData,
+  AnalyticsPlayerSession,
 } from '../../utils/interfaces';
 import { Button } from '../../components/button';
 import {
@@ -64,11 +65,19 @@ export default function Analytics() {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [scoreType, setScoreType] = useState<AnalyticsScoreType>('scratch');
+  const [trendTeamFilter, setTrendTeamFilter] = useState('all');
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [compareSearch, setCompareSearch] = useState('');
   const [trendView, setTrendView] = useState<'average' | 'handicap' | 'score'>(
     'average',
+  );
+  const [periodAFrom, setPeriodAFrom] = useState('auto');
+  const [periodATo, setPeriodATo] = useState('auto');
+  const [periodBFrom, setPeriodBFrom] = useState('auto');
+  const [periodBTo, setPeriodBTo] = useState('auto');
+  const [alertThreshold, setAlertThreshold] = useState(
+    ANALYTICS_CHANGE_ALERT_PINS,
   );
   const [detailId, setDetailId] = useState('');
 
@@ -241,12 +250,9 @@ export default function Analytics() {
       history.slice(1).forEach((row, i) => {
         const previous = history[i];
         const delta = row.average - previous.average;
-        if (Math.abs(delta) >= ANALYTICS_CHANGE_ALERT_PINS)
+        if (Math.abs(delta) >= alertThreshold)
           result.push({ row, delta, kind: 'average' });
-        if (
-          Math.abs(row.handicap - previous.handicap) >=
-          ANALYTICS_CHANGE_ALERT_PINS
-        )
+        if (Math.abs(row.handicap - previous.handicap) >= alertThreshold)
           result.push({
             row,
             delta: row.handicap - previous.handicap,
@@ -255,7 +261,7 @@ export default function Analytics() {
       });
     });
     return result;
-  }, [filteredRows]);
+  }, [filteredRows, alertThreshold]);
   const compareRows = useMemo(
     () =>
       compareIds
@@ -263,12 +269,92 @@ export default function Analytics() {
           id,
           name: players.find((p) => p.id === id)?.name ?? 'Player',
           rows: filteredRows
-            .filter((r) => r.playerId === id)
+            .filter(
+              (r) =>
+                r.playerId === id &&
+                (trendTeamFilter === 'all' || r.teamName === trendTeamFilter),
+            )
             .sort((a, b) => a.blockNumber - b.blockNumber || a.week - b.week),
         }))
         .filter((p) => p.rows.length),
-    [compareIds, players, filteredRows],
+    [compareIds, players, filteredRows, trendTeamFilter],
   );
+  const resolvePeriod = (start: string, end: string, half: 'a' | 'b') => {
+    if (!sessions.length) return [];
+    if (
+      sessions.length < 2 &&
+      half === 'b' &&
+      start === 'auto' &&
+      end === 'auto'
+    )
+      return [];
+    const split = Math.ceil(sessions.length / 2);
+    const defaultStart = half === 'a' ? 0 : split;
+    const defaultEnd =
+      half === 'a' ? Math.max(0, split - 1) : sessions.length - 1;
+    const startIndex =
+      start === 'auto'
+        ? defaultStart
+        : sessions.findIndex((session) => session.key === start);
+    const endIndex =
+      end === 'auto'
+        ? defaultEnd
+        : sessions.findIndex((session) => session.key === end);
+    if (startIndex < 0 || endIndex < 0) return [];
+    return sessions.slice(
+      Math.min(startIndex, endIndex),
+      Math.max(startIndex, endIndex) + 1,
+    );
+  };
+  const periodA = resolvePeriod(periodAFrom, periodATo, 'a');
+  const periodB = resolvePeriod(periodBFrom, periodBTo, 'b');
+  const summarizePeriod = (period: typeof sessions) => {
+    const keys = new Set(period.map((session) => session.key));
+    const grouped = new Map<string, AnalyticsPlayerSession[]>();
+    (data?.playerSessions ?? [])
+      .filter(
+        (row) =>
+          keys.has(row.sessionKey) &&
+          (teamFilter === 'all' || row.teamName === teamFilter) &&
+          (playerFilter === 'all' || row.playerId === playerFilter),
+      )
+      .forEach((row) =>
+        grouped.set(row.playerId, [...(grouped.get(row.playerId) ?? []), row]),
+      );
+    return Array.from(grouped, ([id, history]) => {
+      history.sort((a, b) => a.blockNumber - b.blockNumber || a.week - b.week);
+      const latest = history[history.length - 1];
+      const score = history.reduce(
+        (sum, row) => sum + getAnalyticsScore(row, scoreType),
+        0,
+      );
+      return {
+        id,
+        name: latest.playerName,
+        team: latest.teamName,
+        average: latest.average,
+        handicap: latest.handicap,
+        score,
+        games: history.reduce((sum, row) => sum + row.games.length, 0),
+      };
+    });
+  };
+  const periodSummaryA = summarizePeriod(periodA);
+  const periodSummaryB = summarizePeriod(periodB);
+  const periodComparison = periodSummaryA
+    .map((a) => {
+      const b = periodSummaryB.find((item) => item.id === a.id);
+      return b
+        ? {
+            ...a,
+            averageB: b.average,
+            scoreB: b.score,
+            handicapB: b.handicap,
+            gamesB: b.games,
+          }
+        : null;
+    })
+    .filter((row): row is NonNullable<typeof row> => row !== null);
 
   const exportCsv = () => {
     const header = [
@@ -324,6 +410,7 @@ export default function Analytics() {
   const compareChoices = players.filter(
     (player) =>
       !compareIds.includes(player.id) &&
+      (trendTeamFilter === 'all' || player.team === trendTeamFilter) &&
       `${player.name} ${player.team}`
         .toLowerCase()
         .includes(compareSearch.toLowerCase()),
@@ -610,6 +697,81 @@ export default function Analytics() {
         />
       </div>
 
+      <Card className={ANALYTICS_CARD_CLASS}>
+        <CardHeader className="pb-2">
+          <CardTitle>Compare two periods</CardTitle>
+          <CardDescription>
+            Compare each player’s rolling average at the end of two week ranges.
+            Automatic ranges split the selected block into earlier and later
+            sessions.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3 pt-0">
+          <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2 rounded-lg border border-white/5 bg-black/10 p-3">
+              <span className="col-span-2 text-xs font-semibold text-violet-200">
+                Period A
+              </span>
+              <PeriodSelect
+                label="From"
+                value={periodAFrom}
+                sessions={sessions}
+                autoLabel="First session"
+                onChange={setPeriodAFrom}
+              />
+              <PeriodSelect
+                label="To"
+                value={periodATo}
+                sessions={sessions}
+                autoLabel="Midpoint"
+                onChange={setPeriodATo}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2 rounded-lg border border-white/5 bg-black/10 p-3">
+              <span className="col-span-2 text-xs font-semibold text-cyan-200">
+                Period B
+              </span>
+              <PeriodSelect
+                label="From"
+                value={periodBFrom}
+                sessions={sessions}
+                autoLabel="After midpoint"
+                onChange={setPeriodBFrom}
+              />
+              <PeriodSelect
+                label="To"
+                value={periodBTo}
+                sessions={sessions}
+                autoLabel="Latest session"
+                onChange={setPeriodBTo}
+              />
+            </div>
+          </div>
+          {periodComparison.length ? (
+            <PeriodComparisonChart
+              rows={periodComparison}
+              scoreType={scoreType}
+              labelA={
+                periodA.length
+                  ? `${periodA[0].label} – ${periodA[periodA.length - 1].label}`
+                  : 'Period A'
+              }
+              labelB={
+                periodB.length
+                  ? `${periodB[0].label} – ${periodB[periodB.length - 1].label}`
+                  : 'Period B'
+              }
+              onSelect={(id) => setDetailId(id)}
+            />
+          ) : (
+            <Empty>
+              Choose two distinct ranges with players who have saved scores in
+              both periods.
+            </Empty>
+          )}
+        </CardContent>
+      </Card>
+
       <div className="grid items-start gap-4 xl:grid-cols-3">
         <Card className={`${ANALYTICS_CARD_CLASS} xl:col-span-2`}>
           <CardHeader className="pb-2">
@@ -620,6 +782,24 @@ export default function Analytics() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 pt-0">
+            <label className="flex max-w-xs items-center gap-2 text-xs text-slate-400">
+              Compare within team
+              <select
+                className="h-9 min-w-0 flex-1 rounded-md border border-white/10 bg-[#0b0912] px-2 text-xs text-slate-200 outline-none focus:border-violet-400"
+                value={trendTeamFilter}
+                onChange={(event) => {
+                  setTrendTeamFilter(event.target.value);
+                  setCompareIds([]);
+                }}
+              >
+                <option value="all">All teams</option>
+                {(data?.teamNames ?? []).map((team) => (
+                  <option key={team} value={team}>
+                    {team}
+                  </option>
+                ))}
+              </select>
+            </label>
             <div className="relative flex min-h-10 flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-[#0b0912] p-2">
               {compareIds.map((id, index) => {
                 const player = players.find((item) => item.id === id);
@@ -720,11 +900,15 @@ export default function Analytics() {
             {compareRows.length ? (
               <>
                 {trendView === 'average' ? (
-                  <TrendChart rows={compareRows} />
+                  <TrendChart rows={compareRows} onSelect={setDetailId} />
                 ) : trendView === 'handicap' ? (
-                  <HandicapChart rows={compareRows} />
+                  <HandicapChart rows={compareRows} onSelect={setDetailId} />
                 ) : (
-                  <ScoreChart rows={compareRows} scoreType={scoreType} />
+                  <ScoreChart
+                    rows={compareRows}
+                    scoreType={scoreType}
+                    onSelect={setDetailId}
+                  />
                 )}
                 <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
                   {compareRows.map((p, i) => (
@@ -843,9 +1027,26 @@ export default function Analytics() {
           <CardHeader>
             <CardTitle>Change alerts & completeness</CardTitle>
             <CardDescription>
-              Average or handicap changes by {ANALYTICS_CHANGE_ALERT_PINS}+ pins
-              between played sessions.
+              Average or handicap changes by {alertThreshold}+ pins between
+              played sessions.
             </CardDescription>
+            <label className="mt-2 flex items-center gap-2 text-xs text-slate-400">
+              Alert at
+              <input
+                type="number"
+                min={1}
+                max={300}
+                value={alertThreshold}
+                onChange={(event) =>
+                  setAlertThreshold(
+                    Math.max(1, Number(event.target.value) || 1),
+                  )
+                }
+                className="h-8 w-20 rounded-md border border-white/10 bg-[#0b0912] px-2 text-sm text-white outline-none focus:border-violet-400"
+                aria-label="Alert change threshold in pins"
+              />
+              pins
+            </label>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="max-h-52 space-y-2 overflow-y-auto">
@@ -1069,6 +1270,46 @@ export default function Analytics() {
                   detail="Rolling average"
                 />
               </div>
+              <div className="mb-4 rounded-lg border border-white/5 bg-black/10 p-3">
+                <p className="mb-2 text-xs font-medium text-slate-300">
+                  This player’s weekly trend
+                </p>
+                {trendView === 'average' ? (
+                  <TrendChart
+                    rows={[
+                      {
+                        id: detailId,
+                        name: selectedPlayerRows[0].playerName,
+                        rows: selectedPlayerRows,
+                      },
+                    ]}
+                    onSelect={setDetailId}
+                  />
+                ) : trendView === 'handicap' ? (
+                  <HandicapChart
+                    rows={[
+                      {
+                        id: detailId,
+                        name: selectedPlayerRows[0].playerName,
+                        rows: selectedPlayerRows,
+                      },
+                    ]}
+                    onSelect={setDetailId}
+                  />
+                ) : (
+                  <ScoreChart
+                    rows={[
+                      {
+                        id: detailId,
+                        name: selectedPlayerRows[0].playerName,
+                        rows: selectedPlayerRows,
+                      },
+                    ]}
+                    scoreType={scoreType}
+                    onSelect={setDetailId}
+                  />
+                )}
+              </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[980px] text-left text-sm">
                   <thead className="text-xs text-slate-500">
@@ -1166,6 +1407,37 @@ function Filter({ label, children }: { label: string; children: ReactNode }) {
     </label>
   );
 }
+function PeriodSelect({
+  label,
+  value,
+  sessions,
+  autoLabel,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  sessions: AnalyticsSession[];
+  autoLabel: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="text-[11px] text-slate-500">
+      {label}
+      <select
+        className="mt-1 h-8 w-full rounded-md border border-white/10 bg-[#0b0912] px-2 text-xs text-slate-200 outline-none focus:border-violet-400"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <option value="auto">{autoLabel}</option>
+        {sessions.map((session) => (
+          <option key={session.key} value={session.key}>
+            {session.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 function Metric({
   title,
   value,
@@ -1207,6 +1479,94 @@ type Ranked = AnalyticsPlayerSession & {
   highSeries: number;
   sample: number;
 };
+type PeriodComparisonItem = {
+  id: string;
+  name: string;
+  team: string;
+  average: number;
+  handicap: number;
+  score: number;
+  games: number;
+  averageB: number;
+  scoreB: number;
+  handicapB: number;
+  gamesB: number;
+};
+function PeriodComparisonChart({
+  rows,
+  labelA,
+  labelB,
+  scoreType,
+  onSelect,
+}: {
+  rows: PeriodComparisonItem[];
+  labelA: string;
+  labelB: string;
+  scoreType: AnalyticsScoreType;
+  onSelect: (id: string) => void;
+}) {
+  const max = Math.max(
+    1,
+    ...rows.flatMap((row) => [row.average, row.averageB]),
+  );
+  return (
+    <div>
+      <div className="mb-2 flex flex-wrap gap-3 text-[11px] text-slate-400">
+        <span className="flex items-center gap-1">
+          <i className="h-2 w-2 rounded bg-violet-400" />A · {labelA}
+        </span>
+        <span className="flex items-center gap-1">
+          <i className="h-2 w-2 rounded bg-cyan-400" />B · {labelB}
+        </span>
+      </div>
+      <div className="max-h-64 space-y-2 overflow-y-auto">
+        {rows.map((row) => {
+          const delta = row.averageB - row.average;
+          return (
+            <button
+              key={row.id}
+              type="button"
+              onClick={() => onSelect(row.id)}
+              className="grid w-full grid-cols-[minmax(75px,1fr)_3fr_auto] items-center gap-3 rounded-md px-2 py-1.5 text-left hover:bg-white/[0.04]"
+            >
+              <span className="truncate text-xs text-slate-300">
+                {row.name}
+                <small className="block text-slate-500">{row.team}</small>
+              </span>
+              <span className="space-y-1">
+                <i
+                  className="block h-2 rounded bg-violet-400"
+                  style={{ width: `${(row.average / max) * 100}%` }}
+                />
+                <i
+                  className="block h-2 rounded bg-cyan-400"
+                  style={{ width: `${(row.averageB / max) * 100}%` }}
+                />
+              </span>
+              <span
+                className={`min-w-24 text-right text-xs ${delta >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}
+              >
+                {delta > 0 ? '+' : ''}
+                {formatAverage(delta)}
+                <small className="block text-slate-500">
+                  {formatAverage(row.average)} → {formatAverage(row.averageB)}
+                </small>
+                <small className="block text-slate-500">
+                  HDC {row.handicap}→{row.handicapB} · {scoreType}{' '}
+                  {fmt(row.score)}→{fmt(row.scoreB)}
+                </small>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-2 text-[11px] text-slate-500">
+        Click a player row to open their details. Period bars compare the
+        rolling average; labels include handicap and selected score totals.
+      </p>
+    </div>
+  );
+}
 function RankList({
   title,
   rows,
@@ -1373,8 +1733,10 @@ function ConsistencyChart({ rows }: { rows: Ranked[] }) {
 }
 function TrendChart({
   rows,
+  onSelect,
 }: {
   rows: Array<{ id: string; name: string; rows: AnalyticsPlayerSession[] }>;
+  onSelect: (playerId: string) => void;
 }) {
   const max = Math.max(
     1,
@@ -1432,6 +1794,11 @@ function TrendChart({
                   cy={95 - (r.average / max) * 85}
                   r="1.5"
                   fill={ANALYTICS_COLORS[i % ANALYTICS_COLORS.length]}
+                  role="button"
+                  tabIndex={0}
+                  className="cursor-pointer"
+                  onClick={() => onSelect(p.id)}
+                  onKeyDown={(event) => event.key === 'Enter' && onSelect(p.id)}
                 >
                   <title>
                     {p.name}: {formatAverage(r.average)} · league{' '}
@@ -1453,8 +1820,10 @@ function TrendChart({
 }
 function HandicapChart({
   rows,
+  onSelect,
 }: {
   rows: Array<{ id: string; name: string; rows: AnalyticsPlayerSession[] }>;
+  onSelect: (playerId: string) => void;
 }) {
   const max = Math.max(
     1,
@@ -1504,6 +1873,11 @@ function HandicapChart({
                   cy={95 - (r.handicap / max) * 85}
                   r="2"
                   fill={ANALYTICS_COLORS[i % ANALYTICS_COLORS.length]}
+                  role="button"
+                  tabIndex={0}
+                  className="cursor-pointer"
+                  onClick={() => onSelect(p.id)}
+                  onKeyDown={(event) => event.key === 'Enter' && onSelect(p.id)}
                 >
                   <title>
                     {p.name}: HDC {r.handicap} · B{r.blockNumber} W{r.week}
@@ -1520,9 +1894,11 @@ function HandicapChart({
 function ScoreChart({
   rows,
   scoreType,
+  onSelect,
 }: {
   rows: Array<{ id: string; name: string; rows: AnalyticsPlayerSession[] }>;
   scoreType: AnalyticsScoreType;
+  onSelect: (playerId: string) => void;
 }) {
   const values = rows.flatMap((p) =>
     p.rows.map((r) => getAnalyticsScore(r, scoreType)),
@@ -1573,6 +1949,11 @@ function ScoreChart({
                   cy={95 - (getAnalyticsScore(r, scoreType) / max) * 85}
                   r="2"
                   fill={ANALYTICS_COLORS[i % ANALYTICS_COLORS.length]}
+                  role="button"
+                  tabIndex={0}
+                  className="cursor-pointer"
+                  onClick={() => onSelect(p.id)}
+                  onKeyDown={(event) => event.key === 'Enter' && onSelect(p.id)}
                 >
                   <title>
                     {p.name}: {fmt(getAnalyticsScore(r, scoreType))} {scoreType}{' '}
