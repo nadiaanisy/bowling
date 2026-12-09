@@ -20,7 +20,10 @@ import {
   SelectValue,
 } from '../../components/select';
 import { Textarea } from '../../components/textarea';
-import { Pencil } from 'lucide-react';
+import {
+Loader2,
+Pencil
+} from 'lucide-react';
 
 interface EditPlayerDialogProps {
   player: LeagueMember;
@@ -153,7 +156,14 @@ export function EditPlayerDialog({
                 updatingPlayer || !editingPlayerName.trim() || !hasChanges
               }
             >
-              {updatingPlayer ? 'Saving...' : 'Save changes'}
+              {updatingPlayer ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                'Save changes'
+              )}
             </Button>
           </DialogFooter>
         </form>

@@ -32,6 +32,7 @@ import { parseAverageInput } from '../../functions/players';
 import { Textarea } from '../../components/textarea';
 import { toast } from 'sonner';
 import {
+Loader2,
 UserPlus,
 Users
 } from 'lucide-react';
@@ -263,7 +264,14 @@ export function AddPlayerDialog({
                   type="submit"
                   disabled={creatingPlayer || !newPlayerName.trim()}
                 >
-                  {creatingPlayer ? 'Adding...' : 'Add Player'}
+                  {creatingPlayer ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Adding...
+                    </>
+                  ) : (
+                    'Add Player'
+                  )}
                 </Button>
               </DialogFooter>
             </form>
@@ -325,7 +333,14 @@ export function AddPlayerDialog({
                   type="submit"
                   disabled={creatingPlayer || !multiplePlayerNames.trim()}
                 >
-                  {creatingPlayer ? 'Adding...' : 'Add Players'}
+                  {creatingPlayer ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Adding...
+                    </>
+                  ) : (
+                    'Add Players'
+                  )}
                 </Button>
               </DialogFooter>
             </form>

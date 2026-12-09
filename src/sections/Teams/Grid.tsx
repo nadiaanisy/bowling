@@ -1,12 +1,13 @@
 import type React from 'react';
 import { Cards } from './Cards';
 import {
-  Card,
-  CardContent,
-  CardHeader
+Card,
+CardContent,
+CardHeader
 } from '../../components/card';
 import { Button } from '../../components/button';
 import { Skeleton } from '../../components/skeleton';
+import { Loader2 } from 'lucide-react';
 
 interface GridProps {
   teams: React.ComponentProps<typeof Cards>['teams'];
@@ -46,7 +47,14 @@ export default function Grid({
             onClick={retryTeams}
             disabled={isLoadingTeams}
           >
-            {isLoadingTeams ? 'Retrying...' : 'Retry'}
+            {isLoadingTeams ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Retrying...
+              </>
+            ) : (
+              'Retry'
+            )}
           </Button>
         </CardContent>
       </Card>

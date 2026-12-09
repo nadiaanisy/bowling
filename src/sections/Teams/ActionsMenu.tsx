@@ -1,6 +1,6 @@
 import {
-  useEffect,
-  useRef
+useEffect,
+useRef
 } from 'react';
 import { Button } from '../../components/button';
 import {
@@ -8,7 +8,8 @@ import {
   MoreVertical,
   Trash2,
   UserPlus,
-  Pencil
+  Pencil,
+  Loader2,
 } from 'lucide-react';
 
 interface ActionsMenuProps {
@@ -100,7 +101,14 @@ export function ActionsMenu({
             className="flex w-full items-center gap-2 rounded-sm px-3 py-2 text-left text-sm text-amber-300 hover:bg-amber-950/40 disabled:pointer-events-none disabled:opacity-50"
           >
             <Archive className="h-4 w-4" />
-            {archivingTeam ? 'Archiving…' : 'Archive team'}
+            {archivingTeam ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Archiving…
+              </>
+            ) : (
+              'Archive team'
+            )}
           </button>
 
           <div className="my-1 border-t border-slate-700" />

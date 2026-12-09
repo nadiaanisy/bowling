@@ -173,13 +173,16 @@ Team D`}
             </Button>
 
             <Button type="submit" disabled={!canSubmit} className="gap-2">
-              {creatingTeams && <Loader2 className="h-4 w-4 animate-spin" />}
-
-              {creatingTeams
-                ? 'Adding Teams...'
-                : `Add ${parsedNames.length || ''} ${
-                    parsedNames.length === 1 ? 'Team' : 'Teams'
-                  }`}
+              {creatingTeams ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Adding Teams...
+                </>
+              ) : (
+                `Add ${parsedNames.length || ''} ${
+                  parsedNames.length === 1 ? 'Team' : 'Teams'
+                }`
+              )}
             </Button>
           </DialogFooter>
         </form>

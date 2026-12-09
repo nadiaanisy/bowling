@@ -63,6 +63,7 @@ import {
   X,
   UserPlus,
   Users,
+  Loader2,
 } from 'lucide-react';
 
 export default function Players() {
@@ -916,13 +917,18 @@ export default function Players() {
                   }
                   className="bg-violet-600 text-white hover:bg-violet-500"
                 >
-                  {saving
-                    ? 'Saving…'
-                    : editing
-                      ? 'Save changes'
-                      : bulkMode
-                        ? 'Add players'
-                        : 'Add player'}
+                  {saving ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Saving…
+                    </>
+                  ) : editing ? (
+                    'Save changes'
+                  ) : bulkMode ? (
+                    'Add players'
+                  ) : (
+                    'Add player'
+                  )}
                 </Button>
               </DialogFooter>
             </Tabs>

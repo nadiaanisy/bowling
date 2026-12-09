@@ -29,7 +29,10 @@ import {
   getUsedScheduleResources,
   resetScheduleFilters,
 } from '../../functions/timetable';
-import { RefreshCw } from 'lucide-react';
+import {
+Loader2,
+RefreshCw
+} from 'lucide-react';
 
 export default function Timetable() {
   const {
@@ -337,7 +340,14 @@ export default function Timetable() {
               onClick={retryTimetable}
               disabled={isLoadingTimetable}
             >
-              {isLoadingTimetable ? 'Retrying...' : 'Retry'}
+              {isLoadingTimetable ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Retrying...
+                </>
+              ) : (
+                'Retry'
+              )}
             </Button>
           </CardContent>
         </Card>

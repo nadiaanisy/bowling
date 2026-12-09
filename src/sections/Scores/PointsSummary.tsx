@@ -71,6 +71,15 @@ export default function PointsSummary({
                         event.target.value,
                       )
                     }
+                    onBlur={(event) => {
+                      const numericValue = Number(event.currentTarget.value);
+                      if (Number.isFinite(numericValue)) {
+                        onTotalChange?.(
+                          team === result.team1 ? 'team1' : 'team2',
+                          numericValue.toFixed(2),
+                        );
+                      }
+                    }}
                     className="h-8 w-24 px-2 text-right text-sm font-semibold text-violet-200"
                   />
                 </label>

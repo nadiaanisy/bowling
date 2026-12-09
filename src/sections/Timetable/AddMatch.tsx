@@ -20,6 +20,7 @@ import { changeMatchWeek } from '../../functions/timetable';
 import { handleAddMatch } from '../../functions/timetable';
 import { resetMatchForm } from '../../functions/timetable';
 import { TIMETABLE_SCHEDULE_TYPES } from '../../utils/constants/timetable';
+import { Loader2 } from 'lucide-react';
 
 type BlockData = {
   id: string | number;
@@ -445,7 +446,14 @@ export function AddMatch({
                 creatingMatch || !week || !team1 || !team2 || !selectedLane
               }
             >
-              {creatingMatch ? 'Adding...' : 'Add Match'}
+              {creatingMatch ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Adding...
+                </>
+              ) : (
+                'Add Match'
+              )}
             </Button>
           </div>
         </form>

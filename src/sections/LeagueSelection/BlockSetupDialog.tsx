@@ -1338,11 +1338,16 @@ export default function BlockSetupDialog(props: Props) {
                 className="h-9 gap-1 bg-gradient-to-r from-emerald-600 to-green-500 px-4 text-xs text-white hover:from-emerald-500 hover:to-green-400"
               >
                 {props.creatingBlocks ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Activating
+                  </>
                 ) : (
-                  <Crown className="h-4 w-4" />
+                  <>
+                    <Crown className="h-4 w-4" />
+                    Activate League
+                  </>
                 )}
-                {props.creatingBlocks ? 'Activating…' : 'Activate League'}
               </Button>
             )}
           </div>

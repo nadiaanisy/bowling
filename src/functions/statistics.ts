@@ -37,6 +37,7 @@ export function buildLeagueStatistics(
         id: String(team.id),
         name: team.name,
         matches: 0,
+        games: 0,
         wins: 0,
         points: 0,
         pins: 0,
@@ -57,6 +58,7 @@ export function buildLeagueStatistics(
             id: String(team.id),
             name: team.name,
             matches: 0,
+            games: 0,
             wins: 0,
             points: 0,
             pins: 0,
@@ -96,6 +98,16 @@ export function buildLeagueStatistics(
     }
 
     if (match.status === 'completed') {
+      const team1Games = isBlind(match.team1)
+        ? 0
+        : match.team1.players.length * gamesPerWeek;
+      const team2Games = isBlind(match.team2)
+        ? 0
+        : match.team2.players.length * gamesPerWeek;
+      if (team1Standing) team1Standing.games += team1Games;
+      if (team2Standing) team2Standing.games += team2Games;
+      if (blockTeam1) blockTeam1.games += team1Games;
+      if (blockTeam2) blockTeam2.games += team2Games;
       const totalForTeam = (team: MatchData['team1']) =>
         team.players.reduce((total, player) => {
           const scratch = Array.from(

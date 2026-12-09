@@ -1,12 +1,15 @@
 import {
-  useCallback,
-  useEffect,
-  useState
+useCallback,
+useEffect,
+useState
 } from 'react';
 import { Button } from '../../components/button';
 import { restoreTeam } from '../../utils/api/teamArchive';
 import { supabase } from '../../utils/supabase/supabaseClient';
-import { RefreshCw } from 'lucide-react';
+import {
+Loader2,
+RefreshCw
+} from 'lucide-react';
 
 type ArchivedTeam = {
   id: number;
@@ -172,7 +175,14 @@ export default function ArchivedTeamsPanel({
                   disabled={restoringId !== null}
                   className="shrink-0 border-slate-700 bg-[#11131f] text-xs text-slate-100 hover:border-violet-600 hover:bg-violet-950/40 disabled:opacity-50"
                 >
-                  {restoringId === team.id ? 'Restoring…' : 'Restore'}
+                  {restoringId === team.id ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Restoring…
+                    </>
+                  ) : (
+                    'Restore'
+                  )}
                 </Button>
               </div>
             ))}

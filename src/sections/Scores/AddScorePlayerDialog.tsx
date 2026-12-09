@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from '../../components/select';
 import { formatAverage } from '../../functions/formatAverage';
+import { Loader2 } from 'lucide-react';
 
 type AddScorePlayerDialogProps = {
   open: boolean;
@@ -135,7 +136,14 @@ export default function AddScorePlayerDialog({
               disabled={saving || !playerName.trim()}
               className="bg-violet-600 text-white hover:bg-violet-500"
             >
-              {saving ? 'Adding…' : 'Add Player'}
+              {saving ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Adding…
+                </>
+              ) : (
+                'Add Player'
+              )}
             </Button>
           </DialogFooter>
         </form>

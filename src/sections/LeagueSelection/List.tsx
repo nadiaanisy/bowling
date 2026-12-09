@@ -4,8 +4,8 @@ import { LeagueCard } from './LeagueCard';
 import SearchSort from './SearchSort';
 import { useCustomHook } from '../../utils/hooks';
 import {
-  Card,
-  CardContent
+Card,
+CardContent
 } from '../../components/card';
 import {
   handleDeleteLeague,
@@ -16,9 +16,10 @@ import { League } from '../../utils/interfaces';
 import { Button } from '../../components/button';
 import { Skeleton } from '../../components/skeleton';
 import {
-  Trophy,
-  Plus,
-  FolderOpen
+Trophy,
+Plus,
+FolderOpen,
+Loader2
 } from 'lucide-react';
 import { motion } from 'motion/react';
 
@@ -163,7 +164,14 @@ export default function List({
                 onClick={() => void retryLoadLeagues()}
                 disabled={isLoadingLeagues}
               >
-                {isLoadingLeagues ? 'Retrying...' : 'Retry'}
+                {isLoadingLeagues ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Retrying...
+                  </>
+                ) : (
+                  'Retry'
+                )}
               </Button>
 
               <Button variant="outline" onClick={logout}>

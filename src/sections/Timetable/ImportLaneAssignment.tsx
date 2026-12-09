@@ -38,7 +38,10 @@ import {
   TIMETABLE_SCHEDULE_TYPES,
 } from '../../utils/constants/timetable';
 import { toast } from 'sonner';
-import { FileUp } from 'lucide-react';
+import {
+FileUp,
+Loader2
+} from 'lucide-react';
 
 type Props = {
   leagueId: string | null;
@@ -465,9 +468,14 @@ export function ImportLaneAssignment({
                 !state.matches.length
               }
             >
-              {state.isSaving
-                ? 'Saving matches…'
-                : `Save ${state.matches.length} match(es)`}
+              {state.isSaving ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Saving matches…
+                </>
+              ) : (
+                `Save ${state.matches.length} match(es)`
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>

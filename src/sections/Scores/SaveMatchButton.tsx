@@ -2,6 +2,7 @@ import { addMatchResults } from '../../utils/api/add';
 import { getAllMatchesDataByWeekAndBlock } from '../../utils/api/get';
 import { handleGetActivePlayersForTeam } from '../../functions/scores';
 import { Button } from '../../components/button';
+import { Loader2 } from 'lucide-react';
 
 type SaveMatchButtonProps = {
   index: number;
@@ -22,6 +23,7 @@ type SaveMatchButtonProps = {
   isSavingScores: boolean;
   setSavingMatchIndex: (index: number | null) => void;
   editingSaved: boolean;
+  hasUnsavedChanges: boolean;
   onSaved: () => void;
   pointTotals?: { team1: number; team2: number };
 };
@@ -45,6 +47,7 @@ export default function SaveMatchButton({
   isSavingScores,
   setSavingMatchIndex,
   editingSaved,
+  hasUnsavedChanges,
   onSaved,
   pointTotals,
 }: SaveMatchButtonProps) {
@@ -145,25 +148,40 @@ export default function SaveMatchButton({
         }
       }}
       hidden={isHidden && !editingSaved}
-      disabled={!canSave || isSavingScores || isSaving}
+      disabled={
+        !canSave ||
+        isSavingScores ||
+        isSaving ||
+        (editingSaved && !hasUnsavedChanges)
+      }
       className={
-        !canSave || isSavingScores || isSaving
+        !canSave ||
+        isSavingScores ||
+        isSaving ||
+        (editingSaved && !hasUnsavedChanges)
           ? 'opacity-50 cursor-not-allowed'
           : ''
       }
       title={
-        !canSave
-          ? team1IsBlind || team2IsBlind
-            ? 'Enter all scores for the non-blind team'
-            : 'All inserted players must have scores entered for both teams'
-          : ''
+        editingSaved && !hasUnsavedChanges
+          ? 'Change a score, player, lineup, or total points before saving.'
+          : !canSave
+            ? team1IsBlind || team2IsBlind
+              ? 'Enter all scores for the non-blind team'
+              : 'All inserted players must have scores entered for both teams'
+            : ''
       }
     >
-      {isSaving
-        ? 'Saving...'
-        : editingSaved
-          ? 'Save Changes'
-          : 'Save Match Scores'}
+      {isSaving ? (
+        <>
+          <Loader2 className="h-4 w-4 animate-spin" />
+          Saving...
+        </>
+      ) : editingSaved ? (
+        'Save Changes'
+      ) : (
+        'Save Match Scores'
+      )}
     </Button>
   );
 }

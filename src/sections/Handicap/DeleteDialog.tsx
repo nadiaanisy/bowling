@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from '../../components/dialog';
 import { formatAverage } from '../../functions/formatAverage';
+import { Loader2 } from 'lucide-react';
 
 interface DeleteDialogProps {
   singleOpen: boolean;
@@ -58,7 +59,14 @@ export function DeleteDialog({
               Cancel
             </Button>
             <Button type="button" disabled={isSaving} onClick={onConfirmBulk}>
-              {isSaving ? 'Deleting...' : 'Delete All'}
+              {isSaving ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                'Delete All'
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -87,7 +95,14 @@ export function DeleteDialog({
               Cancel
             </Button>
             <Button type="button" disabled={isSaving} onClick={onConfirmSingle}>
-              {isSaving ? 'Deleting...' : 'Delete'}
+              {isSaving ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                'Delete'
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>

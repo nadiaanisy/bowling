@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '../../components/dialog';
+import { Loader2 } from 'lucide-react';
 
 interface FormDialogProps {
   open: boolean;
@@ -113,11 +114,16 @@ export function FormDialog({
               Cancel
             </Button>
             <Button type="submit" disabled={isSaving}>
-              {isSaving
-                ? 'Saving...'
-                : editingRule
-                  ? 'Save Changes'
-                  : 'Add Handicap'}
+              {isSaving ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : editingRule ? (
+                'Save Changes'
+              ) : (
+                'Add Handicap'
+              )}
             </Button>
           </DialogFooter>
         </form>

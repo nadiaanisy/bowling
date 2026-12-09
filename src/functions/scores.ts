@@ -8,6 +8,7 @@ import {
 touchLeagueUpdatedAt,
 touchTeamUpdatedAt
 } from '../utils/api/update';
+import type { HandicapSetting } from '../utils/interfaces';
 import { toast } from 'sonner';
 
 export const createPlayerFromScores = async (args: {
@@ -102,15 +103,17 @@ export const getScoringOrderPlayers = (args: {
   } = args;
   const team = match[`team${teamNumber}`];
   const teamKey = `team${teamNumber}`;
-  const isSaved = Boolean(team?.scoreEntered);
+  const editingSaved = Boolean(
+    activePlayers?.[matchIndex]?.[`${teamKey}EditingSaved`],
+  );
+  const isSaved = Boolean(team?.scoreEntered) && !editingSaved;
   const ids: Array<string | number> = isSaved
     ? (team.players ?? []).map((player: any) => player.id)
     : (activePlayers?.[matchIndex]?.[teamKey] ?? []);
+  const rosterPlayers = team.rosterPlayers ?? team.players ?? [];
   const players = ids
     .map((id) =>
-      (team.players ?? []).find(
-        (player: any) => String(player.id) === String(id),
-      ),
+      rosterPlayers.find((player: any) => String(player.id) === String(id)),
     )
     .filter(Boolean)
     .map((player: any) => {
@@ -127,17 +130,23 @@ export const getScoringOrderPlayers = (args: {
       );
       const priorGames = Number(player.historyGames ?? 0) || 0;
       const totalGames = priorGames + (complete ? currentGames.length : 0);
+      const currentScratch = currentGames.reduce<number>(
+        (sum, score) => sum + Number(score),
+        0,
+      );
+      const historicalAverage =
+        priorGames > 0
+          ? (Number(player.historyScratch) || 0) / priorGames
+          : null;
+      const lineupAverage =
+        historicalAverage ??
+        (currentGames.length > 0 ? currentScratch / currentGames.length : 0);
       const average =
         totalGames > 0
           ? Number(
               (
                 ((Number(player.historyScratch) || 0) +
-                  (complete
-                    ? currentGames.reduce<number>(
-                        (sum, score) => sum + Number(score),
-                        0,
-                      )
-                    : 0)) /
+                  (complete ? currentScratch : 0)) /
                 totalGames
               ).toFixed(2),
             )
@@ -148,6 +157,7 @@ export const getScoringOrderPlayers = (args: {
         avg: complete
           ? average
           : Number(player.avg ?? player.average ?? 0) || 0,
+        _lineupAverage: Number(lineupAverage.toFixed(2)),
         _scoreEntryComplete: complete,
       };
     });
@@ -156,6 +166,17 @@ export const getScoringOrderPlayers = (args: {
   );
   if (isSaved || manualOrder) return players;
   const ranked = sortPlayersByLineupRank(players);
+  const allScoresComplete =
+    ranked.length > 0 &&
+    ranked.every((player: any) => player._scoreEntryComplete);
+  if (allScoresComplete) {
+    return ranked.sort(
+      (left: any, right: any) =>
+        Number(right.hdc) - Number(left.hdc) ||
+        Number(left._lineupAverage ?? left.avg ?? 0) -
+          Number(right._lineupAverage ?? right.avg ?? 0),
+    );
+  }
   return ranked.sort(
     (left: any, right: any) =>
       Number(Boolean(right._scoreEntryComplete)) -
@@ -170,6 +191,7 @@ export const reorderMatchLineup = (
   draggedPlayerId: string | number,
   targetPlayerId: string | number,
   setActivePlayers: (update: (current: ScoreRecord) => ScoreRecord) => void,
+  placeAfter = false,
 ) => {
   if (String(draggedPlayerId) === String(targetPlayerId)) return;
   const teamKey = `team${teamNumber}`;
@@ -179,13 +201,20 @@ export const reorderMatchLineup = (
     const fromIndex = currentIds.findIndex(
       (id) => String(id) === String(draggedPlayerId),
     );
-    const toIndex = currentIds.findIndex(
+    const targetIndex = currentIds.findIndex(
       (id) => String(id) === String(targetPlayerId),
     );
-    if (fromIndex < 0 || toIndex < 0) return current;
+    if (fromIndex < 0 || targetIndex < 0) return current;
     const reordered = [...currentIds];
     const [movedPlayer] = reordered.splice(fromIndex, 1);
-    reordered.splice(toIndex, 0, movedPlayer);
+    const adjustedTargetIndex = reordered.findIndex(
+      (id) => String(id) === String(targetPlayerId),
+    );
+    reordered.splice(
+      adjustedTargetIndex + (placeAfter ? 1 : 0),
+      0,
+      movedPlayer,
+    );
     return {
       ...current,
       [matchIndex]: {
@@ -754,7 +783,7 @@ export const handleGetActivePlayersForTeam = (
 ) => {
   const ids: Array<string | number> =
     activePlayers?.[matchIndex]?.[teamKey(teamNumber)] ?? [];
-  const players: any[] = team?.players ?? [];
+  const players: any[] = team?.rosterPlayers ?? team?.players ?? [];
   return ids
     .map((id) => players.find((player) => String(player.id) === String(id)))
     .filter(Boolean);
@@ -768,12 +797,100 @@ export const handleGetAvailablePlayers = (
 ) => {
   const selectedIds: Array<string | number> =
     activePlayers?.[matchIndex]?.[teamKey(teamNumber)] ?? [];
-  return (team?.players ?? []).filter(
+  return (team?.rosterPlayers ?? team?.players ?? []).filter(
     (player: any) =>
       !selectedIds.some((id) => String(id) === String(player.id)) &&
       String(player.status ?? 'active').toLowerCase() !== 'inactive',
   );
 };
+
+/** Replaces a lineup member while keeping the entered game scores in that slot. */
+export const replaceMatchPlayer = (args: {
+  matchIndex: number;
+  teamNumber: 1 | 2;
+  playerIndex: number;
+  oldPlayerId: string | number;
+  newPlayer: Record<string, any>;
+  gamesPerWeek: number;
+  setActivePlayers: (update: (current: ScoreRecord) => ScoreRecord) => void;
+  setPlayerScores: (update: (current: ScoreRecord) => ScoreRecord) => void;
+  handicapSettings: HandicapSetting[];
+  setupConfig: Record<string, unknown>;
+}) => {
+  const {
+    matchIndex,
+    teamNumber,
+    playerIndex,
+    oldPlayerId,
+    newPlayer,
+    gamesPerWeek,
+    setActivePlayers,
+    setPlayerScores,
+    handicapSettings,
+    setupConfig,
+  } = args;
+  const teamKey = teamKeyForScores(teamNumber);
+  setActivePlayers((current) => {
+    const match = current[matchIndex] ?? { team1: [], team2: [] };
+    const ids: Array<string | number> = [...(match[teamKey] ?? [])];
+    if (
+      ids.some(
+        (id, index) =>
+          index !== playerIndex && String(id) === String(newPlayer.id),
+      )
+    )
+      return current;
+    ids[playerIndex] = newPlayer.id;
+    return {
+      ...current,
+      [matchIndex]: {
+        ...match,
+        [teamKey]: ids,
+        [`${teamKey}EditingSaved`]: true,
+      },
+    };
+  });
+  setPlayerScores((current) => {
+    const match = current[matchIndex] ?? { team1: {}, team2: {} };
+    const teamScores = { ...(match[teamKey] ?? {}) };
+    const oldScore = teamScores[oldPlayerId] ?? {};
+    const gameValues = Array.from(
+      { length: gamesPerWeek },
+      (_, index) => oldScore[`game${index + 1}`],
+    );
+    const allGamesEntered = gameValues.every(
+      (score) => score !== undefined && score !== null && score !== '',
+    );
+    const previousHdc = newPlayer.previousHdc;
+    let hdc = Number(previousHdc ?? 0) || 0;
+    if (allGamesEntered && previousHdc == null) {
+      const currentScratch = gameValues.reduce(
+        (sum, score) => sum + Number(score),
+        0,
+      );
+      const average =
+        gameValues.length > 0 ? currentScratch / gameValues.length : 0;
+      hdc = getScoreHandicapFromAverage(
+        Number(average.toFixed(2)),
+        newPlayer.gender,
+        handicapSettings,
+        setupConfig,
+      );
+    }
+    delete teamScores[oldPlayerId];
+    teamScores[newPlayer.id] = {
+      ...oldScore,
+      hdc: String(hdc),
+      hdcManual: false,
+    };
+    return {
+      ...current,
+      [matchIndex]: { ...match, [teamKey]: teamScores },
+    };
+  });
+};
+
+const teamKeyForScores = (teamNumber: 1 | 2) => `team${teamNumber}`;
 
 export const handleAddPlayerToMatch = (
   matchIndex: number,

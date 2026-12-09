@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from '../../components/dialog';
 import { formatAverage } from '../../functions/formatAverage';
+import { Loader2 } from 'lucide-react';
 
 interface BulkAddDialogProps {
   open: boolean;
@@ -192,7 +193,14 @@ export function BulkAddDialog({
               Cancel
             </Button>
             <Button type="submit" disabled={isSaving || importDisabled}>
-              {isSaving ? 'Importing...' : 'Import All'}
+              {isSaving ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Importing...
+                </>
+              ) : (
+                'Import All'
+              )}
             </Button>
           </DialogFooter>
         </form>

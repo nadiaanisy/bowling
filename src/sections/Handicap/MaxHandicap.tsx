@@ -11,7 +11,10 @@ import { Label } from '../../components/label';
 import { Button } from '../../components/button';
 import { useHandicap } from '../../functions/handicap';
 import { formatAverage } from '../../functions/formatAverage';
-import { Save } from 'lucide-react';
+import {
+Loader2,
+Save
+} from 'lucide-react';
 
 interface MaximumHandicapProps {
   leagueId: string | number | null;
@@ -147,7 +150,14 @@ export function MaximumHandicap({ leagueId }: MaximumHandicapProps) {
               disabled={handicap.isSavingConfig || leagueId === null}
             >
               <Save className="mr-2 h-4 w-4" />
-              {handicap.isSavingConfig ? 'Saving...' : 'Save to League Setup'}
+              {handicap.isSavingConfig ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                'Save to League Setup'
+              )}
             </Button>
           </div>
         </form>

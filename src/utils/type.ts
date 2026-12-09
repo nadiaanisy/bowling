@@ -82,6 +82,7 @@ export type TeamStanding = {
   id: string;
   name: string;
   matches: number;
+  games: number;
   wins: number;
   points: number;
   pins: number;

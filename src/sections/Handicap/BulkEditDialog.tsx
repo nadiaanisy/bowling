@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '../../components/dialog';
 import { formatAverage } from '../../functions/formatAverage';
+import { Loader2 } from 'lucide-react';
 
 interface BulkEditDialogProps {
   open: boolean;
@@ -152,9 +153,14 @@ export function BulkEditDialog({
             disabled={isSaving || rules.length === 0 || !validValue}
             onClick={onConfirm}
           >
-            {isSaving
-              ? 'Applying changes…'
-              : `Apply changes to ${rules.length} rules`}
+            {isSaving ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Applying changes…
+              </>
+            ) : (
+              `Apply changes to ${rules.length} rules`
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

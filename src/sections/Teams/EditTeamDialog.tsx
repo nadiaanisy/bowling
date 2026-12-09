@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '../../components/dialog';
 import { Textarea } from '../../components/textarea';
+import { Loader2 } from 'lucide-react';
 
 interface EditTeamDialogProps {
   open: boolean;
@@ -84,7 +85,14 @@ export function EditTeamDialog({
               type="submit"
               disabled={updatingTeam || !editingTeamName.trim() || !hasChanges}
             >
-              {updatingTeam ? 'Saving...' : 'Save changes'}
+              {updatingTeam ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                'Save changes'
+              )}
             </Button>
           </DialogFooter>
         </form>

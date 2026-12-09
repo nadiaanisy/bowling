@@ -30,6 +30,7 @@ import {
 } from '../../components/alert-dialog';
 import { toast } from 'sonner';
 import {
+Loader2,
 Pencil,
 Trash2
 } from 'lucide-react';
@@ -248,7 +249,14 @@ export function Row({
                   type="submit"
                   disabled={savingSessionDate || !editedSessionDate}
                 >
-                  {savingSessionDate ? 'Saving…' : 'Save Date'}
+                  {savingSessionDate ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Saving…
+                    </>
+                  ) : (
+                    'Save Date'
+                  )}
                 </Button>
               </DialogFooter>
             </form>

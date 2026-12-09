@@ -828,7 +828,7 @@ export const addMatchResults = async (
         orderIndex += 1
       ) {
         const playerId = selectedIds[orderIndex];
-        const player = (team.players ?? []).find(
+        const player = (team.rosterPlayers ?? team.players ?? []).find(
           (entry: any) => String(entry.id) === String(playerId),
         );
         if (!player)
@@ -927,12 +927,13 @@ export const addMatchResults = async (
               player.historyScratch !== undefined
                 ? Number(player.historyScratch) || 0
                 : (Number(player.avg ?? player.average) || 0) * historyGames;
-            return Number(
-              (
-                (historyScratch + scratch) /
-                (historyGames + playerGames.length)
-              ).toFixed(2),
-            );
+            // Returning players rank by the average they brought into this
+            // session. A first-time player has no prior average, so rank them
+            // using the average from the just-entered games.
+            if (historyGames > 0) {
+              return Number((historyScratch / historyGames).toFixed(2));
+            }
+            return Number((scratch / playerGames.length).toFixed(2));
           })(),
         });
       }
@@ -1069,8 +1070,14 @@ export const addMatchResults = async (
 
     const affectedPlayerIds = Array.from(
       new Set(
-        rows
-          .map((row) => row.player_id)
+        [
+          ...rows.map((row) => row.player_id),
+          ...existingRows
+            .filter((row) =>
+              staleIds.some((id) => String(id) === String(row.id)),
+            )
+            .map((row) => row.player_id),
+        ]
           .filter(
             (id): id is string | number => id !== null && id !== undefined,
           )
@@ -1081,7 +1088,7 @@ export const addMatchResults = async (
       const { data: playerWeeklyRows, error: playerWeeklyError } =
         await getHelper(
           table.weeklyScore,
-          'id, player_id, match_id, week_number, created_at',
+          'id, player_id, match_id, week_number, created_at, games',
         )
           .eq('league_id', leagueId)
           .in('player_id', affectedPlayerIds);
@@ -1095,6 +1102,7 @@ export const addMatchResults = async (
         match_id: string | number;
         week_number: string | number;
         created_at: string;
+        games: Record<string, unknown> | string | null;
       }>;
       const weeklyIds = weeklyRows.map((row) => row.id);
       if (weeklyIds.length) {
@@ -1126,23 +1134,54 @@ export const addMatchResults = async (
         );
         const { data: gameRows, error: gameRowsError } = await getHelper(
           table.gameScore,
-          'weekly_score_id, score',
+          'weekly_score_id, game_number, score',
         ).in('weekly_score_id', weeklyIds);
         if (gameRowsError)
           throw new Error(
             `Unable to calculate player averages: ${gameRowsError.message}`,
           );
-        const gamesByWeeklyId = new Map<string, number[]>();
+        const gameValuesByWeeklyId = new Map<string, Map<number, number>>();
+        // Seed from weekly_scores.games, then let normalized game_scores rows
+        // override matching game numbers. This also repairs partial legacy
+        // child rows without double-counting their snapshot values.
+        for (const weeklyRow of weeklyRows) {
+          const key = String(weeklyRow.id);
+          if (!weeklyRow.games) continue;
+          try {
+            const gameValues =
+              typeof weeklyRow.games === 'string'
+                ? (JSON.parse(weeklyRow.games) as Record<string, unknown>)
+                : weeklyRow.games;
+            const games = new Map<number, number>();
+            Object.entries(gameValues).forEach(([gameKey, score]) => {
+              if (/^g\d+$/.test(gameKey) && score != null) {
+                games.set(Number(gameKey.slice(1)), Number(score) || 0);
+              }
+            });
+            if (games.size) gameValuesByWeeklyId.set(key, games);
+          } catch {
+            // Keep the row as zero games if its legacy JSON is malformed.
+          }
+        }
         for (const gameRow of (gameRows ?? []) as unknown as Array<{
           weekly_score_id: string | number;
+          game_number: number;
           score: number;
         }>) {
           const key = String(gameRow.weekly_score_id);
-          gamesByWeeklyId.set(key, [
-            ...(gamesByWeeklyId.get(key) ?? []),
-            Number(gameRow.score) || 0,
-          ]);
+          const games =
+            gameValuesByWeeklyId.get(key) ?? new Map<number, number>();
+          games.set(Number(gameRow.game_number), Number(gameRow.score) || 0);
+          gameValuesByWeeklyId.set(key, games);
         }
+        const gamesByWeeklyId = new Map(
+          Array.from(gameValuesByWeeklyId, ([id, games]) => [
+            id,
+            Array.from(games.entries())
+              .sort(([left], [right]) => left - right)
+              .map(([, score]) => score),
+          ]),
+        );
         for (const playerId of affectedPlayerIds) {
           const playerRows = weeklyRows
             .filter((row) => String(row.player_id) === String(playerId))
@@ -1152,7 +1191,24 @@ export const addMatchResults = async (
                 new Date(left.created_at).getTime() -
                   new Date(right.created_at).getTime(),
             );
-          if (!playerRows.length) continue;
+          if (!playerRows.length) {
+            const { error: emptyPlayerUpdateError } = await updateHelper(
+              table.players,
+              {
+                average: 0,
+                games: 0,
+                next_handicap: 0,
+                updated_at: new Date().toISOString(),
+              },
+            )
+              .eq('id', playerId)
+              .eq('league_id', leagueId);
+            if (emptyPlayerUpdateError)
+              throw new Error(
+                `Unable to clear player stats after score replacement: ${emptyPlayerUpdateError.message}`,
+              );
+            continue;
+          }
           const gender = playerInfoById.get(String(playerId))?.gender;
           let cumulativePins = 0;
           let cumulativeGames = 0;
@@ -1199,7 +1255,24 @@ export const addMatchResults = async (
             }
             start = end;
           }
-          if (cumulativeGames === 0) continue;
+          if (cumulativeGames === 0) {
+            const { error: emptyPlayerUpdateError } = await updateHelper(
+              table.players,
+              {
+                average: 0,
+                games: 0,
+                next_handicap: 0,
+                updated_at: new Date().toISOString(),
+              },
+            )
+              .eq('id', playerId)
+              .eq('league_id', leagueId);
+            if (emptyPlayerUpdateError)
+              throw new Error(
+                `Unable to clear player stats after score replacement: ${emptyPlayerUpdateError.message}`,
+              );
+            continue;
+          }
           const { error: playerUpdateError } = await updateHelper(
             table.players,
             {
@@ -1217,6 +1290,21 @@ export const addMatchResults = async (
             );
         }
       }
+    } else if (affectedPlayerIds.length) {
+      // A replaced player may have had only this match in their history.
+      // Once its weekly score row is removed, clear the now-empty profile stats.
+      const { error: emptyPlayersError } = await updateHelper(table.players, {
+        average: 0,
+        games: 0,
+        next_handicap: 0,
+        updated_at: new Date().toISOString(),
+      })
+        .in('id', affectedPlayerIds)
+        .eq('league_id', leagueId);
+      if (emptyPlayersError)
+        throw new Error(
+          `Unable to clear player stats after score replacement: ${emptyPlayersError.message}`,
+        );
     }
 
     if (pointTotals) {

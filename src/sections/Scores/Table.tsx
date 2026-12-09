@@ -21,8 +21,16 @@ import {
   reorderMatchLineup,
 } from '../../functions/scores';
 import { getScoreHandicapFromAverage } from '../../functions/scores';
+import { replaceMatchPlayer } from '../../functions/scores';
 import type { HandicapSetting } from '../../utils/interfaces';
 import { Button } from '../../components/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../components/select';
 import { formatPoints } from '../../functions/formatPoints';
 import {
 GripVertical,
@@ -114,6 +122,25 @@ export default function ScoreTable({
       <TableBody>
         {players.map((player: any, playerIndex: number) => {
           if (isSaved) {
+            const savedScore =
+              playerScores?.[matchIndex]?.[`team${teamNumber}`]?.[player.id] ??
+              {};
+            const savedGames = Array.from({ length: gamesPerWeek }, (_, i) => {
+              const gameNumber = i + 1;
+              return (
+                savedScore[`game${gameNumber}`] ??
+                player[`g${gameNumber}`] ??
+                player[`game${gameNumber}`] ??
+                player.games?.[`g${gameNumber}`]
+              );
+            });
+            const hasSavedGameValues = savedGames.some(
+              (score) => score !== undefined && score !== null && score !== '',
+            );
+            const scratch = hasSavedGameValues
+              ? savedGames.reduce((sum, score) => sum + (Number(score) || 0), 0)
+              : Number(player.scratch ?? 0);
+            const savedHdc = Number(savedScore.hdc ?? player.hdc ?? 0) || 0;
             return (
               <TableRow key={player.id}>
                 <TableCell className="text-muted-foreground">
@@ -123,7 +150,7 @@ export default function ScoreTable({
                 <TableCell>{player.name}</TableCell>
                 {Array.from({ length: gamesPerWeek }, (_, i) => {
                   const gameNumber = i + 1;
-                  const score = player[`g${gameNumber}`];
+                  const score = savedGames[i];
                   return (
                     <TableCell
                       key={gameNumber}
@@ -140,10 +167,12 @@ export default function ScoreTable({
                     </TableCell>
                   );
                 })}
-                <TableCell>{player.scratch}</TableCell>
-                <TableCell>{Number(player.hdc ?? 0) * gamesPerWeek}</TableCell>
-                <TableCell>{player.totalWHdc}</TableCell>
-                <TableCell>{playerPoints[String(player.id)] ?? 0}</TableCell>
+                <TableCell>{scratch}</TableCell>
+                <TableCell>{savedHdc * gamesPerWeek}</TableCell>
+                <TableCell>{scratch + savedHdc * gamesPerWeek}</TableCell>
+                <TableCell>
+                  {Math.round(playerPoints[String(player.id)] ?? 0)}
+                </TableCell>
                 <TableCell>
                   <Button
                     variant="ghost"
@@ -167,12 +196,14 @@ export default function ScoreTable({
               onDrop={(event) => {
                 event.preventDefault();
                 if (draggedPlayerId && !disabled) {
+                  const bounds = event.currentTarget.getBoundingClientRect();
                   reorderMatchLineup(
                     matchIndex,
                     teamNumber,
                     draggedPlayerId,
                     player.id,
                     setActivePlayers,
+                    event.clientY > bounds.top + bounds.height / 2,
                   );
                 }
                 setDraggedPlayerId(null);
@@ -235,7 +266,65 @@ export default function ScoreTable({
                   }
                 />
               </TableCell>
-              <TableCell>{player.name}</TableCell>
+              <TableCell>
+                {editingSaved ? (
+                  <Select
+                    disabled={disabled}
+                    value={String(player.id)}
+                    onValueChange={(nextPlayerId) => {
+                      const nextPlayer = (
+                        team.rosterPlayers ??
+                        team.players ??
+                        []
+                      ).find(
+                        (candidate: any) =>
+                          String(candidate.id) === nextPlayerId,
+                      );
+                      if (!nextPlayer) return;
+                      replaceMatchPlayer({
+                        matchIndex,
+                        teamNumber,
+                        playerIndex,
+                        oldPlayerId: player.id,
+                        newPlayer: nextPlayer,
+                        gamesPerWeek,
+                        setActivePlayers,
+                        setPlayerScores,
+                        handicapSettings,
+                        setupConfig,
+                      });
+                    }}
+                  >
+                    <SelectTrigger className="h-8 min-w-24 border-0 bg-transparent px-1">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(team.rosterPlayers ?? team.players ?? [])
+                        .filter(
+                          (candidate: any) =>
+                            !activeTeamPlayers.some(
+                              (selected: any) =>
+                                String(selected.id) === String(candidate.id) &&
+                                String(selected.id) !== String(player.id),
+                            ) &&
+                            String(
+                              candidate.status ?? 'active',
+                            ).toLowerCase() !== 'inactive',
+                        )
+                        .map((candidate: any) => (
+                          <SelectItem
+                            key={candidate.id}
+                            value={String(candidate.id)}
+                          >
+                            {candidate.name}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  player.name
+                )}
+              </TableCell>
               {Array.from({ length: gamesPerWeek }, (_, i) => {
                 const gameNumber = i + 1;
                 return (
@@ -339,7 +428,7 @@ export default function ScoreTable({
                 )}
               </TableCell>
               <TableCell>
-                {formatPoints(playerPoints[String(player.id)] ?? 0)}
+                {Math.round(playerPoints[String(player.id)] ?? 0)}
               </TableCell>
               <TableCell>
                 <Button
@@ -423,7 +512,7 @@ export default function ScoreTable({
             const gameNumber = i + 1;
             return (
               <TableCell key={gameNumber}>
-                {teamPoints.gamePoints[i] ?? 0}
+                {formatPoints(teamPoints.gamePoints[i] ?? 0)}
               </TableCell>
             );
           })}

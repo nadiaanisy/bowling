@@ -98,8 +98,9 @@ export default function ScoreTeamSection({
               <p className="text-xs text-muted-foreground">
                 Drag the grip to set this team's head-to-head order. Matching
                 row positions play each other; points recalculate automatically.
-                Without a manual order, players rank by highest handicap, then
-                lower average.
+                Once all scores are entered, automatic order is highest handicap
+                first. Ties use returning players' prior average and new
+                players' average from this session, lowest first.
               </p>
               <ScoreTable
                 matchIndex={matchIndex}

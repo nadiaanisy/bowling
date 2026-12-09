@@ -702,30 +702,41 @@ export const getAllMatchesDataByWeekAndBlock = async (
               hdc: undefined,
               gender: member.gender ?? null,
             }));
+      const decoratePlayer = (player: any) => {
+        const member = roster.find(
+          (entry) => String(entry.id) === String(player.id),
+        );
+        const history = historyByPlayer.get(String(player.id));
+        return {
+          ...player,
+          gender: player.gender ?? member?.gender ?? null,
+          // Per-week score history is authoritative for the handicap used next.
+          previousHdc: history?.previousHdc ?? null,
+          historyScratch:
+            (history?.games ?? 0) > 0
+              ? history!.scratch
+              : (Number(member?.average) || 0) * (Number(member?.games) || 0),
+          historyGames:
+            (history?.games ?? 0) > 0
+              ? history!.games
+              : Number(member?.games) || 0,
+        };
+      };
       return {
         ...team,
-        players: sourcePlayers.map((player: any) => {
-          const member = roster.find(
-            (entry) => String(entry.id) === String(player.id),
-          );
-          const history = historyByPlayer.get(String(player.id));
-          return {
-            ...player,
-            gender: player.gender ?? member?.gender ?? null,
-            // Per-week score history is authoritative. The player profile's
-            // next_handicap may already belong to a later week (or still be
-            // its default 0), so don't let it overwrite the historical value.
-            previousHdc: history?.previousHdc ?? null,
-            historyScratch:
-              (history?.games ?? 0) > 0
-                ? history!.scratch
-                : (Number(member?.average) || 0) * (Number(member?.games) || 0),
-            historyGames:
-              (history?.games ?? 0) > 0
-                ? history!.games
-                : Number(member?.games) || 0,
-          };
-        }),
+        players: sourcePlayers.map(decoratePlayer),
+        rosterPlayers: roster.map((player: any) =>
+          decoratePlayer({
+            id: player.id,
+            name: player.name,
+            avg: player.average,
+            average: player.average,
+            games: player.games,
+            gender: player.gender,
+            status: player.status,
+            type: player.type,
+          }),
+        ),
       };
     };
     return {

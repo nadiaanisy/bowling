@@ -487,14 +487,10 @@ export default function Statistics() {
                 <tr>
                   <th className="px-3 py-3">Rank</th>
                   <th className="px-3 py-3">Team</th>
-                  <th className="px-3 py-3 text-right">Matches</th>
+                  <th className="px-3 py-3 text-right">Games</th>
                   <th className="px-3 py-3 text-right">Wins</th>
                   <th className="px-3 py-3 text-right">Points</th>
-                  <th className="px-3 py-3 text-right">
-                    Total
-                    <br />
-                    (Pins + HDC)
-                  </th>
+                  <th className="px-3 py-3 text-right">Total</th>
                   <th className="px-3 py-3 text-right">High GH</th>
                   <th className="px-3 py-3 text-right">High SH</th>
                 </tr>
@@ -516,7 +512,7 @@ export default function Statistics() {
                       {team.name}
                     </td>
                     <td className="px-3 py-3 text-right text-slate-300">
-                      {team.matches}
+                      {team.games}
                     </td>
                     <td className="px-3 py-3 text-right text-slate-300">
                       {team.wins}

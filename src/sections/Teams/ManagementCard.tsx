@@ -99,11 +99,16 @@ export default function ManagementCard({
                   className="gap-2 sm:min-w-[118px]"
                 >
                   {creatingTeam ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Adding...
+                    </>
                   ) : (
-                    <Plus className="h-4 w-4" />
+                    <>
+                      <Plus className="h-4 w-4" />
+                      Add Team
+                    </>
                   )}
-                  {creatingTeam ? 'Adding...' : 'Add Team'}
                 </Button>
                 <Button
                   type="button"
