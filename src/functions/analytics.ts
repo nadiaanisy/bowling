@@ -1,3 +1,4 @@
+import { calculateIndividualPlayerPoints } from './scores';
 import { AnalyticsScoreType } from '../utils/type';
 import type {
   AnalyticsData,
@@ -6,6 +7,11 @@ import type {
   MatchData,
   MatchesByBlock,
 } from '../utils/interfaces';
+
+export const fmt = (value: number) =>
+  Number.isFinite(value)
+    ? value.toLocaleString(undefined, { maximumFractionDigits: 2 })
+    : '—';
 
 const isBlind = (name: string | null | undefined) =>
   String(name ?? '')
@@ -28,6 +34,8 @@ export function buildAnalyticsData(
   matchesByBlock: MatchesByBlock,
   blocks: Array<{ id: string | number; number: number }>,
   gamesPerWeek: number,
+  playersPerGame = 4,
+  blindScore = 120,
 ): AnalyticsData {
   const blockNumbers = new Map(
     blocks.map((block) => [String(block.id), Number(block.number)]),
@@ -84,8 +92,60 @@ export function buildAnalyticsData(
       incompleteMatches += 1;
       session.incompleteMatches += 1;
     }
-    [match.team1, match.team2].forEach((team) => {
+    const individualPoints =
+      match.status === 'completed'
+        ? calculateIndividualPlayerPoints({
+            match: match as any,
+            matchIndex: 0,
+            gamesPerWeek: maxGames,
+            activePlayers: [
+              {
+                team1: match.team1.players.map((player) => player.id),
+                team2: match.team2.players.map((player) => player.id),
+              },
+            ],
+            playerScores: [
+              {
+                team1: Object.fromEntries(
+                  match.team1.players.map((player) => [
+                    String(player.id),
+                    {
+                      hdc: player.hdc ?? 0,
+                      ...Object.fromEntries(
+                        Array.from({ length: maxGames }, (_, index) => [
+                          `game${index + 1}`,
+                          player[`g${index + 1}`] ?? null,
+                        ]),
+                      ),
+                    },
+                  ]),
+                ),
+                team2: Object.fromEntries(
+                  match.team2.players.map((player) => [
+                    String(player.id),
+                    {
+                      hdc: player.hdc ?? 0,
+                      ...Object.fromEntries(
+                        Array.from({ length: maxGames }, (_, index) => [
+                          `game${index + 1}`,
+                          player[`g${index + 1}`] ?? null,
+                        ]),
+                      ),
+                    },
+                  ]),
+                ),
+              },
+            ],
+            config: {
+              players_per_game: playersPerGame,
+              blind_score: blindScore,
+            },
+          })
+        : { team1: {}, team2: {} };
+    [match.team1, match.team2].forEach((team, teamIndex) => {
       if (isBlind(team.name)) return;
+      const sidePoints =
+        teamIndex === 0 ? individualPoints.team1 : individualPoints.team2;
       team.players.forEach((player) => {
         const games = Array.from({ length: maxGames }, (_, index) =>
           readGame(player, index),
@@ -118,6 +178,7 @@ export function buildAnalyticsData(
           scratch,
           handicapPins: handicap * validGames.length,
           total: scratch + handicap * validGames.length,
+          points: Number(sidePoints[String(player.id)] ?? 0),
           missingGames,
           highGame: Math.max(...adjustedGames),
           highSeries: adjustedGames.reduce((sum, score) => sum + score, 0),
@@ -157,6 +218,7 @@ export function buildAnalyticsData(
       key: `${last.playerId}:${last.sessionKey}`,
       games,
       scratch,
+      points: sortedRows.reduce((sum, row) => sum + row.points, 0),
       handicapPins,
       total: scratch + handicapPins,
       missingGames: sortedRows.reduce((sum, row) => sum + row.missingGames, 0),

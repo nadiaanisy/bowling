@@ -5,7 +5,10 @@ errorToastStyle,
 successToastStyle
 } from './toast-styles';
 import { addMatchToSchedule } from '../utils/api/add';
-import { deleteMatchFromSchedule } from '../utils/api/delete';
+import {
+  deleteMatchFromSchedule,
+  deleteMatchesFromSchedule,
+} from '../utils/api/delete';
 import type {
 Lane,
 MatchData
@@ -101,8 +104,9 @@ export const resetMatchForm = (
   setTeam1: (value: string) => void,
   setTeam2: (value: string) => void,
   setLane: (value: string) => void,
+  retainedWeek = '',
 ) => {
-  setWeek('');
+  setWeek(retainedWeek);
   setScheduledDate('');
   setScheduleType('regular');
   setTeam1('');
@@ -352,13 +356,9 @@ export const handleBulkDeleteMatches = async (
   setDeletingMatch(true);
 
   try {
-    const results = await Promise.all(
-      matchIds.map((matchId) => deleteMatchFromSchedule(matchId)),
-    );
-
-    const deletedCount = results.filter((result) => result === true).length;
-
-    if (deletedCount === 0) return;
+    const deleted = await deleteMatchesFromSchedule(matchIds);
+    if (!deleted) return;
+    const deletedCount = matchIds.length;
 
     toast.success(
       `${deletedCount} match${deletedCount === 1 ? '' : 'es'} removed from schedule.`,

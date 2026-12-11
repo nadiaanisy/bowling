@@ -1,18 +1,9 @@
-import type { LaneAssignmentMatch } from '../utils/type';
+import type {
+ParsedLaneAssignment,
+PdfTextLine
+} from '../utils/type';
 import type { LeagueTeam } from '../utils/interfaces';
 import * as pdfjs from 'pdfjs-dist/webpack';
-
-type PdfTextLine = {
-  y: number;
-  text: string;
-  items: Array<{ text: string; x: number }>;
-};
-
-export type ParsedLaneAssignment = {
-  sessionDate: string;
-  seasonName: string | null;
-  matches: Array<Omit<LaneAssignmentMatch, 'team1Id' | 'team2Id'>>;
-};
 
 const groupTextLines = (items: any[]): PdfTextLine[] => {
   const entries = items
