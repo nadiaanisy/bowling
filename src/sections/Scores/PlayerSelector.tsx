@@ -9,8 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../components/select';
-
-const ADD_PLAYER_VALUE = '__add_new_player__';
+import { ADD_PLAYER_VALUE } from '../../utils/constants/scores';
 
 type ScorePlayerSelectorProps = {
   matchIndex: number;

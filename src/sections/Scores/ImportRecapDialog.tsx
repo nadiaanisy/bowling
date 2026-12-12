@@ -1,12 +1,9 @@
+import { useMemo } from 'react';
+import { RecapMatchMapping } from '../../utils/type';
 import {
-useMemo,
-useState
-} from 'react';
-import {
-ParsedRecap,
-RecapMatchMapping,
-RecapPlayer
-} from '../../utils/type';
+UseHook,
+useScoreRecapImportState
+} from '../../utils/hooks';
 import { getAllMatchesDataByWeekAndBlock } from '../../utils/api/get';
 import { Button } from '../../components/button';
 import {
@@ -17,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '../../components/dialog';
+import { ImportedLine } from '../../utils/constants/scores';
 import {
   mapRecapTeamsToMatches,
   calculateRecapPointsPreview,
@@ -43,12 +41,6 @@ type ImportRecapDialogProps = {
   disabled?: boolean;
 };
 
-type ImportedLine = {
-  line: RecapPlayer;
-  side: 'team1' | 'team2';
-  matchIndex: number;
-};
-
 const nameOfTeam = (team: any) =>
   String(team?.name ?? team?.team_name ?? 'Team');
 const isBlind = (name: string) => name.trim().toLowerCase() === 'blind';
@@ -67,18 +59,28 @@ export default function ImportRecapDialog({
   onImported,
   disabled = false,
 }: ImportRecapDialogProps) {
-  const [open, setOpen] = useState(false);
-  const [parsed, setParsed] = useState<ParsedRecap | null>(null);
-  const [fileName, setFileName] = useState('');
-  const [playerMap, setPlayerMap] = useState<Record<string, string>>({});
-  const [overwriteExisting, setOverwriteExisting] = useState(false);
-  const [pointsSource, setPointsSource] = useState<'system' | 'recap'>(
-    'system',
-  );
-  const [isReading, setIsReading] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [progress, setProgress] = useState('');
-  const [error, setError] = useState('');
+  const { scoreImportDialogOpen: open, setScoreImportDialogOpen: setOpen } =
+    UseHook();
+  const {
+    parsed,
+    setParsed,
+    fileName,
+    setFileName,
+    playerMap,
+    setPlayerMap,
+    overwriteExisting,
+    setOverwriteExisting,
+    pointsSource,
+    setPointsSource,
+    isReading,
+    setIsReading,
+    isSaving,
+    setIsSaving,
+    progress,
+    setProgress,
+    error,
+    setError,
+  } = useScoreRecapImportState();
 
   const mapping = useMemo(
     () =>

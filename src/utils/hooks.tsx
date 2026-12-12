@@ -8,9 +8,15 @@ import {
 } from 'react';
 import type { FormEvent } from 'react';
 import {
+  AnalyticsScoreType,
+  ArchivedPlayer,
+  ArchivedTeam,
   BlockSetupDialogFormValues,
   PendingPlayerAction,
+  ParsedRecap,
+  LeagueStatistics,
   PlayerRow,
+  TeamActivity,
 } from './type';
 import {
   checkIfLeagueHasBlocks,
@@ -20,6 +26,7 @@ import {
 } from './api/get';
 import { Context } from './provider';
 import {
+  AnalyticsData,
   DashboardData,
   HandicapChangeHistory,
   HandicapSetting,
@@ -81,6 +88,7 @@ import {
   SortDirection,
   SortField,
 } from './constants/handicap';
+import { ANALYTICS_CHANGE_ALERT_PINS } from './constants/analytics';
 import {
   TIMETABLE_EMPTY_BLOCKS,
   TIMETABLE_EMPTY_LANES,
@@ -119,6 +127,263 @@ export const UseHook = () => {
     throw new Error('Hook must be used within Provider');
   }
   return context;
+};
+
+/** Analytics page state and active league context. */
+export const useAnalyticsSection = () => {
+  const { selectedLeague, selectedLeagueName, listOfLeaguesByUser } = UseHook();
+  const [data, setData] = useState<AnalyticsData | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [reload, setReload] = useState(0);
+  const [blockFilter, setBlockFilter] = useState('all');
+  const [teamFilter, setTeamFilter] = useState('all');
+  const [playerFilter, setPlayerFilter] = useState('all');
+  const [fromSession, setFromSession] = useState('all');
+  const [toSession, setToSession] = useState('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [scoreType, setScoreType] = useState<AnalyticsScoreType>('scratch');
+  const [trendTeamFilter, setTrendTeamFilter] = useState('all');
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [compareSearch, setCompareSearch] = useState('');
+  const [trendView, setTrendView] = useState<'average' | 'handicap' | 'score'>(
+    'average',
+  );
+  const [periodAFrom, setPeriodAFrom] = useState('auto');
+  const [periodATo, setPeriodATo] = useState('auto');
+  const [periodBFrom, setPeriodBFrom] = useState('auto');
+  const [periodBTo, setPeriodBTo] = useState('auto');
+  const [alertThreshold, setAlertThreshold] = useState(
+    ANALYTICS_CHANGE_ALERT_PINS,
+  );
+  const [detailId, setDetailId] = useState('');
+  const [historySort, setHistorySort] = useState<{
+    key: string;
+    direction: 'asc' | 'desc';
+  }>({ key: 'playerName', direction: 'asc' });
+
+  return {
+    selectedLeague,
+    selectedLeagueName,
+    listOfLeaguesByUser,
+    data,
+    setData,
+    loading,
+    setLoading,
+    error,
+    setError,
+    reload,
+    setReload,
+    blockFilter,
+    setBlockFilter,
+    teamFilter,
+    setTeamFilter,
+    playerFilter,
+    setPlayerFilter,
+    fromSession,
+    setFromSession,
+    toSession,
+    setToSession,
+    dateFrom,
+    setDateFrom,
+    dateTo,
+    setDateTo,
+    scoreType,
+    setScoreType,
+    trendTeamFilter,
+    setTrendTeamFilter,
+    compareIds,
+    setCompareIds,
+    compareOpen,
+    setCompareOpen,
+    compareSearch,
+    setCompareSearch,
+    trendView,
+    setTrendView,
+    periodAFrom,
+    setPeriodAFrom,
+    periodATo,
+    setPeriodATo,
+    periodBFrom,
+    setPeriodBFrom,
+    periodBTo,
+    setPeriodBTo,
+    alertThreshold,
+    setAlertThreshold,
+    detailId,
+    setDetailId,
+    historySort,
+    setHistorySort,
+  };
+};
+
+/** Statistics page state scoped to the active page instance. */
+export const useStatisticsSection = () => {
+  const { selectedLeague, selectedLeagueName, listOfLeaguesByUser } = UseHook();
+  const [statistics, setStatistics] = useState<LeagueStatistics | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+  const [blockFilter, setBlockFilter] = useState('all');
+  const [teamFilter, setTeamFilter] = useState('all');
+  const [awardWeekFilter, setAwardWeekFilter] = useState('all');
+
+  return {
+    selectedLeague,
+    selectedLeagueName,
+    listOfLeaguesByUser,
+    statistics,
+    setStatistics,
+    loading,
+    setLoading,
+    error,
+    setError,
+    reloadKey,
+    setReloadKey,
+    blockFilter,
+    setBlockFilter,
+    teamFilter,
+    setTeamFilter,
+    awardWeekFilter,
+    setAwardWeekFilter,
+  };
+};
+
+/** Local form state for adding players to a team. */
+export const useAddPlayerFormState = () => {
+  const [average, setAverage] = useState('');
+  const [gender, setGender] = useState('');
+  const [bowlerCategory, setBowlerCategory] = useState<'graded' | 'open'>(
+    'graded',
+  );
+  return {
+    average,
+    setAverage,
+    gender,
+    setGender,
+    bowlerCategory,
+    setBowlerCategory,
+  };
+};
+
+/** Independent state for the archived players panel. */
+export const useArchivedPlayersPanelState = () => {
+  const [players, setPlayers] = useState<ArchivedPlayer[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [restoringId, setRestoringId] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  return {
+    players,
+    setPlayers,
+    loading,
+    setLoading,
+    restoringId,
+    setRestoringId,
+    error,
+    setError,
+    expanded,
+    setExpanded,
+  };
+};
+
+/** Independent state for the archived teams panel. */
+export const useArchivedTeamsPanelState = () => {
+  const [teams, setTeams] = useState<ArchivedTeam[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [restoringId, setRestoringId] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  return {
+    teams,
+    setTeams,
+    loading,
+    setLoading,
+    restoringId,
+    setRestoringId,
+    error,
+    setError,
+    message,
+    setMessage,
+    expanded,
+    setExpanded,
+  };
+};
+
+/** Reusable isolated pagination state for a list component. */
+export const usePaginationState = () => {
+  const [currentPage, setCurrentPage] = useState(1);
+  return { currentPage, setCurrentPage };
+};
+
+/** Local state for the recap import dialog, kept in the shared hooks module. */
+export const useScoreRecapImportState = () => {
+  const [parsed, setParsed] = useState<ParsedRecap | null>(null);
+  const [fileName, setFileName] = useState('');
+  const [playerMap, setPlayerMap] = useState<Record<string, string>>({});
+  const [overwriteExisting, setOverwriteExisting] = useState(false);
+  const [pointsSource, setPointsSource] = useState<'system' | 'recap'>(
+    'system',
+  );
+  const [isReading, setIsReading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [progress, setProgress] = useState('');
+  const [error, setError] = useState('');
+  return {
+    parsed,
+    setParsed,
+    fileName,
+    setFileName,
+    playerMap,
+    setPlayerMap,
+    overwriteExisting,
+    setOverwriteExisting,
+    pointsSource,
+    setPointsSource,
+    isReading,
+    setIsReading,
+    isSaving,
+    setIsSaving,
+    progress,
+    setProgress,
+    error,
+    setError,
+  };
+};
+
+/** Isolated edit state for each score match card. */
+export const useScoreMatchEditState = () => {
+  const [editingSaved, setEditingSaved] = useState(false);
+  const [pointDraft, setPointDraft] = useState<{
+    team1: string;
+    team2: string;
+  } | null>(null);
+  const [pointsChanged, setPointsChanged] = useState(false);
+  const [editSnapshot, setEditSnapshot] = useState<{
+    activePlayers: any;
+    playerScores: any;
+    team1Points: string;
+    team2Points: string;
+  } | null>(null);
+  return {
+    editingSaved,
+    setEditingSaved,
+    pointDraft,
+    setPointDraft,
+    pointsChanged,
+    setPointsChanged,
+    editSnapshot,
+    setEditSnapshot,
+  };
+};
+
+/** Isolated drag state for each score table. */
+export const useScoreTableDragState = () => {
+  const [draggedPlayerId, setDraggedPlayerId] = useState<string | null>(null);
+  return { draggedPlayerId, setDraggedPlayerId };
 };
 
 /** Page-local Teams state and league-scoped team loading/filtering. */
@@ -680,8 +945,14 @@ export const useCustomHook = () => {
   const [historyRows, setHistoryRows] = useState<HandicapChangeHistory[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState('');
+  const [restoringHistoryId, setRestoringHistoryId] = useState<number | null>(
+    null,
+  );
   const [backupMenuOpen, setBackupMenuOpen] = useState(false);
   const [addMenuOpen, setAddMenuOpen] = useState(false);
+  const [handicapAddMenuOpen, setHandicapAddMenuOpen] = useState(false);
+  const [handicapExportMenuOpen, setHandicapExportMenuOpen] = useState(false);
+  const [scoreImportDialogOpen, setScoreImportDialogOpen] = useState(false);
 
   /* Teams.tsx */
   const [newTeamName, setNewTeamName] = useState('');
@@ -811,6 +1082,11 @@ export const useCustomHook = () => {
   const [scoreHandicapSettings, setScoreHandicapSettings] = useState<
     HandicapSetting[]
   >(SCORES_INITIAL_HANDICAP_SETTINGS);
+  const [scoresRefreshKey, setScoresRefreshKey] = useState(0);
+  const [weekStatuses, setWeekStatuses] = useState<
+    Record<number, 'complete' | 'partial' | 'needed'>
+  >({});
+  const [savingMatchIndex, setSavingMatchIndex] = useState<number | null>(null);
 
   /* Timetable.tsx */
   const [blocksData, setBlocksData] = useState<LeagueBlock[]>(
@@ -1247,10 +1523,18 @@ export const useCustomHook = () => {
     setHistoryLoading,
     historyError,
     setHistoryError,
+    restoringHistoryId,
+    setRestoringHistoryId,
     backupMenuOpen,
     setBackupMenuOpen,
     addMenuOpen,
     setAddMenuOpen,
+    handicapAddMenuOpen,
+    setHandicapAddMenuOpen,
+    handicapExportMenuOpen,
+    setHandicapExportMenuOpen,
+    scoreImportDialogOpen,
+    setScoreImportDialogOpen,
 
     /* Teams.tsx */
     newTeamName,
@@ -1381,6 +1665,12 @@ export const useCustomHook = () => {
     setIsCreatingScorePlayer,
     scoreHandicapSettings,
     setScoreHandicapSettings,
+    scoresRefreshKey,
+    setScoresRefreshKey,
+    weekStatuses,
+    setWeekStatuses,
+    savingMatchIndex,
+    setSavingMatchIndex,
 
     /* Timetable.tsx */
     blocksData,
@@ -1437,5 +1727,32 @@ export const useCustomHook = () => {
     setSavingSessionDate,
     timetableImportState,
     setTimetableImportState,
+  };
+};
+
+export const useTeamActivityPanel = () => {
+  const [activities, setActivities] = useState<TeamActivity[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
+
+  return {
+    activities,
+    setActivities,
+    loading,
+    setLoading,
+    error,
+    setError,
+    expanded,
+    setExpanded,
+  };
+};
+
+export const useAddMatch = () => {
+  const [keepWeekForFuture, setKeepWeekForFuture] = useState(false);
+
+  return {
+    keepWeekForFuture,
+    setKeepWeekForFuture,
   };
 };

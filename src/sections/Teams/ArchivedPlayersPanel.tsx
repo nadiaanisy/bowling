@@ -3,6 +3,7 @@ useCallback,
 useEffect,
 useState
 } from 'react';
+import { useArchivedPlayersPanelState } from '../../utils/hooks';
 import { Button } from '../../components/button';
 import { restorePlayer } from '../../utils/api/teamArchive';
 import { supabase } from '../../utils/supabase/supabaseClient';
@@ -34,11 +35,18 @@ export default function ArchivedPlayersPanel({
   refreshKey,
   onRestored,
 }: Props) {
-  const [players, setPlayers] = useState<ArchivedPlayer[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [restoringId, setRestoringId] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(false);
+  const {
+    players,
+    setPlayers,
+    loading,
+    setLoading,
+    restoringId,
+    setRestoringId,
+    error,
+    setError,
+    expanded,
+    setExpanded,
+  } = useArchivedPlayersPanelState();
 
   const loadArchivedPlayers = useCallback(async () => {
     if (leagueId === null) {

@@ -1,14 +1,14 @@
 import {
-  useEffect,
-  useRef,
-  useState
+useEffect,
+useRef
 } from 'react';
+import { UseHook } from '../../utils/hooks';
 import { Button } from '../../components/button';
 import {
-  ChevronDown,
-  Download,
-  FileJson,
-  History
+ChevronDown,
+Download,
+FileJson,
+History
 } from 'lucide-react';
 
 interface HandicapExportMenuProps {
@@ -22,7 +22,8 @@ interface HandicapExportMenuProps {
 
 /** Groups CSV exports and JSON backup actions in one dropdown menu. */
 export function HandicapExportMenu(props: HandicapExportMenuProps) {
-  const [open, setOpen] = useState(false);
+  const { handicapExportMenuOpen: open, setHandicapExportMenuOpen: setOpen } =
+    UseHook();
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

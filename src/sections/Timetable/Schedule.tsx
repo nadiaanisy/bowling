@@ -1,8 +1,7 @@
-import {
-useEffect,
-useState
-} from 'react';
+import { useEffect } from 'react';
 import { Row } from './Row';
+import { BlockData } from '../../utils/type';
+import { usePaginationState } from '../../utils/hooks';
 import {
   Card,
   CardContent,
@@ -41,11 +40,6 @@ import { Trash2 } from 'lucide-react';
 
 type MatchData = TimetableInterfaces.MatchData;
 type MatchesByBlock = TimetableInterfaces.MatchesByBlock;
-
-type BlockData = {
-  id: string | number;
-  number: number;
-};
 
 interface ScheduleProps {
   leagueId: string | null;
@@ -340,7 +334,7 @@ function BlockSchedule({
   weeksPerBlock,
 }: BlockScheduleProps) {
   const pageSize = 16;
-  const [currentPage, setCurrentPage] = useState(1);
+  const { currentPage, setCurrentPage } = usePaginationState();
   const totalPages = Math.max(1, Math.ceil(filteredMatches.length / pageSize));
   const paginatedMatches = filteredMatches.slice(
     (currentPage - 1) * pageSize,

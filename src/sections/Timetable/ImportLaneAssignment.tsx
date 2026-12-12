@@ -247,7 +247,7 @@ export function ImportLaneAssignment({
       <Button
         type="button"
         variant="outline"
-        className="gap-2"
+        className="shrink-0 gap-2 border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]"
         onClick={open}
         disabled={!leagueId || !blocks.length || !teams.length}
       >
@@ -290,7 +290,7 @@ export function ImportLaneAssignment({
               />
             </label>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="space-y-2">
+              <div className="order-2 space-y-2">
                 <Label>Block</Label>
                 <Select
                   value={state.blockId}
@@ -309,7 +309,7 @@ export function ImportLaneAssignment({
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
+              <div className="order-3 space-y-2">
                 <Label>Week</Label>
                 <Input
                   type="number"
@@ -323,7 +323,7 @@ export function ImportLaneAssignment({
                   disabled={state.isReading || state.isSaving}
                 />
               </div>
-              <div className="space-y-2">
+              <div className="order-4 space-y-2">
                 <Label>Session date</Label>
                 <Input
                   type="date"
@@ -332,7 +332,7 @@ export function ImportLaneAssignment({
                   disabled={state.isReading || state.isSaving}
                 />
               </div>
-              <div className="space-y-2">
+              <div className="order-1 space-y-2">
                 <Label>Bowling arrangement</Label>
                 <Select
                   value={state.scheduleType}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useScoreTableDragState } from '../../utils/hooks';
 import { Input } from '../../components/input';
 import {
   Table,
@@ -74,7 +74,7 @@ export default function ScoreTable({
   disabled = false,
   editingSaved = false,
 }: ScoreTableProps) {
-  const [draggedPlayerId, setDraggedPlayerId] = useState<string | null>(null);
+  const { draggedPlayerId, setDraggedPlayerId } = useScoreTableDragState();
   const isSaved = Boolean(team?.scoreEntered) && !editingSaved;
 
   const activeTeamPlayers = handleGetActivePlayersForTeam(

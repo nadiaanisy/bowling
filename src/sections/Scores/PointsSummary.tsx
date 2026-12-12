@@ -1,5 +1,5 @@
+import { MatchPointsSummary } from '../../utils/type';
 import { Input } from '../../components/input';
-import type { MatchPointsSummary } from '../../functions/scores';
 import { formatPoints } from '../../functions/formatPoints';
 
 export default function PointsSummary({

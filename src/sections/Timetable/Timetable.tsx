@@ -243,6 +243,14 @@ export default function Timetable() {
     setSelectedLane,
   ]);
 
+  useEffect(() => {
+    if (!week || !team1 || !team2) return;
+    if (selectedLane && !usedLanes.includes(selectedLane)) return;
+
+    const nextLane = lanes.find((lane) => !usedLanes.includes(String(lane.id)));
+    setSelectedLane(nextLane ? String(nextLane.id) : '');
+  }, [week, team1, team2, lanes, usedLanes, selectedLane, setSelectedLane]);
+
   const allWeeks = useMemo(() => getScheduledWeeks(matches), [matches]);
   const currentBlockMatches = useMemo(
     () => matches[`block${blockNumber}`] ?? [],

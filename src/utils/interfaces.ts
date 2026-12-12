@@ -283,6 +283,7 @@ export interface AnalyticsPlayerSession {
   scratch: number;
   handicapPins: number;
   total: number;
+  points: number;
   average: number;
   leagueAverage: number;
   missingGames: number;

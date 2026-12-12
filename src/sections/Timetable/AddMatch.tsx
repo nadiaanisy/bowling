@@ -1,3 +1,10 @@
+import { useEffect } from 'react';
+import {
+BlockData,
+LaneData,
+ScheduleSettings
+} from '../../utils/type';
+import { useAddMatch } from '../../utils/hooks';
 import {
   Card,
   CardContent,
@@ -20,34 +27,10 @@ import { changeMatchWeek } from '../../functions/timetable';
 import { handleAddMatch } from '../../functions/timetable';
 import { resetMatchForm } from '../../functions/timetable';
 import { TIMETABLE_SCHEDULE_TYPES } from '../../utils/constants/timetable';
-import { Loader2 } from 'lucide-react';
-
-type BlockData = {
-  id: string | number;
-  number: number;
-};
-
-type LaneData = {
-  id: string | number;
-  lane: string;
-};
-
-type ScheduleSettings = {
-  leagueDay: string;
-  commencementDate: string;
-  practiceTime: string;
-  gameStartTime: string;
-  lateCutoff: string;
-  gamesPerWeek: string | number | null;
-  playersPerGame: string | number | null;
-  openBowlersPerWeek: string | null;
-  postponementLimit: string | null;
-  postponementNoticeDay: string;
-  allowPreBowl: boolean;
-  allowPostBowl: boolean;
-  blockPostBowlFinal: boolean;
-  noHolidaySessions: boolean;
-};
+import {
+Info,
+Loader2
+} from 'lucide-react';
 
 interface AddMatchProps {
   selectedLeague: string | null;
@@ -104,10 +87,65 @@ export function AddMatch({
   setCreatingMatch,
   retryTimetable,
 }: AddMatchProps) {
+  const { keepWeekForFuture, setKeepWeekForFuture } = useAddMatch();
+
+  const registeredTeams = timetableTeams.filter(
+    (team) => team.name.trim().toLocaleLowerCase() !== 'blind',
+  );
+  const assignedTeamCount = registeredTeams.filter((team) =>
+    usedTeams.includes(String(team.id)),
+  ).length;
+  const remainingTeamCount = Math.max(
+    0,
+    registeredTeams.length - assignedTeamCount,
+  );
+  const selectedBlockNumber = blocksData.find(
+    (block) => String(block.id) === String(blockNumber),
+  )?.number;
+  const scheduleProgress =
+    !blockNumber || !week
+      ? 'Select a block and week to check team assignment.'
+      : registeredTeams.length === 0
+        ? 'No teams are available for this league.'
+        : remainingTeamCount === 0
+          ? `Block ${selectedBlockNumber ?? ''}, Week ${week}: all ${registeredTeams.length} teams are scheduled.`
+          : `Block ${selectedBlockNumber ?? ''}, Week ${week}: ${assignedTeamCount}/${registeredTeams.length} teams scheduled · ${remainingTeamCount} remaining.`;
+  const weekScheduleComplete =
+    Boolean(blockNumber && week) &&
+    registeredTeams.length > 0 &&
+    remainingTeamCount === 0;
+
+  useEffect(() => {
+    if (Number(week) !== 1) setKeepWeekForFuture(false);
+  }, [week]);
+
+  const resetForm = () =>
+    resetMatchForm(
+      setWeek,
+      setScheduledDate,
+      setScheduleType,
+      setTeam1,
+      setTeam2,
+      setSelectedLane,
+      keepWeekForFuture && Number(week) === 1 ? week : '',
+    );
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Add Match to Schedule</CardTitle>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <CardTitle>Add Match to Schedule</CardTitle>
+          <p
+            aria-live="polite"
+            className={`rounded-full border px-3 py-1 text-xs ${
+              weekScheduleComplete
+                ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200'
+                : 'border-slate-400/20 bg-slate-400/5 text-slate-300'
+            }`}
+          >
+            {scheduleProgress}
+          </p>
+        </div>
 
         <CardDescription>
           Manually assign weekly matchups using this league’s setup.
@@ -190,14 +228,7 @@ export function AddMatch({
               team2,
               selectedLane,
               () => {
-                resetMatchForm(
-                  setWeek,
-                  setScheduledDate,
-                  setScheduleType,
-                  setTeam1,
-                  setTeam2,
-                  setSelectedLane,
-                );
+                resetForm();
                 void retryTimetable();
               },
             )
@@ -205,6 +236,39 @@ export function AddMatch({
           className="space-y-4"
         >
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="space-y-2">
+              <Label htmlFor="schedule-type">Bowling arrangement</Label>
+              <Select
+                value={scheduleType}
+                onValueChange={(value) =>
+                  setScheduleType(value as typeof scheduleType)
+                }
+              >
+                <SelectTrigger id="schedule-type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TIMETABLE_SCHEDULE_TYPES.map((option) => (
+                    <SelectItem
+                      key={option.value}
+                      value={option.value}
+                      disabled={
+                        option.value === 'pre_bowl'
+                          ? !scheduleSettings.allowPreBowl
+                          : option.value === 'post_bowl'
+                            ? !scheduleSettings.allowPostBowl ||
+                              (scheduleSettings.blockPostBowlFinal &&
+                                Number(week) === maxWeeksPerBlock)
+                            : false
+                      }
+                    >
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
             {/* BLOCK */}
             <div className="space-y-2">
               <Label htmlFor="block">Block</Label>
@@ -251,11 +315,34 @@ export function AddMatch({
                   )
                 }
               />
+              {Number(week) === 1 && (
+                <label className="flex items-center gap-2 text-xs text-slate-400">
+                  <input
+                    type="checkbox"
+                    checked={keepWeekForFuture}
+                    onChange={(event) =>
+                      setKeepWeekForFuture(event.target.checked)
+                    }
+                    className="h-4 w-4 accent-violet-500"
+                  />
+                  Keep Week 1 selected for future matches
+                </label>
+              )}
             </div>
 
             {/* SESSION DATE: suggested by the league start date, editable for holidays/events */}
             <div className="space-y-2">
-              <Label htmlFor="scheduled-date">Session Date</Label>
+              <div className="flex items-center gap-1.5">
+                <Label htmlFor="scheduled-date">Session Date</Label>
+                <button
+                  type="button"
+                  aria-label="Session date information"
+                  title="Suggested from commencement date. Change it for holidays or events."
+                  className="text-slate-400 transition-colors hover:text-violet-300"
+                >
+                  <Info className="h-3.5 w-3.5" />
+                </button>
+              </div>
               <Input
                 id="scheduled-date"
                 type="date"
@@ -263,43 +350,6 @@ export function AddMatch({
                 onChange={(event) => setScheduledDate(event.target.value)}
                 required
               />
-              <p className="text-xs text-muted-foreground">
-                Suggested from commencement date. Change it for holidays or
-                events.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="schedule-type">Bowling arrangement</Label>
-              <Select
-                value={scheduleType}
-                onValueChange={(value) =>
-                  setScheduleType(value as typeof scheduleType)
-                }
-              >
-                <SelectTrigger id="schedule-type">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {TIMETABLE_SCHEDULE_TYPES.map((option) => (
-                    <SelectItem
-                      key={option.value}
-                      value={option.value}
-                      disabled={
-                        option.value === 'pre_bowl'
-                          ? !scheduleSettings.allowPreBowl
-                          : option.value === 'post_bowl'
-                            ? !scheduleSettings.allowPostBowl ||
-                              (scheduleSettings.blockPostBowlFinal &&
-                                Number(week) === maxWeeksPerBlock)
-                            : false
-                      }
-                    >
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
             </div>
 
             {/* TEAM 1 */}
@@ -423,16 +473,7 @@ export function AddMatch({
             <Button
               type="button"
               variant="outline"
-              onClick={() =>
-                resetMatchForm(
-                  setWeek,
-                  setScheduledDate,
-                  setScheduleType,
-                  setTeam1,
-                  setTeam2,
-                  setSelectedLane,
-                )
-              }
+              onClick={resetForm}
               disabled={
                 creatingMatch || (!week && !team1 && !team2 && !selectedLane)
               }

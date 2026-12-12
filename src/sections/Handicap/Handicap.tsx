@@ -1,8 +1,7 @@
 import {
 useEffect,
 useMemo,
-useRef,
-useState
+useRef
 } from 'react';
 import { FormDialog } from './FormDialog';
 import { MaximumHandicap } from './MaxHandicap';
@@ -56,12 +55,11 @@ export default function Handicap({ leagueId }: HandicapProps) {
     setHistoryLoading,
     historyError,
     setHistoryError,
+    restoringHistoryId,
+    setRestoringHistoryId,
   } = UseHook();
 
   const handicap = useHandicap(leagueId);
-  const [restoringHistoryId, setRestoringHistoryId] = useState<number | null>(
-    null,
-  );
 
   const handleRestoreHistory = async (
     entry: Awaited<ReturnType<typeof getHandicapChangeHistory>>[number],

@@ -1,9 +1,7 @@
-import {
-useEffect,
-useState
-} from 'react';
+import { useEffect } from 'react';
 import type { FormEvent } from 'react';
 import { PlayerProfileInput } from '../../utils/type';
+import { useAddPlayerFormState } from '../../utils/hooks';
 import {
   Tabs,
   TabsContent,
@@ -78,11 +76,15 @@ export function AddPlayerDialog({
   onSubmitSingle,
   onSubmitMultiple,
 }: AddPlayerDialogProps) {
-  const [average, setAverage] = useState('');
-  const [gender, setGender] = useState('');
-  const [bowlerCategory, setBowlerCategory] = useState<'graded' | 'open'>(
-    'graded',
-  );
+  const {
+    average,
+    setAverage,
+    gender,
+    setGender,
+    bowlerCategory,
+    setBowlerCategory,
+  } = useAddPlayerFormState();
+
   const resetEntry = () => {
     setAverage('');
     setGender('');

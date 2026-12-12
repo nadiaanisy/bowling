@@ -121,9 +121,9 @@ export function AddTeamsDialog({
               setTeamNames(event.target.value.toLocaleUpperCase())
             }
             placeholder={`Team A
-Team B
-Team C
-Team D`}
+              Team B
+              Team C
+              Team D`}
             rows={8}
             className="min-h-[180px] max-h-[45vh] resize-y overflow-y-auto"
             disabled={creatingTeams}

@@ -1,4 +1,5 @@
 import { recordTeamActivity } from './teamArchive';
+import { recalculatePlayerScoreHistory } from './scoreHistory';
 import { table } from '../constants/db';
 import { catchError } from '../../functions/toasts';
 import { supabase } from '../supabase/supabaseClient';
@@ -289,21 +290,79 @@ export const deletePlayersFromTeam = async (
   }
 };
 
-/* Deletes a match from the timetable by its ID. */
-export const deleteMatchFromSchedule = async (
-  matchId: string | number,
-): Promise<boolean | null> => {
+/* Removes timetable rows and their saved scores, then rebuilds affected player stats. */
+export const deleteMatchesFromSchedule = async (
+  matchIds: Array<string | number>,
+): Promise<boolean> => {
+  const ids = Array.from(new Set(matchIds.map(String)));
+  if (!ids.length) return true;
+  let scoreRowsRemoved = false;
+  let leagueId: string | number | null = null;
+  let affectedPlayerIds: Array<string | number> = [];
   try {
-    const { error } = await deleteHelper(table.timetable).eq('id', matchId);
+    const { data: scheduleRows, error: scheduleReadError } = await getHelper(
+      table.timetable,
+      'id, league_id',
+    ).in('id', ids);
+    if (scheduleReadError) throw scheduleReadError;
+    leagueId = (scheduleRows?.[0] as any)?.league_id ?? null;
 
-    if (error) {
-      toast.error('Error deleting match: ' + error.message, errorToastStyle);
-      return false;
+    const { data: weeklyRows, error: weeklyReadError } = await getHelper(
+      table.weeklyScore,
+      'id, player_id, league_id',
+    ).in('match_id', ids);
+    if (weeklyReadError) throw weeklyReadError;
+    const savedRows = (weeklyRows ?? []) as unknown as Array<{
+      id: string | number;
+      player_id: string | number | null;
+      league_id: string | number;
+    }>;
+    const weeklyIds = savedRows.map((row) => row.id);
+    affectedPlayerIds = savedRows
+      .map((row) => row.player_id)
+      .filter((id): id is string | number => id !== null && id !== undefined);
+    leagueId = leagueId ?? savedRows[0]?.league_id ?? null;
+
+    if (weeklyIds.length) {
+      const { error: gameDeleteError } = await deleteHelper(table.gameScore).in(
+        'weekly_score_id',
+        weeklyIds,
+      );
+      if (gameDeleteError) throw gameDeleteError;
+      const { error: weeklyDeleteError } = await deleteHelper(
+        table.weeklyScore,
+      ).in('id', weeklyIds);
+      if (weeklyDeleteError) throw weeklyDeleteError;
+      scoreRowsRemoved = true;
     }
+
+    const { error } = await deleteHelper(table.timetable).in('id', ids);
+    if (error) throw error;
+
+    if (scoreRowsRemoved && leagueId && affectedPlayerIds.length)
+      await recalculatePlayerScoreHistory(leagueId, affectedPlayerIds);
 
     return true;
   } catch (err) {
-    catchError('Error deleting match: ', err);
-    return null;
+    if (scoreRowsRemoved && leagueId && affectedPlayerIds.length) {
+      try {
+        await recalculatePlayerScoreHistory(leagueId, affectedPlayerIds);
+      } catch (recalcError) {
+        toast.error(
+          `Match cleanup was incomplete and player stats could not be refreshed: ${recalcError instanceof Error ? recalcError.message : String(recalcError)}`,
+          errorToastStyle,
+        );
+      }
+    }
+    toast.error(
+      'Error deleting match and its scores: ' +
+        (err instanceof Error ? err.message : String(err)),
+      errorToastStyle,
+    );
+    return false;
   }
 };
+
+export const deleteMatchFromSchedule = async (
+  matchId: string | number,
+): Promise<boolean | null> => deleteMatchesFromSchedule([matchId]);

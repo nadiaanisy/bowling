@@ -1,10 +1,10 @@
 import {
 useRef,
-useState,
 useEffect
 } from 'react';
 import ScoreTeamSection from './TeamSection';
 import PointsSummary from './PointsSummary';
+import { useScoreMatchEditState } from '../../utils/hooks';
 import SaveMatchButton from './SaveMatchButton';
 import {
 Card,
@@ -77,18 +77,16 @@ export default function ScoreMatchCard({
   setSavingMatchIndex,
 }: ScoreMatchCardProps) {
   const matchPanelRef = useRef<HTMLDivElement>(null);
-  const [editingSaved, setEditingSaved] = useState(false);
-  const [pointDraft, setPointDraft] = useState<{
-    team1: string;
-    team2: string;
-  } | null>(null);
-  const [pointsChanged, setPointsChanged] = useState(false);
-  const [editSnapshot, setEditSnapshot] = useState<{
-    activePlayers: any;
-    playerScores: any;
-    team1Points: string;
-    team2Points: string;
-  } | null>(null);
+  const {
+    editingSaved,
+    setEditingSaved,
+    pointDraft,
+    setPointDraft,
+    pointsChanged,
+    setPointsChanged,
+    editSnapshot,
+    setEditSnapshot,
+  } = useScoreMatchEditState();
   const isSaving = savingMatchIndex === index;
   const isSavingScores = savingMatchIndex !== null;
   const team1 = match.team1;

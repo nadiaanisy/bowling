@@ -1,7 +1,4 @@
-import {
-useEffect,
-useState
-} from 'react';
+import { useEffect } from 'react';
 import ScoresMatchList from './MatchList';
 import ScoreSelectors from './Selectors';
 import { SharedHeader } from '../SharedHeader';
@@ -25,13 +22,13 @@ import { Button } from '../../components/button';
 import { RefreshCw } from 'lucide-react';
 
 export default function Scores() {
-  const [scoresRefreshKey, setScoresRefreshKey] = useState(0);
-  const [weekStatuses, setWeekStatuses] = useState<
-    Record<number, 'complete' | 'partial' | 'needed'>
-  >({});
-  const [savingMatchIndex, setSavingMatchIndex] = useState<number | null>(null);
-  const isSavingScores = savingMatchIndex !== null;
   const {
+    scoresRefreshKey,
+    setScoresRefreshKey,
+    weekStatuses,
+    setWeekStatuses,
+    savingMatchIndex,
+    setSavingMatchIndex,
     scoreBlockNumber: blockNumber,
     weekInScores,
     scores,
@@ -71,6 +68,7 @@ export default function Scores() {
     scoreHandicapSettings,
     setScoreHandicapSettings,
   } = UseHook();
+  const isSavingScores = savingMatchIndex !== null;
 
   const selectedLeagueData = listOfLeaguesByUser.find(
     (league) => String(league.id) === String(selectedLeague),

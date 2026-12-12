@@ -1,8 +1,12 @@
 import {
-  Dispatch,
-  ReactNode,
-  SetStateAction
+Dispatch,
+ReactNode,
+SetStateAction
 } from 'react';
+import {
+Id,
+TeamActivity
+} from '../../utils/type';
 import {
   addPlayersToTeam,
   addPlayerToTeam,
@@ -25,8 +29,8 @@ import {
   updateTeamInLeague,
 } from '../../utils/api/update';
 import {
-  LeagueMember,
-  LeagueTeamWithMembers
+LeagueMember,
+LeagueTeamWithMembers
 } from '../../utils/interfaces';
 import {
   errorToastStyle,
@@ -36,18 +40,6 @@ import { sortTeamsByName } from '../../functions/sortTeamsByName';
 import { sortMembersByName } from '../../functions/sortMembersByName';
 import { supabase } from '../../utils/supabase/supabaseClient';
 import { toast } from 'sonner';
-
-export type TeamActivity = {
-  id: number;
-  league_id: number;
-  team_id: number | null;
-  actor_auth_user_id: string | null;
-  action: string;
-  details: Record<string, unknown>;
-  created_at: string;
-};
-
-type Id = string | number;
 
 async function writeTeamActivity(
   leagueId: Id,
@@ -196,9 +188,9 @@ export async function archiveTeams(
   teamIds: Id[],
   leagueId: Id,
 ): Promise<{
-    archivedIds: Id[];
-    failures: Array<{ teamId: Id; error: unknown }>;
-  }> {
+  archivedIds: Id[];
+  failures: Array<{ teamId: Id; error: unknown }>;
+}> {
   const results = await Promise.all(
     teamIds.map(async (teamId) => {
       try {
@@ -443,9 +435,9 @@ export const handleCreatePlayers = async (
       currentTeams.map((team) =>
         String(team.id) === String(teamId)
           ? {
-            ...team,
-            members: sortMembersByName([...team.members, ...players]),
-          }
+              ...team,
+              members: sortMembersByName([...team.members, ...players]),
+            }
           : team,
       ),
     );
@@ -582,13 +574,13 @@ export const handleUpdateTeam = async (
     toast.success(
       nameChanged || notesChanged
         ? `Team "${originalTeam?.name ?? updatedTeam.name}" updated ${[
-          nameChanged ? `name to "${updatedTeam.name}"` : null,
-          notesChanged
-            ? `notes to "${updatedTeam.notes?.trim() || '(empty)'}"`
-            : null,
-        ]
-          .filter(Boolean)
-          .join('; ')}.`
+            nameChanged ? `name to "${updatedTeam.name}"` : null,
+            notesChanged
+              ? `notes to "${updatedTeam.notes?.trim() || '(empty)'}"`
+              : null,
+          ]
+            .filter(Boolean)
+            .join('; ')}.`
         : `Team "${updatedTeam.name}" saved with no field changes.`,
       successToastStyle,
     );
@@ -909,13 +901,13 @@ export const handleBulkUpdatePlayerType = async (
       currentTeams.map((currentTeam) =>
         String(currentTeam.id) === String(team.id)
           ? {
-            ...currentTeam,
-            members: currentTeam.members.map((member) =>
-              updatedIdSet.has(String(member.id))
-                ? { ...member, type: newType }
-                : member,
-            ),
-          }
+              ...currentTeam,
+              members: currentTeam.members.map((member) =>
+                updatedIdSet.has(String(member.id))
+                  ? { ...member, type: newType }
+                  : member,
+              ),
+            }
           : currentTeam,
       ),
     );
@@ -990,11 +982,11 @@ export const handleDeletePlayer = (
           currentTeams.map((team) =>
             String(team.id) === String(teamId)
               ? {
-                ...team,
-                members: team.members.filter(
-                  (member) => String(member.id) !== String(playerId),
-                ),
-              }
+                  ...team,
+                  members: team.members.filter(
+                    (member) => String(member.id) !== String(playerId),
+                  ),
+                }
               : team,
           ),
         );
@@ -1053,11 +1045,11 @@ export const handleDeletePlayers = (
           currentTeams.map((team) =>
             String(team.id) === String(teamId)
               ? {
-                ...team,
-                members: team.members.filter(
-                  (member) => !deletedIdSet.has(String(member.id)),
-                ),
-              }
+                  ...team,
+                  members: team.members.filter(
+                    (member) => !deletedIdSet.has(String(member.id)),
+                  ),
+                }
               : team,
           ),
         );
@@ -1177,15 +1169,15 @@ export const handleUpdatePlayer = async (
       currentTeams.map((team) =>
         String(team.id) === String(teamId)
           ? {
-            ...team,
-            members: sortMembersByName(
-              team.members.map((member) =>
-                String(member.id) === String(playerId)
-                  ? { ...player, status: normalizedStatus }
-                  : member,
+              ...team,
+              members: sortMembersByName(
+                team.members.map((member) =>
+                  String(member.id) === String(playerId)
+                    ? { ...player, status: normalizedStatus }
+                    : member,
+                ),
               ),
-            ),
-          }
+            }
           : team,
       ),
     );

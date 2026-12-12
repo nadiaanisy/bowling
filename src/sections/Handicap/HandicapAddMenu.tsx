@@ -1,13 +1,13 @@
 import {
-  useEffect,
-  useRef,
-  useState
+useEffect,
+useRef
 } from 'react';
+import { UseHook } from '../../utils/hooks';
 import { Button } from '../../components/button';
 import {
-  ChevronDown,
-  ListPlus,
-  Plus
+ChevronDown,
+ListPlus,
+Plus
 } from 'lucide-react';
 
 interface HandicapAddMenuProps {
@@ -22,7 +22,8 @@ export function HandicapAddMenu({
   onAddSingle,
   onBulkAdd,
 }: HandicapAddMenuProps) {
-  const [open, setOpen] = useState(false);
+  const { handicapAddMenuOpen: open, setHandicapAddMenuOpen: setOpen } =
+    UseHook();
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

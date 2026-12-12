@@ -6,6 +6,7 @@ import type {
   SortDirection,
   SortField,
 } from '../../utils/constants/handicap';
+import { HANDICAP_RANGE_GROUPS } from '../../utils/constants/handicap';
 
 interface HandicapTableFiltersProps {
   search: string;
@@ -25,12 +26,6 @@ interface HandicapTableFiltersProps {
 
 /** Displays table search, sorting, inclusive range filters, validation, and row count. */
 export function HandicapTableFilters(props: HandicapTableFiltersProps) {
-  const groups = [
-    { title: 'Average', minKey: 'averageMin', maxKey: 'averageMax' },
-    { title: "Men's handicap", minKey: 'menMin', maxKey: 'menMax' },
-    { title: "Women's handicap", minKey: 'womenMin', maxKey: 'womenMax' },
-  ] as const;
-
   return (
     <div className="mb-5 shrink-0 space-y-4">
       <div className="grid gap-3 md:grid-cols-[minmax(220px,1fr)_180px_150px_auto] md:items-end">
@@ -87,7 +82,7 @@ export function HandicapTableFilters(props: HandicapTableFiltersProps) {
       <div>
         <p className="mb-2 text-sm font-medium">Range filters (inclusive)</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {groups.map(({ title, minKey, maxKey }) => (
+          {HANDICAP_RANGE_GROUPS.map(({ title, minKey, maxKey }) => (
             <div
               key={title}
               className="space-y-2 rounded-xl border border-violet-300/10 bg-white/[0.02] p-3"

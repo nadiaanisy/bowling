@@ -1,13 +1,13 @@
-import {
-useEffect,
-useState
-} from 'react';
+import { useEffect } from 'react';
 import {
 PlayerRuleRow as Rule,
 PlayerStatCard as Stat
 } from './PlayerCards';
 import { SharedHeader } from '../SharedHeader';
-import { usePlayersSection } from '../../utils/hooks';
+import {
+usePaginationState,
+usePlayersSection
+} from '../../utils/hooks';
 import {
   Tabs,
   TabsContent,
@@ -67,7 +67,7 @@ import {
 } from 'lucide-react';
 
 export default function Players() {
-  const [currentPage, setCurrentPage] = useState(1);
+  const { currentPage, setCurrentPage } = usePaginationState();
   const {
     selectedLeague,
     config,

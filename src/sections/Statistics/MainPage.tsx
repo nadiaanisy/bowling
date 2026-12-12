@@ -1,11 +1,9 @@
 import {
 useEffect,
-useMemo,
-useState
+useMemo
 } from 'react';
 import { SharedHeader } from '../SharedHeader';
-import type { LeagueStatistics } from '../../utils/type';
-import { UseHook } from '../../utils/hooks';
+import { useStatisticsSection } from '../../utils/hooks';
 import {
   getAllMatchesGroupedByMatchAndBlock,
   getBlocksByLeague,
@@ -29,8 +27,12 @@ import {
 } from '../../utils/constants/statistics';
 import {
   Activity,
+  ClipboardCheck,
+  Layers2,
   Medal,
+  MonitorCheck,
   RefreshCw,
+  Star,
   Target,
   Trophy,
   UsersRound,
@@ -38,14 +40,25 @@ import {
 } from 'lucide-react';
 
 export default function Statistics() {
-  const { selectedLeague, selectedLeagueName, listOfLeaguesByUser } = UseHook();
-  const [statistics, setStatistics] = useState<LeagueStatistics | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [reloadKey, setReloadKey] = useState(0);
-  const [blockFilter, setBlockFilter] = useState('all');
-  const [teamFilter, setTeamFilter] = useState('all');
-  const [awardWeekFilter, setAwardWeekFilter] = useState('all');
+  const {
+    selectedLeague,
+    selectedLeagueName,
+    listOfLeaguesByUser,
+    statistics,
+    setStatistics,
+    loading,
+    setLoading,
+    error,
+    setError,
+    reloadKey,
+    setReloadKey,
+    blockFilter,
+    setBlockFilter,
+    teamFilter,
+    setTeamFilter,
+    awardWeekFilter,
+    setAwardWeekFilter,
+  } = useStatisticsSection();
 
   const league = listOfLeaguesByUser.find(
     (item) => String(item.id) === String(selectedLeague),
@@ -481,14 +494,13 @@ export default function Statistics() {
               Ranked by league points, then wins and total pins.
             </CardDescription>
           </CardHeader>
-          <CardContent className="max-h-[360px] overflow-x-auto overflow-y-auto overscroll-contain">
-            <table className="w-full min-w-[620px] text-left text-sm">
+          <CardContent className="max-h-[410px] overflow-x-auto overflow-y-auto overscroll-contain">
+            <table className="w-full min-w-[670px] text-left text-sm">
               <thead className="border-b border-white/10 text-xs uppercase tracking-wide text-slate-400">
                 <tr>
-                  <th className="px-3 py-3">Rank</th>
+                  <th className="px-3 py-3">Pos.</th>
                   <th className="px-3 py-3">Team</th>
                   <th className="px-3 py-3 text-right">Games</th>
-                  <th className="px-3 py-3 text-right">Wins</th>
                   <th className="px-3 py-3 text-right">Points</th>
                   <th className="px-3 py-3 text-right">Total</th>
                   <th className="px-3 py-3 text-right">High GH</th>
@@ -513,9 +525,6 @@ export default function Statistics() {
                     </td>
                     <td className="px-3 py-3 text-right text-slate-300">
                       {team.games}
-                    </td>
-                    <td className="px-3 py-3 text-right text-slate-300">
-                      {team.wins}
                     </td>
                     <td className="px-3 py-3 text-right font-semibold text-violet-200">
                       {formatPoints(team.points)}
@@ -562,7 +571,8 @@ export default function Statistics() {
 
         <Card className={STATISTICS_CARD_CLASS}>
           <CardHeader>
-            <CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <Star className="h-5 w-5 text-violet-300" />
               {blockFilter === 'all'
                 ? 'Top teams'
                 : `Top teams · Block ${blockOptions.find((block) => block.id === blockFilter)?.number ?? ''}`}
@@ -616,18 +626,19 @@ export default function Statistics() {
         </Card>
       </div>
 
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)]">
-        <Card
-          className={`${STATISTICS_CARD_CLASS} max-h-[300px] overflow-y-auto overscroll-contain`}
-        >
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(300px,1fr)]">
+        <Card className={STATISTICS_CARD_CLASS}>
           <CardHeader>
-            <CardTitle>Weekly results</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <ClipboardCheck className="h-5 w-5 text-violet-300" /> Weekly
+              results
+            </CardTitle>
             <CardDescription>
               Scheduled and completed fixtures for each league week.
             </CardDescription>
           </CardHeader>
-          <CardContent className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-left text-sm">
+          <CardContent className="max-h-[310px] overflow-x-auto overflow-y-auto overscroll-contain">
+            <table className="w-full min-w-[530px] text-left text-sm">
               <thead className="border-b border-white/10 text-xs uppercase tracking-wide text-slate-400">
                 <tr>
                   <th className="px-3 py-3">Week</th>
@@ -724,7 +735,10 @@ export default function Statistics() {
         </Card>
         <Card className={STATISTICS_CARD_CLASS}>
           <CardHeader>
-            <CardTitle>League snapshot</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <MonitorCheck className="h-5 w-5 text-violet-300" /> League
+              snapshot
+            </CardTitle>
             <CardDescription>
               Quick highlights from saved results.
             </CardDescription>
@@ -760,48 +774,54 @@ export default function Statistics() {
       </div>
 
       <Card className={STATISTICS_CARD_CLASS}>
-        <CardContent className="flex flex-wrap items-center gap-3 p-4">
-          <label
-            htmlFor="award-week-filter"
-            className="text-sm font-medium text-slate-300"
-          >
-            High game/series week
-          </label>
-          <select
-            id="award-week-filter"
-            className={STATISTICS_INPUT_CLASS}
-            value={awardWeekFilter}
-            onChange={(event) => setAwardWeekFilter(event.target.value)}
-          >
-            <option value="all">All weeks</option>
-            {awardWeeks.map((week) => (
-              <option key={week.key} value={week.key}>
-                {week.label}
-              </option>
-            ))}
-          </select>
+        <CardContent className="flex items-start gap-3 p-4">
+          <Layers2 className="h-5 w-5 text-violet-300" />
+          <div className="space-y-2">
+            <label
+              htmlFor="award-week-filter"
+              className="block text-sm font-medium text-slate-300"
+            >
+              High game/series week
+            </label>
+            <select
+              id="award-week-filter"
+              className={STATISTICS_INPUT_CLASS}
+              style={{ width: 250 }}
+              value={awardWeekFilter}
+              onChange={(event) => setAwardWeekFilter(event.target.value)}
+            >
+              <option value="all">All weeks</option>
+              {awardWeeks.map((week) => (
+                <option key={week.key} value={week.key}>
+                  {week.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </CardContent>
+
+        <div className="grid items-start gap-4 px-4 pb-4 xl:grid-cols-2">
+          <AwardsCard
+            title="Team High Game & Series"
+            description="Top 5 team performances including handicap."
+            leftTitle="High Game Handicap"
+            leftItems={awards.teamGames}
+            rightTitle="High Series Handicap"
+            rightItems={awards.teamSeries}
+            loading={loading}
+          />
+          <AwardsCard
+            title="Single High Games and Series"
+            description="Top 10 individual performances including handicap."
+            leftTitle="High Game Handicap"
+            leftItems={awards.playerGames}
+            rightTitle="High Series Handicap"
+            rightItems={awards.playerSeries}
+            loading={loading}
+            scrollAfter={5}
+          />
+        </div>
       </Card>
-      <div className="grid items-start gap-4 xl:grid-cols-2">
-        <AwardsCard
-          title="Team High Game & Series"
-          description="Top 5 team performances including handicap."
-          leftTitle="High Game Handicap"
-          leftItems={awards.teamGames}
-          rightTitle="High Series Handicap"
-          rightItems={awards.teamSeries}
-          loading={loading}
-        />
-        <AwardsCard
-          title="Single High Games and Series"
-          description="Top 10 individual performances including handicap."
-          leftTitle="High Game Handicap"
-          leftItems={awards.playerGames}
-          rightTitle="High Series Handicap"
-          rightItems={awards.playerSeries}
-          loading={loading}
-        />
-      </div>
     </main>
   );
 }
@@ -814,6 +834,7 @@ function AwardsCard({
   rightTitle,
   rightItems,
   loading,
+  scrollAfter,
 }: {
   title: string;
   description: string;
@@ -822,6 +843,7 @@ function AwardsCard({
   rightTitle: string;
   rightItems: Array<{ name: string; value: number; detail: string }>;
   loading: boolean;
+  scrollAfter?: number;
 }) {
   const list = (
     heading: string,
@@ -832,7 +854,9 @@ function AwardsCard({
       {loading ? (
         <p className="text-sm text-slate-400">Loading…</p>
       ) : items.length ? (
-        <ol className="space-y-2">
+        <ol
+          className={`space-y-2 ${scrollAfter && items.length > scrollAfter ? 'max-h-[300px] overflow-y-auto overscroll-contain pr-1' : ''}`}
+        >
           {items.map((item, index) => (
             <li
               key={`${item.name}-${item.value}-${index}`}

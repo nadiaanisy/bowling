@@ -38,3 +38,9 @@ export const emptyRanges: RangeFilters = {
   womenMin: '',
   womenMax: '',
 };
+
+export const HANDICAP_RANGE_GROUPS = [
+  { title: 'Average', minKey: 'averageMin', maxKey: 'averageMax' },
+  { title: "Men's handicap", minKey: 'menMin', maxKey: 'menMax' },
+  { title: "Women's handicap", minKey: 'womenMin', maxKey: 'womenMax' },
+] as const;

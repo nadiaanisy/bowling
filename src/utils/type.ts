@@ -19,8 +19,31 @@ export type Player = {
 export type Team = {
   id: string | number;
   name: string;
-  members: Player[];
+  members: Array<{
+    status?: string | null;
+    type?: string | null;
+    archived_at?: string | null;
+  }>;
   archived_at?: string | null;
+};
+
+export type ArchivedPlayer = {
+  id: number;
+  name: string;
+  team_id: number;
+  league_id: number;
+  archived_at: string | null;
+  team: {
+    name: string;
+    archived_at: string | null;
+  } | null;
+};
+
+export type ArchivedTeam = {
+  id: number;
+  name: string;
+  league_id: number;
+  archived_at: string | null;
 };
 
 export type AdvancedPlayerFiltersValue = {
@@ -202,3 +225,54 @@ export type RecapMatchMapping = {
 };
 
 export type AnalyticsScoreType = 'scratch' | 'handicap' | 'total';
+
+export type PdfTextLine = {
+  y: number;
+  text: string;
+  items: Array<{ text: string; x: number }>;
+};
+
+export type ParsedLaneAssignment = {
+  sessionDate: string;
+  seasonName: string | null;
+  matches: Array<Omit<LaneAssignmentMatch, 'team1Id' | 'team2Id'>>;
+};
+
+export type TeamActivity = {
+  id: number;
+  league_id: number;
+  team_id: number | null;
+  actor_auth_user_id: string | null;
+  action: string;
+  details: Record<string, unknown>;
+  created_at: string;
+};
+
+export type Id = string | number;
+
+export type BlockData = {
+  id: string | number;
+  number: number;
+};
+
+export type LaneData = {
+  id: string | number;
+  lane: string;
+};
+
+export type ScheduleSettings = {
+  leagueDay: string;
+  commencementDate: string;
+  practiceTime: string;
+  gameStartTime: string;
+  lateCutoff: string;
+  gamesPerWeek: string | number | null;
+  playersPerGame: string | number | null;
+  openBowlersPerWeek: string | null;
+  postponementLimit: string | null;
+  postponementNoticeDay: string;
+  allowPreBowl: boolean;
+  allowPostBowl: boolean;
+  blockPostBowlFinal: boolean;
+  noHolidaySessions: boolean;
+};

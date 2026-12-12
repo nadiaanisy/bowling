@@ -1,16 +1,8 @@
+import {
+Id,
+TeamActivity
+} from '../type';
 import { supabase } from '../supabase/supabaseClient';
-
-export type TeamActivity = {
-  id: number;
-  league_id: number;
-  team_id: number | null;
-  actor_auth_user_id: string | null;
-  action: string;
-  details: Record<string, unknown>;
-  created_at: string;
-};
-
-type Id = string | number;
 
 async function writeTeamActivity(
   leagueId: Id,

@@ -6,7 +6,7 @@ useState
 import type { ReactNode } from 'react';
 import { SharedHeader } from '../SharedHeader';
 import { AnalyticsScoreType } from '../../utils/type';
-import { UseHook } from '../../utils/hooks';
+import { useAnalyticsSection } from '../../utils/hooks';
 import {
   getAllMatchesGroupedByMatchAndBlock,
   getBlocksByLeague,
@@ -20,19 +20,18 @@ import {
 } from '../../components/card';
 import {
   AnalyticsSession,
-  AnalyticsData,
   AnalyticsPlayerSession,
 } from '../../utils/interfaces';
 import { Button } from '../../components/button';
 import {
   buildAnalyticsData,
+  fmt,
   getAnalyticsGame,
   getAnalyticsScore,
 } from '../../functions/analytics';
 import { formatAverage } from '../../functions/formatAverage';
 import {
   ANALYTICS_CARD_CLASS,
-  ANALYTICS_CHANGE_ALERT_PINS,
   ANALYTICS_COLORS,
   ANALYTICS_INPUT_CLASS,
 } from '../../utils/constants/analytics';
@@ -46,40 +45,60 @@ import {
   X,
 } from 'lucide-react';
 
-const fmt = (value: number) =>
-  Number.isFinite(value)
-    ? value.toLocaleString(undefined, { maximumFractionDigits: 2 })
-    : '—';
-
 export default function Analytics() {
-  const { selectedLeague, selectedLeagueName, listOfLeaguesByUser } = UseHook();
-  const [data, setData] = useState<AnalyticsData | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [reload, setReload] = useState(0);
-  const [blockFilter, setBlockFilter] = useState('all');
-  const [teamFilter, setTeamFilter] = useState('all');
-  const [playerFilter, setPlayerFilter] = useState('all');
-  const [fromSession, setFromSession] = useState('all');
-  const [toSession, setToSession] = useState('all');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-  const [scoreType, setScoreType] = useState<AnalyticsScoreType>('scratch');
-  const [trendTeamFilter, setTrendTeamFilter] = useState('all');
-  const [compareIds, setCompareIds] = useState<string[]>([]);
-  const [compareOpen, setCompareOpen] = useState(false);
-  const [compareSearch, setCompareSearch] = useState('');
-  const [trendView, setTrendView] = useState<'average' | 'handicap' | 'score'>(
-    'average',
-  );
-  const [periodAFrom, setPeriodAFrom] = useState('auto');
-  const [periodATo, setPeriodATo] = useState('auto');
-  const [periodBFrom, setPeriodBFrom] = useState('auto');
-  const [periodBTo, setPeriodBTo] = useState('auto');
-  const [alertThreshold, setAlertThreshold] = useState(
-    ANALYTICS_CHANGE_ALERT_PINS,
-  );
-  const [detailId, setDetailId] = useState('');
+  const {
+    selectedLeague,
+    selectedLeagueName,
+    listOfLeaguesByUser,
+    data,
+    setData,
+    loading,
+    setLoading,
+    error,
+    setError,
+    reload,
+    setReload,
+    blockFilter,
+    setBlockFilter,
+    teamFilter,
+    setTeamFilter,
+    playerFilter,
+    setPlayerFilter,
+    fromSession,
+    setFromSession,
+    toSession,
+    setToSession,
+    dateFrom,
+    setDateFrom,
+    dateTo,
+    setDateTo,
+    scoreType,
+    setScoreType,
+    trendTeamFilter,
+    setTrendTeamFilter,
+    compareIds,
+    setCompareIds,
+    compareOpen,
+    setCompareOpen,
+    compareSearch,
+    setCompareSearch,
+    trendView,
+    setTrendView,
+    periodAFrom,
+    setPeriodAFrom,
+    periodATo,
+    setPeriodATo,
+    periodBFrom,
+    setPeriodBFrom,
+    periodBTo,
+    setPeriodBTo,
+    alertThreshold,
+    setAlertThreshold,
+    detailId,
+    setDetailId,
+    historySort,
+    setHistorySort,
+  } = useAnalyticsSection();
 
   const league = listOfLeaguesByUser.find(
     (item) => String(item.id) === String(selectedLeague),
@@ -89,6 +108,11 @@ export default function Analytics() {
     1,
     Number(league?.games_per_week ?? setup.games_per_week ?? 3) || 3,
   );
+  const playersPerGame = Math.max(
+    1,
+    Number(league?.players_per_game ?? setup.players_per_game ?? 4) || 4,
+  );
+  const blindScore = Math.max(0, Number(setup.blind_score ?? 120) || 120);
 
   useEffect(() => {
     let active = true;
@@ -104,7 +128,16 @@ export default function Analytics() {
           getAllMatchesGroupedByMatchAndBlock(selectedLeague),
           getBlocksByLeague(selectedLeague),
         ]);
-        if (active) setData(buildAnalyticsData(matches, blocks, gamesPerWeek));
+        if (active)
+          setData(
+            buildAnalyticsData(
+              matches,
+              blocks,
+              gamesPerWeek,
+              playersPerGame,
+              blindScore,
+            ),
+          );
       } catch (e) {
         if (active) {
           setData(null);
@@ -120,7 +153,7 @@ export default function Analytics() {
     return () => {
       active = false;
     };
-  }, [selectedLeague, gamesPerWeek, reload]);
+  }, [selectedLeague, gamesPerWeek, playersPerGame, blindScore, reload]);
 
   const sessions = useMemo(
     () =>
@@ -203,7 +236,10 @@ export default function Analytics() {
       latestByPlayer.map((row) => {
         const history = (data?.playerSessions ?? [])
           .filter(
-            (x) => x.playerId === row.playerId && sessionSet.has(x.sessionKey),
+            (x) =>
+              x.playerId === row.playerId &&
+              sessionSet.has(x.sessionKey) &&
+              (teamFilter === 'all' || x.teamName === teamFilter),
           )
           .sort((a, b) => a.blockNumber - b.blockNumber || a.week - b.week);
         const games = history.flatMap((h) =>
@@ -219,22 +255,55 @@ export default function Analytics() {
           : Infinity;
         const lowGame = games.length ? Math.min(...games) : 0;
         const first = history[0];
-        const highSeries = Math.max(
+        const highGameHandicap = Math.max(
           0,
-          ...history.map((h) => getAnalyticsScore(h, scoreType)),
+          ...history.flatMap((h) => h.games.map((game) => game + h.handicap)),
         );
+        const highSeriesHandicap = Math.max(0, ...history.map((h) => h.total));
         return {
           ...row,
           delta: first && history.length > 1 ? row.average - first.average : 0,
           deviation,
           lowGame,
-          highGame: Math.max(0, ...games),
-          highSeries,
+          total: history.reduce((sum, h) => sum + h.total, 0),
+          scratchTotal: history.reduce((sum, h) => sum + h.scratch, 0),
+          points: history.reduce((sum, h) => sum + h.points, 0),
+          highGame: highGameHandicap,
+          highSeries: highSeriesHandicap,
           sample: history.reduce((s, h) => s + h.games.length, 0),
         };
       }),
-    [latestByPlayer, data, sessionSet, scoreType],
+    [latestByPlayer, data, sessionSet, scoreType, teamFilter],
   );
+  const sortedRanking = useMemo(() => {
+    const values: Record<
+      string,
+      (row: (typeof ranking)[number]) => number | string
+    > = {
+      playerName: (row) => row.playerName,
+      teamName: (row) => row.teamName,
+      sample: (row) => row.sample,
+      points: (row) => row.points,
+      total: (row) => row.total,
+      scratchTotal: (row) => row.scratchTotal,
+      average: (row) => row.average,
+      handicap: (row) => row.handicap,
+      highGame: (row) => row.highGame,
+      highSeries: (row) => row.highSeries,
+      deviation: (row) => row.deviation,
+    };
+    const getValue = values[historySort.key];
+    if (!getValue) return ranking;
+    return ranking.slice().sort((left, right) => {
+      const a = getValue(left);
+      const b = getValue(right);
+      const comparison =
+        typeof a === 'string' && typeof b === 'string'
+          ? a.localeCompare(b)
+          : Number(a) - Number(b);
+      return historySort.direction === 'asc' ? comparison : -comparison;
+    });
+  }, [ranking, historySort]);
   const alerts = useMemo(() => {
     const result: Array<{
       row: AnalyticsPlayerSession;
@@ -1179,27 +1248,50 @@ export default function Analytics() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
+            <table className="w-full min-w-[1200px] text-left text-sm">
               <thead className="text-xs uppercase text-slate-500">
                 <tr>
                   {[
-                    'Player',
-                    'Team',
-                    'Average',
-                    'HDC',
-                    'High game',
-                    'High series',
-                    'Spread',
-                    'Games',
-                  ].map((h) => (
-                    <th key={h} className="px-3 py-2">
-                      {h}
+                    ['Player', 'playerName'],
+                    ['Team', 'teamName'],
+                    ['Games', 'sample'],
+                    ['Points', 'points'],
+                    ['Total', 'total'],
+                    ['Scratch', 'scratchTotal'],
+                    ['Average', 'average'],
+                    ['Hdp', 'handicap'],
+                    ['High GH', 'highGame'],
+                    ['High SH', 'highSeries'],
+                    ['Spread', 'deviation'],
+                  ].map(([heading, key]) => (
+                    <th key={key} className="px-3 py-2">
+                      <button
+                        type="button"
+                        className="whitespace-nowrap hover:text-white"
+                        aria-label={`Sort by ${heading} ${historySort.key === key && historySort.direction === 'asc' ? 'descending' : 'ascending'}`}
+                        onClick={() =>
+                          setHistorySort((current) => ({
+                            key,
+                            direction:
+                              current.key === key && current.direction === 'asc'
+                                ? 'desc'
+                                : 'asc',
+                          }))
+                        }
+                      >
+                        {heading}{' '}
+                        {historySort.key === key
+                          ? historySort.direction === 'asc'
+                            ? '↑'
+                            : '↓'
+                          : '↕'}
+                      </button>
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {ranking.map((p) => (
+                {sortedRanking.map((p) => (
                   <tr
                     key={p.playerId}
                     onClick={() => setDetailId(p.playerId)}
@@ -1209,12 +1301,15 @@ export default function Analytics() {
                       {p.playerName}
                     </td>
                     <td className="px-3 py-3">{p.teamName}</td>
+                    <td className="px-3 py-3">{p.sample}</td>
+                    <td className="px-3 py-3">{Math.round(p.points)}</td>
+                    <td className="px-3 py-3">{fmt(p.total)}</td>
+                    <td className="px-3 py-3">{fmt(p.scratchTotal)}</td>
                     <td className="px-3 py-3">{formatAverage(p.average)}</td>
                     <td className="px-3 py-3">{p.handicap}</td>
                     <td className="px-3 py-3">{fmt(p.highGame)}</td>
                     <td className="px-3 py-3">{fmt(p.highSeries)}</td>
                     <td className="px-3 py-3">±{fmt(p.deviation)}</td>
-                    <td className="px-3 py-3">{p.sample}</td>
                   </tr>
                 ))}
               </tbody>

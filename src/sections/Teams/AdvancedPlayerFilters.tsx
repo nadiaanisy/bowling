@@ -1,25 +1,16 @@
 import { useMemo } from 'react';
-import { AdvancedPlayerFiltersValue } from '../../utils/type';
+import type {
+AdvancedPlayerFiltersValue,
+Team
+} from '../../utils/type';
+import { TEAM_FILTER_INPUT_CLASS as inputClass } from '../../utils/constants/teams';
 import { X } from 'lucide-react';
-
-type Team = {
-  id: string | number;
-  name: string;
-  members: Array<{
-    status?: string | null;
-    type?: string | null;
-    archived_at?: string | null;
-  }>;
-};
 
 type Props = {
   teams: Team[];
   value: AdvancedPlayerFiltersValue;
   onChange: (value: AdvancedPlayerFiltersValue) => void;
 };
-
-const inputClass =
-  'w-full min-w-0 rounded-md border border-slate-700 bg-[#0b0c14] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500';
 
 export default function AdvancedPlayerFilters({
   teams,

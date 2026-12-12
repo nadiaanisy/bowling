@@ -3,11 +3,10 @@ useCallback,
 useEffect,
 useState
 } from 'react';
+import { TeamActivity } from '../../utils/type';
+import { useTeamActivityPanel } from '../../utils/hooks';
 import { Button } from '../../components/button';
-import {
-  getTeamActivity,
-  type TeamActivity,
-} from '../../utils/api/teamArchive';
+import { getTeamActivity } from '../../utils/api/teamArchive';
 import { RefreshCw } from 'lucide-react';
 
 type Props = {
@@ -48,15 +47,21 @@ function describeActivity(activity: TeamActivity): string {
     default:
       return activity.action
         .replace(/[._]/g, ' ')
-        .replace(/\b\w/g, (letter) => letter.toUpperCase());
+        .replace(/\b\w/g, (letter: any) => letter.toUpperCase());
   }
 }
 
 export default function TeamActivityPanel({ leagueId, refreshKey = 0 }: Props) {
-  const [activities, setActivities] = useState<TeamActivity[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(false);
+  const {
+    activities,
+    setActivities,
+    loading,
+    setLoading,
+    error,
+    setError,
+    expanded,
+    setExpanded,
+  } = useTeamActivityPanel();
 
   const loadActivity = useCallback(async () => {
     if (leagueId === null) {

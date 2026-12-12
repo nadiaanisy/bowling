@@ -1,7 +1,16 @@
+import type { RecapPlayer } from '../type';
 import type {
 LeagueBlock,
 MatchData
 } from '../interfaces';
+
+export type ImportedLine = {
+  line: RecapPlayer;
+  side: 'team1' | 'team2';
+  matchIndex: number;
+};
+
+export const ADD_PLAYER_VALUE = '__add_new_player__';
 
 export const SCORES_INITIAL_WEEK = '';
 export const SCORES_INITIAL_MATCHES: MatchData[] = [];
