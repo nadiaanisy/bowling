@@ -7,7 +7,6 @@ import {
   TableHeader,
   TableRow,
 } from '../../components/table';
-import { formatPoints } from '../../functions/formatPoints';
 
 type BlindTeamTableProps = {
   matchIndex: number;
@@ -64,17 +63,19 @@ export default function BlindTeamTable({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Lineup</TableHead>
-          <TableHead>HDC</TableHead>
-          <TableHead>Player</TableHead>
+          <TableHead className="text-center">Pos.</TableHead>
+          <TableHead className="text-center">Hdc</TableHead>
+          <TableHead className="text-center">Name</TableHead>
           {Array.from({ length: gamesPerWeek }, (_, i) => (
-            <TableHead key={i}>{i + 1}</TableHead>
+            <TableHead key={i} className="text-center">
+              {i + 1}
+            </TableHead>
           ))}
-          <TableHead>Scratch</TableHead>
-          <TableHead>Total Hdc</TableHead>
-          <TableHead>Total</TableHead>
-          <TableHead>Pts</TableHead>
-          <TableHead className="w-[50px]"></TableHead>
+          <TableHead className="text-center">Scratch</TableHead>
+          <TableHead className="text-center">Hdc</TableHead>
+          <TableHead className="text-center">Total</TableHead>
+          <TableHead className="text-center">Pts</TableHead>
+          <TableHead className="text-center"></TableHead>
         </TableRow>
       </TableHeader>
 
@@ -86,23 +87,38 @@ export default function BlindTeamTable({
 
           return (
             <TableRow key={playerId} style={{ height: 48.67 }}>
-              <TableCell className="text-muted-foreground">
+              <TableCell className="text-muted-foreground text-center">
                 {playerIndex + 1}
               </TableCell>
-              <TableCell>{hdc}</TableCell>
-              <TableCell>{playerName}</TableCell>
+              <TableCell className="text-muted-foreground text-center">
+                {hdc}
+              </TableCell>
+              <TableCell className="text-muted-foreground text-center">
+                {playerName}
+              </TableCell>
               {Array.from({ length: gamesPerWeek }, (_, gameIndex) => {
                 const gameNumber = gameIndex + 1;
                 return (
-                  <TableCell key={gameNumber}>
+                  <TableCell
+                    key={gameNumber}
+                    className="text-muted-foreground text-center"
+                  >
                     {currentScores[`game${gameNumber}`]}
                   </TableCell>
                 );
               })}
-              <TableCell>{scratch}</TableCell>
-              <TableCell>{hdc * gamesPerWeek}</TableCell>
-              <TableCell>{scratch + hdc * gamesPerWeek}</TableCell>
-              <TableCell>0</TableCell>
+              <TableCell className="text-muted-foreground text-center">
+                {scratch}
+              </TableCell>
+              <TableCell className="text-muted-foreground text-center">
+                {hdc * gamesPerWeek}
+              </TableCell>
+              <TableCell className="text-muted-foreground text-center">
+                {scratch + hdc * gamesPerWeek}
+              </TableCell>
+              <TableCell className="text-muted-foreground text-center">
+                0
+              </TableCell>
               <TableCell />
             </TableRow>
           );
@@ -110,12 +126,22 @@ export default function BlindTeamTable({
       </TableBody>
 
       <TableFooter>
-        <TableRow>
-          <TableCell colSpan={3}>Total Scratch Pins</TableCell>
+        <TableRow className="border-t border-slate-600">
+          <TableCell
+            colSpan={3}
+            className="text-right text-muted-foreground border-r border-slate-600"
+          >
+            Total Scratch Pins
+          </TableCell>
           {Array.from({ length: gamesPerWeek }, (_, gameIndex) => (
-            <TableCell key={gameIndex}>{getGameTotal(gameIndex + 1)}</TableCell>
+            <TableCell
+              key={gameIndex}
+              className="text-muted-foreground text-center"
+            >
+              {getGameTotal(gameIndex + 1)}
+            </TableCell>
           ))}
-          <TableCell>
+          <TableCell className="text-muted-foreground text-center">
             {players.reduce(
               (total, { playerId }) => total + getPlayerScratch(playerId),
               0,
@@ -128,25 +154,42 @@ export default function BlindTeamTable({
         </TableRow>
 
         <TableRow>
-          <TableCell colSpan={3}>Total Hdc</TableCell>
+          <TableCell
+            colSpan={3}
+            className="text-right text-muted-foreground border-r border-slate-600"
+          >
+            Total Handicap
+          </TableCell>
           {Array.from({ length: gamesPerWeek }, (_, i) => (
-            <TableCell key={i}>0</TableCell>
+            <TableCell key={i} className="text-muted-foreground text-center">
+              0
+            </TableCell>
           ))}
           <TableCell />
-          <TableCell>0</TableCell>
+          <TableCell className="text-muted-foreground text-center">0</TableCell>
           <TableCell />
           <TableCell />
           <TableCell />
         </TableRow>
 
         <TableRow>
-          <TableCell colSpan={3}>Total Result</TableCell>
+          <TableCell
+            colSpan={3}
+            className="text-right text-muted-foreground border-r border-slate-600"
+          >
+            Total Result
+          </TableCell>
           {Array.from({ length: gamesPerWeek }, (_, gameIndex) => (
-            <TableCell key={gameIndex}>{getGameTotal(gameIndex + 1)}</TableCell>
+            <TableCell
+              key={gameIndex}
+              className="text-muted-foreground text-center"
+            >
+              {getGameTotal(gameIndex + 1)}
+            </TableCell>
           ))}
           <TableCell />
           <TableCell />
-          <TableCell>
+          <TableCell className="text-muted-foreground text-center">
             {players.reduce(
               (total, { playerId }) => total + getPlayerScratch(playerId),
               0,
@@ -157,15 +200,25 @@ export default function BlindTeamTable({
         </TableRow>
 
         <TableRow>
-          <TableCell colSpan={3}>Total Points</TableCell>
+          <TableCell
+            colSpan={3}
+            className="text-right text-muted-foreground border-r border-slate-600"
+          >
+            Total Points
+          </TableCell>
           {Array.from({ length: gamesPerWeek }, (_, gameIndex) => (
-            <TableCell key={gameIndex}>
+            <TableCell
+              key={gameIndex}
+              className="text-muted-foreground text-center"
+            >
               {teamPoints.gamePoints[gameIndex] ?? 0}
             </TableCell>
           ))}
           <TableCell />
           <TableCell />
-          <TableCell>{formatPoints(teamPoints.total)}</TableCell>
+          <TableCell className="text-muted-foreground text-center">
+            {teamPoints.total}
+          </TableCell>
           <TableCell />
         </TableRow>
       </TableFooter>

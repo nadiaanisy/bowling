@@ -6511,3 +6511,15 @@ html {
 .bg-secondary\/30 {
   background-color: color-mix(in oklab, var(--secondary) 30%, transparent);
 }
+
+/* Chrome, Safari, Edge */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type='number'] {
+  appearance: textfield;
+}

@@ -68,6 +68,7 @@ export default function Scores() {
     scoreHandicapSettings,
     setScoreHandicapSettings,
   } = UseHook();
+
   const isSavingScores = savingMatchIndex !== null;
 
   const selectedLeagueData = listOfLeaguesByUser.find(
@@ -116,10 +117,12 @@ export default function Scores() {
         1,
     ),
   );
+
   const blindScore = Math.max(
     0,
     Number(selectedLeagueData?.setup_config?.blind_score ?? 0),
   );
+
   const scorePlayerTeam = scores
     .flatMap((match) => [match.team1, match.team2])
     .find((team) => String(team.id) === String(scorePlayerTeamId));

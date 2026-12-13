@@ -276,9 +276,9 @@ export default function ScoreMatchCard({
           >
             <div className="flex items-center justify-between w-full pr-4">
               <div className="flex items-center gap-4">
-                <span>{team1.name}</span>
+                <span className="font-bold">{team1.name}</span>
                 <span className="text-muted-foreground">vs</span>
-                <span>{team2.name}</span>
+                <span className="font-bold">{team2.name}</span>
               </div>
               <Badge
                 variant="outline"

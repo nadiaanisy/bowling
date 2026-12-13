@@ -61,7 +61,7 @@ export default function ScoreTeamSection({
   return (
     <div className="min-w-0 space-y-3">
       <div className="flex items-center justify-between">
-        <h3>{team.name}</h3>
+        <h3 className="font-bold">{team.name}</h3>
       </div>
 
       {String(team.name ?? '')

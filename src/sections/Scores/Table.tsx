@@ -105,17 +105,19 @@ export default function ScoreTable({
     <Table className="text-xs [&_th]:px-1 [&_td]:px-1">
       <TableHeader>
         <TableRow>
-          <TableHead>Lineup</TableHead>
-          <TableHead>HDC</TableHead>
-          <TableHead>Player</TableHead>
+          <TableHead className="text-center">Pos.</TableHead>
+          <TableHead className="text-center">Hdc</TableHead>
+          <TableHead className="text-center">Name</TableHead>
           {Array.from({ length: gamesPerWeek }, (_, i) => (
-            <TableHead key={i}>{i + 1}</TableHead>
+            <TableHead key={i} className="text-center">
+              {i + 1}
+            </TableHead>
           ))}
-          <TableHead>Scratch</TableHead>
-          <TableHead>Total Hdc</TableHead>
-          <TableHead>Total</TableHead>
-          <TableHead>Pts</TableHead>
-          <TableHead className="w-[50px]"></TableHead>
+          <TableHead className="text-center">Scratch</TableHead>
+          <TableHead className="text-center">Hdc</TableHead>
+          <TableHead className="text-center">Total</TableHead>
+          <TableHead className="text-center">Pts</TableHead>
+          <TableHead></TableHead>
         </TableRow>
       </TableHeader>
 
@@ -143,11 +145,11 @@ export default function ScoreTable({
             const savedHdc = Number(savedScore.hdc ?? player.hdc ?? 0) || 0;
             return (
               <TableRow key={player.id}>
-                <TableCell className="text-muted-foreground">
+                <TableCell className="text-muted-foreground text-center">
                   {playerIndex + 1}
                 </TableCell>
-                <TableCell>{player.hdc}</TableCell>
-                <TableCell>{player.name}</TableCell>
+                <TableCell className="text-center">{player.hdc}</TableCell>
+                <TableCell className="text-center">{player.name}</TableCell>
                 {Array.from({ length: gamesPerWeek }, (_, i) => {
                   const gameNumber = i + 1;
                   const score = savedGames[i];
@@ -155,10 +157,12 @@ export default function ScoreTable({
                     <TableCell
                       key={gameNumber}
                       className={[
-                        score >= 200 ? 'text-red-500 font-semibold' : '',
+                        score >= 200
+                          ? 'text-red-500 font-semibold text-center'
+                          : 'text-center',
                         winningGames[String(player.id)]?.[i]
-                          ? 'bg-emerald-500/15 ring-1 ring-inset ring-emerald-400/70'
-                          : '',
+                          ? 'bg-emerald-500/15 ring-1 ring-inset ring-emerald-400/70 text-center'
+                          : 'text-center',
                       ]
                         .filter(Boolean)
                         .join(' ')}
@@ -167,10 +171,14 @@ export default function ScoreTable({
                     </TableCell>
                   );
                 })}
-                <TableCell>{scratch}</TableCell>
-                <TableCell>{savedHdc * gamesPerWeek}</TableCell>
-                <TableCell>{scratch + savedHdc * gamesPerWeek}</TableCell>
-                <TableCell>
+                <TableCell className="text-center">{scratch}</TableCell>
+                <TableCell className="text-center">
+                  {savedHdc * gamesPerWeek}
+                </TableCell>
+                <TableCell className="text-center">
+                  {scratch + savedHdc * gamesPerWeek}
+                </TableCell>
+                <TableCell className="text-center">
                   {Math.round(playerPoints[String(player.id)] ?? 0)}
                 </TableCell>
                 <TableCell>
@@ -236,7 +244,7 @@ export default function ScoreTable({
                   {playerIndex + 1}
                 </div>
               </TableCell>
-              <TableCell>
+              <TableCell className="text-center">
                 <Input
                   disabled={disabled}
                   type="number"
@@ -246,7 +254,7 @@ export default function ScoreTable({
                       ? Number(setupConfig.ladies_maximum ?? 0)
                       : Number(setupConfig.men_maximum ?? 0)
                   }
-                  className="w-16 px-2"
+                  className="mx-auto block w-16 px-2 text-center"
                   value={
                     playerScores?.[matchIndex]?.[`team${teamNumber}`]?.[
                       player.id
@@ -264,9 +272,14 @@ export default function ScoreTable({
                       setPlayerScores,
                     )
                   }
+                  onKeyDown={(event) => {
+                    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+                      event.preventDefault();
+                    }
+                  }}
                 />
               </TableCell>
-              <TableCell>
+              <TableCell className="text-center">
                 {editingSaved ? (
                   <Select
                     disabled={disabled}
@@ -295,8 +308,8 @@ export default function ScoreTable({
                       });
                     }}
                   >
-                    <SelectTrigger className="h-8 min-w-24 border-0 bg-transparent px-1">
-                      <SelectValue />
+                    <SelectTrigger className="relative h-8 min-w-24 justify-center border-0 bg-transparent px-1 text-center [&>svg]:absolute [&>svg]:right-1">
+                      <SelectValue className="w-full text-center" />
                     </SelectTrigger>
                     <SelectContent>
                       {(team.rosterPlayers ?? team.players ?? [])
@@ -332,8 +345,8 @@ export default function ScoreTable({
                     key={gameNumber}
                     className={
                       winningGames[String(player.id)]?.[i]
-                        ? 'bg-emerald-500/15'
-                        : ''
+                        ? 'bg-emerald-500/15 text-center'
+                        : 'text-center'
                     }
                   >
                     <Input
@@ -341,7 +354,7 @@ export default function ScoreTable({
                       type="number"
                       min="0"
                       max="300"
-                      className={`w-16 px-2 ${Number(playerScores?.[matchIndex]?.[`team${teamNumber}`]?.[player.id]?.[`game${gameNumber}`]) >= 200 ? 'text-red-500 font-semibold' : ''} ${winningGames[String(player.id)]?.[i] ? 'ring-2 ring-emerald-400 border-emerald-400' : ''}`}
+                      className={`mx-auto w-16 px-2 text-center ${Number(playerScores?.[matchIndex]?.[`team${teamNumber}`]?.[player.id]?.[`game${gameNumber}`]) >= 200 ? 'text-red-500 font-semibold' : ''} ${winningGames[String(player.id)]?.[i] ? 'ring-2 ring-emerald-400 border-emerald-400' : ''}`}
                       value={
                         playerScores?.[matchIndex]?.[`team${teamNumber}`]?.[
                           player.id
@@ -391,11 +404,19 @@ export default function ScoreTable({
                           },
                         )
                       }
+                      onKeyDown={(event) => {
+                        if (
+                          event.key === 'ArrowUp' ||
+                          event.key === 'ArrowDown'
+                        ) {
+                          event.preventDefault();
+                        }
+                      }}
                     />
                   </TableCell>
                 );
               })}
-              <TableCell>
+              <TableCell className="text-center">
                 {calculatePlayerTotal(
                   playerScores?.[matchIndex]?.[`team${teamNumber}`]?.[
                     player.id
@@ -403,7 +424,7 @@ export default function ScoreTable({
                   gamesPerWeek,
                 )}
               </TableCell>
-              <TableCell>
+              <TableCell className="text-center">
                 {Number(
                   playerScores?.[matchIndex]?.[`team${teamNumber}`]?.[player.id]
                     ?.hdc ??
@@ -411,7 +432,7 @@ export default function ScoreTable({
                     0,
                 ) * gamesPerWeek}
               </TableCell>
-              <TableCell>
+              <TableCell className="text-center">
                 {calculatePlayerTotalHdc(
                   {
                     ...(playerScores?.[matchIndex]?.[`team${teamNumber}`]?.[
@@ -458,14 +479,21 @@ export default function ScoreTable({
 
       <TableFooter>
         <TableRow>
-          <TableCell colSpan={3}>Total Scratch Pins</TableCell>
+          <TableCell
+            colSpan={3}
+            className="text-right border-r border-slate-600"
+          >
+            Total Scratch Pins
+          </TableCell>
           {Array.from({ length: gamesPerWeek }, (_, i) => {
             const gameNumber = i + 1;
             return (
-              <TableCell key={gameNumber}>{totals[`g${gameNumber}`]}</TableCell>
+              <TableCell key={gameNumber} className="text-center">
+                {totals[`g${gameNumber}`]}
+              </TableCell>
             );
           })}
-          <TableCell>
+          <TableCell className="text-center">
             {Array.from(
               { length: gamesPerWeek },
               (_, i) => Number(totals[`g${i + 1}`]) || 0,
@@ -478,47 +506,68 @@ export default function ScoreTable({
         </TableRow>
 
         <TableRow>
-          <TableCell colSpan={3}>Total Hdc</TableCell>
+          <TableCell
+            colSpan={3}
+            className="text-right border-r border-slate-600"
+          >
+            Total Handicap
+          </TableCell>
           {Array.from({ length: gamesPerWeek }, (_, i) => (
-            <TableCell key={i}>{totals.hdc}</TableCell>
+            <TableCell key={i} className="text-center">
+              {totals.hdc}
+            </TableCell>
           ))}
           <TableCell />
-          <TableCell>{totals.hdc * gamesPerWeek}</TableCell>
+          <TableCell className="text-center">
+            {totals.hdc * gamesPerWeek}
+          </TableCell>
           <TableCell />
           <TableCell />
           <TableCell />
         </TableRow>
 
         <TableRow>
-          <TableCell colSpan={3}>Total Result</TableCell>
+          <TableCell
+            colSpan={3}
+            className="text-right border-r border-slate-600"
+          >
+            Total Result
+          </TableCell>
           {Array.from({ length: gamesPerWeek }, (_, i) => {
             const gameNumber = i + 1;
             return (
-              <TableCell key={gameNumber}>
+              <TableCell key={gameNumber} className="text-center">
                 {totals[`g${gameNumber}`] + totals.hdc}
               </TableCell>
             );
           })}
           <TableCell />
           <TableCell />
-          <TableCell>{totals.total}</TableCell>
+          <TableCell className="text-center">{totals.total}</TableCell>
           <TableCell />
           <TableCell />
         </TableRow>
 
         <TableRow>
-          <TableCell colSpan={3}>Total Points</TableCell>
+          <TableCell
+            colSpan={3}
+            className="text-right border-r border-slate-600"
+          >
+            Total Points
+          </TableCell>
           {Array.from({ length: gamesPerWeek }, (_, i) => {
             const gameNumber = i + 1;
             return (
-              <TableCell key={gameNumber}>
-                {formatPoints(teamPoints.gamePoints[i] ?? 0)}
+              <TableCell key={gameNumber} className="text-center">
+                {teamPoints.gamePoints[i] ?? 0}
               </TableCell>
             );
           })}
           <TableCell />
           <TableCell />
-          <TableCell>{formatPoints(teamPoints.total)}</TableCell>
+          <TableCell className="text-center">
+            {formatPoints(teamPoints.total)}
+          </TableCell>
           <TableCell />
         </TableRow>
       </TableFooter>

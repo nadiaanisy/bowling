@@ -752,16 +752,6 @@ export const calculateIndividualPlayerPoints = (args: {
     if (!left.isBlind) result.team1[leftId] = 0;
     if (!right.isBlind) result.team2[rightId] = 0;
 
-    for (let gameIndex = 0; gameIndex < gamesPerWeek; gameIndex += 1) {
-      const leftScore = left.games[gameIndex];
-      const rightScore = right.games[gameIndex];
-      if (leftScore === null || rightScore === null) continue;
-      const leftResult = Number(leftScore) + left.handicap;
-      const rightResult = Number(rightScore) + right.handicap;
-      if (leftResult >= rightResult && !left.isBlind) result.team1[leftId] += 1;
-      if (rightResult >= leftResult && !right.isBlind)
-        result.team2[rightId] += 1;
-    }
     const completeSeries =
       left.games.every((score) => score !== null) &&
       right.games.every((score) => score !== null);
@@ -772,8 +762,12 @@ export const calculateIndividualPlayerPoints = (args: {
     const rightSeries =
       right.games.reduce<number>((sum, score) => sum + Number(score ?? 0), 0) +
       right.handicap * gamesPerWeek;
-    if (leftSeries >= rightSeries && !left.isBlind) result.team1[leftId] += 1;
-    if (rightSeries >= leftSeries && !right.isBlind) result.team2[rightId] += 1;
+
+    if (leftSeries > rightSeries && !left.isBlind) {
+      result.team1[leftId] = 1;
+    } else if (rightSeries > leftSeries && !right.isBlind) {
+      result.team2[rightId] = 1;
+    }
   }
   return result;
 };
