@@ -712,6 +712,15 @@ export const addMatchResults = async (
   preserveLineupOrder = false,
   showSuccessToast = true,
   pointTotals?: { team1: number; team2: number },
+  scoreSaveOptions?: {
+    saveSides: Array<'team1' | 'team2'>;
+    savedSidesAfter: Array<'team1' | 'team2'>;
+    savedPoints: { team1: number; team2: number };
+    savedPlayerPoints: {
+      team1: Record<string, number>;
+      team2: Record<string, number>;
+    };
+  },
 ): Promise<boolean> => {
   if (!leagueId || !match?.match_id || !blockId) return false;
   setIsLoading(true);
@@ -962,6 +971,14 @@ export const addMatchResults = async (
       }
     }
 
+    const sidesToPersist = scoreSaveOptions?.saveSides ?? ['team1', 'team2'];
+    const teamIdsToPersist = new Set(
+      sidesToPersist.map((side) => String(match[side]?.id)),
+    );
+    const rowsToPersist = rows.filter((row) =>
+      teamIdsToPersist.has(String(row.team_id)),
+    );
+
     const { data: existing, error: existingError } = await getHelper(
       table.weeklyScore,
       'id, team_id, player_id, order_index',
@@ -977,13 +994,17 @@ export const addMatchResults = async (
     const rowKey = (row: Record<string, any>) =>
       `${row.team_id}:${row.player_id ?? `blind-${row.order_index ?? 1}`}`;
     const desiredKeys = new Set(
-      rows.map(
+      rowsToPersist.map(
         (row) =>
           `${row.team_id}:${row.player_id ?? `blind-${row.order_index}`}`,
       ),
     );
     const staleIds = existingRows
-      .filter((row) => !desiredKeys.has(rowKey(row)))
+      .filter(
+        (row) =>
+          teamIdsToPersist.has(String(row.team_id)) &&
+          !desiredKeys.has(rowKey(row)),
+      )
       .map((row) => row.id);
     if (staleIds.length) {
       const { error: childDeleteError } = await deleteHelper(
@@ -1002,7 +1023,7 @@ export const addMatchResults = async (
         );
     }
 
-    for (const row of rows) {
+    for (const row of rowsToPersist) {
       const {
         teamId: _teamId,
         playerKey: _playerKey,
@@ -1071,7 +1092,7 @@ export const addMatchResults = async (
     const affectedPlayerIds = Array.from(
       new Set(
         [
-          ...rows.map((row) => row.player_id),
+          ...rowsToPersist.map((row) => row.player_id),
           ...existingRows
             .filter((row) =>
               staleIds.some((id) => String(id) === String(row.id)),
@@ -1315,9 +1336,21 @@ export const addMatchResults = async (
         pointTotals.team2 < 0
       )
         throw new Error('Total points must be non-negative numbers.');
+      const { data: existingTimetable, error: readPointsError } =
+        await getHelper(table.timetable, 'recap_points')
+          .eq('id', match.match_id)
+          .eq('league_id', leagueId)
+          .maybeSingle();
+      if (readPointsError)
+        throw new Error(
+          `Scores saved, but existing point data could not be loaded: ${readPointsError.message}`,
+        );
+      const existingRecapPoints = ((existingTimetable as any)?.recap_points ??
+        {}) as Record<string, any>;
       const { error: pointsError } = await updateHelper(table.timetable, {
         points_source: 'manual',
         recap_points: {
+          ...existingRecapPoints,
           team1: Number(pointTotals.team1.toFixed(2)),
           team2: Number(pointTotals.team2.toFixed(2)),
         },
@@ -1328,6 +1361,107 @@ export const addMatchResults = async (
         throw new Error(
           `Scores saved, but total points could not be updated: ${pointsError.message}`,
         );
+    }
+
+    if (scoreSaveOptions) {
+      const { data: timetableRow, error: timetableReadError } = await getHelper(
+        table.timetable,
+        'recap_points',
+      )
+        .eq('id', match.match_id)
+        .eq('league_id', leagueId)
+        .maybeSingle();
+      if (timetableReadError)
+        throw new Error(
+          `Scores saved, but draft state could not be loaded: ${timetableReadError.message}`,
+        );
+
+      const existingPoints = ((timetableRow as any)?.recap_points ??
+        {}) as Record<string, any>;
+      const savedSides = scoreSaveOptions.savedSidesAfter;
+      const draftTeams: Record<string, any[]> = {};
+      if (savedSides.length < 2) {
+        (['team1', 'team2'] as const).forEach((side) => {
+          if (savedSides.includes(side)) return;
+          const pendingTeamId = String(match[side]?.id);
+          draftTeams[side] = rows
+            .filter((row) => String(row.team_id) === pendingTeamId)
+            .sort((left, right) => left.order_index - right.order_index)
+            .map((row) => ({
+              player_id: row.player_id,
+              hdc: Number(row.hdc) || 0,
+              games: row.games,
+              order_index: Number(row.order_index) || 0,
+            }));
+        });
+      }
+      const savedPoints = {
+        ...(existingPoints._scoreState?.savedPoints ?? {}),
+        ...Object.fromEntries(
+          sidesToPersist.map((side) => [
+            side,
+            Number(scoreSaveOptions.savedPoints[side].toFixed(2)),
+          ]),
+        ),
+      };
+      const scoreState =
+        savedSides.length === 2
+          ? null
+          : {
+              savedSides,
+              draftTeams,
+              savedPoints,
+              savedPlayerPoints: {
+                ...(existingPoints._scoreState?.savedPlayerPoints ?? {}),
+                ...Object.fromEntries(
+                  sidesToPersist.map((side) => [
+                    side,
+                    scoreSaveOptions.savedPlayerPoints[side],
+                  ]),
+                ),
+              },
+            };
+      const nextPoints = { ...existingPoints };
+      if (scoreState) nextPoints._scoreState = scoreState;
+      else delete nextPoints._scoreState;
+      if (!scoreState) nextPoints._savedPoints = savedPoints;
+
+      const { error: scoreStateError } = await updateHelper(table.timetable, {
+        recap_points: nextPoints,
+      })
+        .eq('id', match.match_id)
+        .eq('league_id', leagueId);
+      if (scoreStateError)
+        throw new Error(
+          `Scores saved, but draft status could not be updated: ${scoreStateError.message}`,
+        );
+    } else {
+      const { data: timetableRow, error: timetableReadError } = await getHelper(
+        table.timetable,
+        'recap_points',
+      )
+        .eq('id', match.match_id)
+        .eq('league_id', leagueId)
+        .maybeSingle();
+      if (timetableReadError)
+        throw new Error(
+          `Scores saved, but draft status could not be loaded: ${timetableReadError.message}`,
+        );
+      const existingPoints = ((timetableRow as any)?.recap_points ??
+        {}) as Record<string, any>;
+      if (existingPoints._scoreState) {
+        const nextPoints = { ...existingPoints };
+        delete nextPoints._scoreState;
+        const { error: clearDraftError } = await updateHelper(table.timetable, {
+          recap_points: nextPoints,
+        })
+          .eq('id', match.match_id)
+          .eq('league_id', leagueId);
+        if (clearDraftError)
+          throw new Error(
+            `Scores saved, but previous draft status could not be cleared: ${clearDraftError.message}`,
+          );
+      }
     }
 
     await reloadMatchData(weekNumber, blockId);

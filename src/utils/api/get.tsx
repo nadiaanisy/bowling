@@ -422,7 +422,7 @@ export const getAllMatchesGroupedByMatchAndBlock = async (
           scheduled_date: string | null;
           schedule_type: 'regular' | 'pre_bowl' | 'post_bowl';
           points_source: 'system' | 'recap' | 'manual';
-          recap_points: { team1?: number | null; team2?: number | null } | null;
+          recap_points: Record<string, any> | null;
         }>
       ).map((row) => [String(row.id), row] as const),
     );
@@ -450,6 +450,9 @@ export const getAllMatchesGroupedByMatchAndBlock = async (
             scheduleDetailsById.get(String(matchId))?.points_source ?? 'system',
           recap_points:
             scheduleDetailsById.get(String(matchId))?.recap_points ?? null,
+          scoreState:
+            scheduleDetailsById.get(String(matchId))?.recap_points
+              ?._scoreState ?? null,
           lane: row.lane,
           hasScore: false,
           status: 'pending',
@@ -531,7 +534,11 @@ export const getAllMatchesGroupedByMatchAndBlock = async (
         const t1 = match.team1.scoreEntered;
         const t2 = match.team2.scoreEntered;
         match.hasScore = t1 && t2;
-        match.status = match.hasScore ? 'completed' : 'pending';
+        match.status = match.hasScore
+          ? 'completed'
+          : match.scoreState?.savedSides?.length
+            ? 'draft'
+            : 'pending';
       });
     });
 

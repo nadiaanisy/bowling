@@ -46,6 +46,19 @@ export function buildLeagueStatistics(
   const weeklyMap = new Map<string, WeeklyStatistic>();
   const standingsByBlock = new Map<string, Map<string, TeamStanding>>();
 
+  const countEnteredGames = (team: MatchData['team1']) =>
+    isBlind(team)
+      ? 0
+      : team.players.reduce(
+          (count, player) =>
+            count +
+            Array.from({ length: gamesPerWeek }, (_, index) => {
+              const score = player[`g${index + 1}`];
+              return score !== undefined && score !== null ? 1 : 0;
+            }).reduce<number>((sum, entered) => sum + entered, 0),
+          0,
+        );
+
   matches.forEach((match) => {
     const blockId = String(match.block_id);
     const blockStandings =
@@ -97,17 +110,37 @@ export function buildLeagueStatistics(
       if (blockTeam2) blockTeam2.matches += 1;
     }
 
+    // Count actual player games as soon as that side is saved. For example,
+    // 4 players × 3 games × 4 weeks = 48 games, even if an opponent is pending.
+    const savedSides = match.scoreState?.savedSides ?? [];
+    const includeTeam1Games =
+      match.status === 'completed' || savedSides.includes('team1');
+    const includeTeam2Games =
+      match.status === 'completed' || savedSides.includes('team2');
+    const team1Games = includeTeam1Games ? countEnteredGames(match.team1) : 0;
+    const team2Games = includeTeam2Games ? countEnteredGames(match.team2) : 0;
+    if (team1Standing) team1Standing.games += team1Games;
+    if (team2Standing) team2Standing.games += team2Games;
+    if (blockTeam1) blockTeam1.games += team1Games;
+    if (blockTeam2) blockTeam2.games += team2Games;
+
+    // A one-sided save earns its stored league points immediately, while the
+    // fixture remains incomplete until the other team's scores are saved.
+    if (match.status === 'draft') {
+      const partialPoints = match.scoreState?.savedPoints ?? {};
+      const team1Points = Number(partialPoints.team1) || 0;
+      const team2Points = Number(partialPoints.team2) || 0;
+      if (team1Standing) {
+        team1Standing.points += team1Points;
+        if (blockTeam1) blockTeam1.points += team1Points;
+      }
+      if (team2Standing) {
+        team2Standing.points += team2Points;
+        if (blockTeam2) blockTeam2.points += team2Points;
+      }
+    }
+
     if (match.status === 'completed') {
-      const team1Games = isBlind(match.team1)
-        ? 0
-        : match.team1.players.length * gamesPerWeek;
-      const team2Games = isBlind(match.team2)
-        ? 0
-        : match.team2.players.length * gamesPerWeek;
-      if (team1Standing) team1Standing.games += team1Games;
-      if (team2Standing) team2Standing.games += team2Games;
-      if (blockTeam1) blockTeam1.games += team1Games;
-      if (blockTeam2) blockTeam2.games += team2Games;
       const totalForTeam = (team: MatchData['team1']) =>
         team.players.reduce((total, player) => {
           const scratch = Array.from(

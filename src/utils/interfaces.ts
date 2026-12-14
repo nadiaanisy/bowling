@@ -129,9 +129,27 @@ export interface MatchData {
   team1: TeamData;
   team2: TeamData;
   match_id: number;
-  status: 'completed' | 'pending';
+  status: 'completed' | 'pending' | 'draft';
   points_source?: 'system' | 'recap' | 'manual';
-  recap_points?: { team1?: number | null; team2?: number | null } | null;
+  recap_points?: Record<string, any> | null;
+  scoreState?: {
+    savedSides: Array<'team1' | 'team2'>;
+    draftTeams?: Partial<
+      Record<
+        'team1' | 'team2',
+        Array<{
+          player_id: string | number;
+          hdc: number;
+          games: Record<string, number>;
+          order_index: number;
+        }>
+      >
+    >;
+    savedPoints?: Partial<Record<'team1' | 'team2', number>>;
+    savedPlayerPoints?: Partial<
+      Record<'team1' | 'team2', Record<string, number>>
+    >;
+  } | null;
   block1?: MatchData[];
   block2?: MatchData[];
 }

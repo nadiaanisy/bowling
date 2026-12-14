@@ -22,10 +22,19 @@ type SaveMatchButtonProps = {
   isSaving: boolean;
   isSavingScores: boolean;
   setSavingMatchIndex: (index: number | null) => void;
+  savingMatchButtonKey: string | null;
+  setSavingMatchButtonKey: (key: string | null) => void;
   editingSaved: boolean;
   hasUnsavedChanges: boolean;
   onSaved: () => void;
   pointTotals?: { team1: number; team2: number };
+  scorePointTotals: { team1: number; team2: number };
+  scorePlayerPoints: {
+    team1: Record<string, number>;
+    team2: Record<string, number>;
+  };
+  saveMode?: 'both' | 'team1' | 'team2' | 'remaining';
+  label?: string;
 };
 
 export default function SaveMatchButton({
@@ -46,10 +55,16 @@ export default function SaveMatchButton({
   isSaving,
   isSavingScores,
   setSavingMatchIndex,
+  savingMatchButtonKey,
+  setSavingMatchButtonKey,
   editingSaved,
   hasUnsavedChanges,
   onSaved,
   pointTotals,
+  scorePointTotals,
+  scorePlayerPoints,
+  saveMode = 'both',
+  label,
 }: SaveMatchButtonProps) {
   const team1 = match.team1;
   const team2 = match.team2;
@@ -78,8 +93,8 @@ export default function SaveMatchButton({
     activeForTeam2.length > 0 &&
     activeForTeam2.every((p: any) => isActivePlayerComplete(2, p.id));
 
-  const team1IsBlind = team1?.name?.toLowerCase() === 'blind';
-  const team2IsBlind = team2?.name?.toLowerCase() === 'blind';
+  const team1IsBlind = team1?.name?.trim().toLowerCase() === 'blind';
+  const team2IsBlind = team2?.name?.trim().toLowerCase() === 'blind';
 
   let canSave = false;
   if (team1IsBlind && team2AllActiveComplete) canSave = true;
@@ -93,13 +108,32 @@ export default function SaveMatchButton({
     canSave = true;
   }
 
-  const isHidden = savedMatches.includes(index) || match.hasScore;
+  const savedSides: Array<'team1' | 'team2'> =
+    match.scoreState?.savedSides ?? [];
+  const pendingSide = savedSides.includes('team1') ? 'team2' : 'team1';
+  const saveSides: Array<'team1' | 'team2'> =
+    saveMode === 'both'
+      ? ['team1', 'team2']
+      : saveMode === 'remaining'
+        ? [pendingSide]
+        : [saveMode];
+  const savedSidesAfter = Array.from(
+    new Set([...savedSides, ...saveSides]),
+  ) as Array<'team1' | 'team2'>;
+  const isHidden = Boolean(match.hasScore) && !editingSaved;
+  const buttonKey = `${index}:${saveMode}`;
+  const isThisButtonSaving = savingMatchButtonKey === buttonKey;
+  const updatesAlreadySavedSide =
+    (saveMode === 'team1' || saveMode === 'team2') &&
+    savedSides.includes(saveMode);
+  const requiresChanges = editingSaved || updatesAlreadySavedSide;
 
   return (
     <Button
       onClick={async () => {
         if (isSavingScores) return;
         setSavingMatchIndex(index);
+        setSavingMatchButtonKey(buttonKey);
         try {
           const saved = await addMatchResults(
             index,
@@ -133,18 +167,27 @@ export default function SaveMatchButton({
             gamesPerWeek,
             playersPerGame,
             blindScore,
-            false,
+            Boolean(match.scoreState),
             true,
             pointTotals,
+            {
+              saveSides: [...saveSides],
+              savedSidesAfter,
+              savedPoints: scorePointTotals,
+              savedPlayerPoints: scorePlayerPoints,
+            },
           );
           if (saved) {
-            setSavedMatches((prev: number[]) =>
-              Array.from(new Set([...prev, index])),
-            );
+            if (savedSidesAfter.length === 2) {
+              setSavedMatches((prev: number[]) =>
+                Array.from(new Set([...prev, index])),
+              );
+            }
             onSaved();
           }
         } finally {
           setSavingMatchIndex(null);
+          setSavingMatchButtonKey(null);
         }
       }}
       hidden={isHidden && !editingSaved}
@@ -152,18 +195,18 @@ export default function SaveMatchButton({
         !canSave ||
         isSavingScores ||
         isSaving ||
-        (editingSaved && !hasUnsavedChanges)
+        (requiresChanges && !hasUnsavedChanges)
       }
       className={
         !canSave ||
         isSavingScores ||
         isSaving ||
-        (editingSaved && !hasUnsavedChanges)
+        (requiresChanges && !hasUnsavedChanges)
           ? 'opacity-50 cursor-not-allowed'
           : ''
       }
       title={
-        editingSaved && !hasUnsavedChanges
+        requiresChanges && !hasUnsavedChanges
           ? 'Change a score, player, lineup, or total points before saving.'
           : !canSave
             ? team1IsBlind || team2IsBlind
@@ -171,8 +214,9 @@ export default function SaveMatchButton({
               : 'All inserted players must have scores entered for both teams'
             : ''
       }
+      variant={saveMode === 'both' ? 'default' : 'outline'}
     >
-      {isSaving ? (
+      {isThisButtonSaving ? (
         <>
           <Loader2 className="h-4 w-4 animate-spin" />
           Saving...
@@ -180,7 +224,7 @@ export default function SaveMatchButton({
       ) : editingSaved ? (
         'Save Changes'
       ) : (
-        'Save Match Scores'
+        (label ?? 'Save Match Scores')
       )}
     </Button>
   );

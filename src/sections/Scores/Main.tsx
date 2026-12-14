@@ -29,6 +29,8 @@ export default function Scores() {
     setWeekStatuses,
     savingMatchIndex,
     setSavingMatchIndex,
+    savingMatchButtonKey,
+    setSavingMatchButtonKey,
     scoreBlockNumber: blockNumber,
     weekInScores,
     scores,
@@ -290,7 +292,12 @@ export default function Scores() {
     setPlayerScores((current: any) => {
       const next = { ...current };
       scores.forEach((match: any, matchIndex: number) => {
-        if (!match.team1.scoreEntered && !match.team2.scoreEntered) return;
+        if (
+          !match.team1.scoreEntered &&
+          !match.team2.scoreEntered &&
+          !match.scoreState?.draftTeams
+        )
+          return;
         const currentMatch = next[matchIndex] ?? { team1: {}, team2: {} };
         const nextMatch = {
           ...currentMatch,
@@ -312,6 +319,25 @@ export default function Scores() {
             nextMatch[`team${teamNum}`][player.id] = playerScore;
           });
         });
+        (['team1', 'team2'] as const).forEach((teamKey) => {
+          const draftRows = [
+            ...(match.scoreState?.draftTeams?.[teamKey] ?? []),
+          ].sort(
+            (left: any, right: any) => left.order_index - right.order_index,
+          );
+          draftRows.forEach((draftPlayer: any) => {
+            const playerScore: Record<string, string> = {
+              hdc: String(draftPlayer.hdc ?? 0),
+            };
+            Array.from({ length: gamesPerWeek }, (_, gameIndex) => {
+              const gameKey = `g${gameIndex + 1}`;
+              playerScore[`game${gameIndex + 1}`] = String(
+                draftPlayer.games?.[gameKey] ?? '',
+              );
+            });
+            nextMatch[teamKey][draftPlayer.player_id] = playerScore;
+          });
+        });
         next[matchIndex] = nextMatch;
       });
       return next;
@@ -320,7 +346,12 @@ export default function Scores() {
     setActivePlayers((current: any) => {
       const next = { ...current };
       scores.forEach((match: any, matchIndex: number) => {
-        if (!match.team1.scoreEntered && !match.team2.scoreEntered) return;
+        if (
+          !match.team1.scoreEntered &&
+          !match.team2.scoreEntered &&
+          !match.scoreState?.draftTeams
+        )
+          return;
         const currentMatch = next[matchIndex] ?? { team1: [], team2: [] };
         const nextMatch = {
           ...currentMatch,
@@ -336,6 +367,18 @@ export default function Scores() {
                 player.scratch !== undefined || player.totalWHdc !== undefined,
             )
             .map((player: any) => player.id);
+        });
+        (['team1', 'team2'] as const).forEach((teamKey) => {
+          const draftRows = [
+            ...(match.scoreState?.draftTeams?.[teamKey] ?? []),
+          ].sort(
+            (left: any, right: any) => left.order_index - right.order_index,
+          );
+          if (draftRows.length) {
+            nextMatch[teamKey] = draftRows.map(
+              (player: any) => player.player_id,
+            );
+          }
         });
         next[matchIndex] = nextMatch;
       });
@@ -454,6 +497,8 @@ export default function Scores() {
             handicapSettings={scoreHandicapSettings}
             savingMatchIndex={savingMatchIndex}
             setSavingMatchIndex={setSavingMatchIndex}
+            savingMatchButtonKey={savingMatchButtonKey}
+            setSavingMatchButtonKey={setSavingMatchButtonKey}
           />
         ) : (
           <Card style={{ marginTop: 48 }}>

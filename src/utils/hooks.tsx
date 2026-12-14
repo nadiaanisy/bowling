@@ -1087,6 +1087,9 @@ export const useCustomHook = () => {
     Record<number, 'complete' | 'partial' | 'needed'>
   >({});
   const [savingMatchIndex, setSavingMatchIndex] = useState<number | null>(null);
+  const [savingMatchButtonKey, setSavingMatchButtonKey] = useState<
+    string | null
+  >(null);
 
   /* Timetable.tsx */
   const [blocksData, setBlocksData] = useState<LeagueBlock[]>(
@@ -1671,6 +1674,8 @@ export const useCustomHook = () => {
     setWeekStatuses,
     savingMatchIndex,
     setSavingMatchIndex,
+    savingMatchButtonKey,
+    setSavingMatchButtonKey,
 
     /* Timetable.tsx */
     blocksData,

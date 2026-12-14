@@ -25,6 +25,8 @@ type ScoresMatchListProps = {
   handicapSettings: HandicapSetting[];
   savingMatchIndex: number | null;
   setSavingMatchIndex: (index: number | null) => void;
+  savingMatchButtonKey: string | null;
+  setSavingMatchButtonKey: (key: string | null) => void;
 };
 
 export default function ScoresMatchList({
@@ -49,6 +51,8 @@ export default function ScoresMatchList({
   handicapSettings,
   savingMatchIndex,
   setSavingMatchIndex,
+  savingMatchButtonKey,
+  setSavingMatchButtonKey,
 }: ScoresMatchListProps) {
   return (
     <div className="space-y-4 mt-10">
@@ -86,6 +90,8 @@ export default function ScoresMatchList({
             handicapSettings={handicapSettings}
             savingMatchIndex={savingMatchIndex}
             setSavingMatchIndex={setSavingMatchIndex}
+            savingMatchButtonKey={savingMatchButtonKey}
+            setSavingMatchButtonKey={setSavingMatchButtonKey}
           />
         ))}
       </Accordion>

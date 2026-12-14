@@ -141,7 +141,12 @@ export function buildAnalyticsData(
               blind_score: blindScore,
             },
           })
-        : { team1: {}, team2: {} };
+        : match.status === 'draft'
+          ? {
+              team1: match.scoreState?.savedPlayerPoints?.team1 ?? {},
+              team2: match.scoreState?.savedPlayerPoints?.team2 ?? {},
+            }
+          : { team1: {}, team2: {} };
     [match.team1, match.team2].forEach((team, teamIndex) => {
       if (isBlind(team.name)) return;
       const sidePoints =
