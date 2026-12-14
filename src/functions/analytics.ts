@@ -95,57 +95,57 @@ export function buildAnalyticsData(
     const individualPoints =
       match.status === 'completed'
         ? calculateIndividualPlayerPoints({
-            match: match as any,
-            matchIndex: 0,
-            gamesPerWeek: maxGames,
-            activePlayers: [
-              {
-                team1: match.team1.players.map((player) => player.id),
-                team2: match.team2.players.map((player) => player.id),
-              },
-            ],
-            playerScores: [
-              {
-                team1: Object.fromEntries(
-                  match.team1.players.map((player) => [
-                    String(player.id),
-                    {
-                      hdc: player.hdc ?? 0,
-                      ...Object.fromEntries(
-                        Array.from({ length: maxGames }, (_, index) => [
-                          `game${index + 1}`,
-                          player[`g${index + 1}`] ?? null,
-                        ]),
-                      ),
-                    },
-                  ]),
-                ),
-                team2: Object.fromEntries(
-                  match.team2.players.map((player) => [
-                    String(player.id),
-                    {
-                      hdc: player.hdc ?? 0,
-                      ...Object.fromEntries(
-                        Array.from({ length: maxGames }, (_, index) => [
-                          `game${index + 1}`,
-                          player[`g${index + 1}`] ?? null,
-                        ]),
-                      ),
-                    },
-                  ]),
-                ),
-              },
-            ],
-            config: {
-              players_per_game: playersPerGame,
-              blind_score: blindScore,
+          match: match as any,
+          matchIndex: 0,
+          gamesPerWeek: maxGames,
+          activePlayers: [
+            {
+              team1: match.team1.players.map((player) => player.id),
+              team2: match.team2.players.map((player) => player.id),
             },
-          })
+          ],
+          playerScores: [
+            {
+              team1: Object.fromEntries(
+                match.team1.players.map((player) => [
+                  String(player.id),
+                  {
+                    hdc: player.hdc ?? 0,
+                    ...Object.fromEntries(
+                      Array.from({ length: maxGames }, (_, index) => [
+                        `game${index + 1}`,
+                        player[`g${index + 1}`] ?? null,
+                      ]),
+                    ),
+                  },
+                ]),
+              ),
+              team2: Object.fromEntries(
+                match.team2.players.map((player) => [
+                  String(player.id),
+                  {
+                    hdc: player.hdc ?? 0,
+                    ...Object.fromEntries(
+                      Array.from({ length: maxGames }, (_, index) => [
+                        `game${index + 1}`,
+                        player[`g${index + 1}`] ?? null,
+                      ]),
+                    ),
+                  },
+                ]),
+              ),
+            },
+          ],
+          config: {
+            players_per_game: playersPerGame,
+            blind_score: blindScore,
+          },
+        })
         : match.status === 'draft'
           ? {
-              team1: match.scoreState?.savedPlayerPoints?.team1 ?? {},
-              team2: match.scoreState?.savedPlayerPoints?.team2 ?? {},
-            }
+            team1: match.scoreState?.savedPlayerPoints?.team1 ?? {},
+            team2: match.scoreState?.savedPlayerPoints?.team2 ?? {},
+          }
           : { team1: {}, team2: {} };
     [match.team1, match.team2].forEach((team, teamIndex) => {
       if (isBlind(team.name)) return;

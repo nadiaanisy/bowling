@@ -18,7 +18,10 @@
     ],
     "@stylistic/indent": [
       "error",
-      2
+      2,
+      {
+        "ImportDeclaration": 1
+      }
     ],
     "@stylistic/object-curly-newline": [
       "error",

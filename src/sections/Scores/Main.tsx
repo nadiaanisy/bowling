@@ -12,8 +12,8 @@ import {
 } from '../../utils/api/get';
 import ImportRecapDialog from './ImportRecapDialog';
 import {
-Card,
-CardContent
+  Card,
+  CardContent
 } from '../../components/card';
 import { createPlayerFromScores } from '../../functions/scores';
 import type { LeagueBlock } from '../../utils/interfaces';

@@ -1,12 +1,12 @@
 import {
-ScoreRecord,
-MatchPointsSummary
+  ScoreRecord,
+  MatchPointsSummary
 } from '../utils/type';
 import { addPlayerToTeam } from '../utils/api/add';
 import { getAllMatchesDataByWeekAndBlock } from '../utils/api/get';
 import {
-touchLeagueUpdatedAt,
-touchTeamUpdatedAt
+  touchLeagueUpdatedAt,
+  touchTeamUpdatedAt
 } from '../utils/api/update';
 import type { HandicapSetting } from '../utils/interfaces';
 import { toast } from 'sonner';
@@ -144,12 +144,12 @@ export const getScoringOrderPlayers = (args: {
       const average =
         totalGames > 0
           ? Number(
-              (
-                ((Number(player.historyScratch) || 0) +
+            (
+              ((Number(player.historyScratch) || 0) +
                   (complete ? currentScratch : 0)) /
                 totalGames
-              ).toFixed(2),
-            )
+            ).toFixed(2),
+          )
           : Number(player.avg ?? player.average ?? 0) || 0;
       return {
         ...player,
@@ -253,20 +253,20 @@ export const calculateMatchPoints = (args: {
     const blindScore = Math.max(0, Number(config.blind_score) || 0);
     const players = blind
       ? Array.from({ length: blindPlayerCount }, (_, index) => ({
-          id: `blind-${index + 1}`,
-          name: `Blind Player ${index + 1}`,
-          hdc: 0,
-          avg: blindScore,
-          isBlindPlayer: true,
-        }))
+        id: `blind-${index + 1}`,
+        name: `Blind Player ${index + 1}`,
+        hdc: 0,
+        avg: blindScore,
+        isBlindPlayer: true,
+      }))
       : getScoringOrderPlayers({
-          match,
-          matchIndex,
-          teamNumber,
-          activePlayers,
-          playerScores,
-          gamesPerWeek,
-        });
+        match,
+        matchIndex,
+        teamNumber,
+        activePlayers,
+        playerScores,
+        gamesPerWeek,
+      });
     let complete = blind || players.length > 0;
     const gameScores = players.map((player: any) => {
       if (blind) {
@@ -526,9 +526,9 @@ export const calculateMatchPoints = (args: {
         );
         const currentAverage = enteredScores.length
           ? enteredScores.reduce(
-              (total: number, score: number) => total + score,
-              0,
-            ) / enteredScores.length
+            (total: number, score: number) => total + score,
+            0,
+          ) / enteredScores.length
           : 0;
         const average =
           storedAverage > 0 ? storedAverage : historyAverage || currentAverage;
@@ -703,20 +703,20 @@ export const calculateIndividualPlayerPoints = (args: {
     const blindScore = Math.max(0, Number(config.blind_score) || 0);
     const players = blind
       ? Array.from({ length: blindPlayerCount }, (_, index) => ({
-          id: `blind-${index + 1}`,
-          name: `Blind Player ${index + 1}`,
-          hdc: 0,
-          avg: blindScore,
-          isBlindPlayer: true,
-        }))
+        id: `blind-${index + 1}`,
+        name: `Blind Player ${index + 1}`,
+        hdc: 0,
+        avg: blindScore,
+        isBlindPlayer: true,
+      }))
       : getScoringOrderPlayers({
-          match,
-          matchIndex,
-          teamNumber,
-          activePlayers,
-          playerScores,
-          gamesPerWeek,
-        });
+        match,
+        matchIndex,
+        teamNumber,
+        activePlayers,
+        playerScores,
+        gamesPerWeek,
+      });
     return players.map((player: any) => {
       if (blind) {
         return {

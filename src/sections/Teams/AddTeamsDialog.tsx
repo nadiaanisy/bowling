@@ -11,8 +11,8 @@ import {
 } from '../../components/dialog';
 import { Textarea } from '../../components/textarea';
 import {
-Loader2,
-Users
+  Loader2,
+  Users
 } from 'lucide-react';
 
 interface AddTeamsDialogProps {

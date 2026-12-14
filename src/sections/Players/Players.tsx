@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import {
-PlayerRuleRow as Rule,
-PlayerStatCard as Stat
+  PlayerRuleRow as Rule,
+  PlayerStatCard as Stat
 } from './PlayerCards';
 import { SharedHeader } from '../SharedHeader';
 import {
-usePaginationState,
-usePlayersSection
+  usePaginationState,
+  usePlayersSection
 } from '../../utils/hooks';
 import {
   Tabs,
@@ -376,8 +376,8 @@ export default function Players() {
                             setSelectedIds((current) =>
                               current.some((id) => String(id) === String(p.id))
                                 ? current.filter(
-                                    (id) => String(id) !== String(p.id),
-                                  )
+                                  (id) => String(id) !== String(p.id),
+                                )
                                 : [...current, p.id],
                             )
                           }

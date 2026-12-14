@@ -2,8 +2,8 @@ import { table } from '../constants/db';
 import { getScoreHandicapFromAverage } from '../../functions/scores';
 import { supabase } from '../supabase/supabaseClient';
 import {
-getHelper,
-updateHelper
+  getHelper,
+  updateHelper
 } from '../supabase/supabaseHelper';
 
 type WeeklyScoreHistoryRow = {
@@ -56,9 +56,9 @@ export const recalculatePlayerScoreHistory = async (
   const weeklyIds = weeklyRows.map((row) => row.id);
   const { data: rawGameScores, error: gameScoresError } = weeklyIds.length
     ? await getHelper(
-        table.gameScore,
-        'weekly_score_id, game_number, score',
-      ).in('weekly_score_id', weeklyIds)
+      table.gameScore,
+      'weekly_score_id, game_number, score',
+    ).in('weekly_score_id', weeklyIds)
     : { data: [], error: null };
   if (gameScoresError)
     throw new Error(

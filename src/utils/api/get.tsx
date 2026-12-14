@@ -13,8 +13,8 @@ import {
   HandicapChangeHistory,
 } from '../interfaces';
 import {
-sql_query,
-table
+  sql_query,
+  table
 } from '../constants/db';
 import { getScoreHandicapFromAverage } from '../../functions/scores';
 import { catchError } from '../../functions/toasts';
@@ -383,9 +383,9 @@ export const getAllMatchesGroupedByMatchAndBlock = async (
     const { data: rawGameScores, error: gameScoresError } =
       weeklyScoreIds.length
         ? await getHelper(
-            table.gameScore,
-            'weekly_score_id, game_number, score',
-          ).in('weekly_score_id', weeklyScoreIds)
+          table.gameScore,
+          'weekly_score_id, game_number, score',
+        ).in('weekly_score_id', weeklyScoreIds)
         : { data: [], error: null };
     if (gameScoresError)
       throw new Error(
@@ -667,9 +667,9 @@ export const getAllMatchesDataByWeekAndBlock = async (
         );
         const priorAverage = priorGames.length
           ? Math.round(
-              priorGames.reduce((sum, score) => sum + score, 0) /
+            priorGames.reduce((sum, score) => sum + score, 0) /
                 priorGames.length,
-            )
+          )
           : 0;
         const playerGender = rosterPlayers.find(
           (player) => String(player.id) === playerId,
@@ -703,12 +703,12 @@ export const getAllMatchesDataByWeekAndBlock = async (
         team.players.length > 0
           ? team.players
           : roster.map((member) => ({
-              id: Number(member.id),
-              name: member.name,
-              avg: member.average ?? undefined,
-              hdc: undefined,
-              gender: member.gender ?? null,
-            }));
+            id: Number(member.id),
+            name: member.name,
+            avg: member.average ?? undefined,
+            hdc: undefined,
+            gender: member.gender ?? null,
+          }));
       const decoratePlayer = (player: any) => {
         const member = roster.find(
           (entry) => String(entry.id) === String(player.id),

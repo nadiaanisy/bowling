@@ -4,8 +4,8 @@ import { table } from '../constants/db';
 import { catchError } from '../../functions/toasts';
 import { supabase } from '../supabase/supabaseClient';
 import {
-deleteHelper,
-getHelper
+  deleteHelper,
+  getHelper
 } from '../supabase/supabaseHelper';
 import { errorToastStyle } from '../../functions/toast-styles';
 import { toast } from 'sonner';

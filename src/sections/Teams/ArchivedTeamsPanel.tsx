@@ -1,15 +1,15 @@
 import {
-useCallback,
-useEffect,
-useState
+  useCallback,
+  useEffect,
+  useState
 } from 'react';
 import { useArchivedTeamsPanelState } from '../../utils/hooks';
 import { Button } from '../../components/button';
 import { restoreTeam } from '../../utils/api/teamArchive';
 import { supabase } from '../../utils/supabase/supabaseClient';
 import {
-Loader2,
-RefreshCw
+  Loader2,
+  RefreshCw
 } from 'lucide-react';
 
 type ArchivedTeam = {

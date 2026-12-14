@@ -1,6 +1,6 @@
 import {
-useEffect,
-useMemo
+  useEffect,
+  useMemo
 } from 'react';
 import { Filters } from './Filters';
 import { AddMatch } from './AddMatch';
@@ -14,8 +14,8 @@ import {
   getTeamsByLeague,
 } from '../../utils/api/get';
 import {
-Card,
-CardContent
+  Card,
+  CardContent
 } from '../../components/card';
 import { ImportLaneAssignment } from './ImportLaneAssignment';
 import { Button } from '../../components/button';
@@ -30,8 +30,8 @@ import {
   resetScheduleFilters,
 } from '../../functions/timetable';
 import {
-Loader2,
-RefreshCw
+  Loader2,
+  RefreshCw
 } from 'lucide-react';
 
 export default function Timetable() {
@@ -377,17 +377,17 @@ export default function Timetable() {
                 setupConfig.games_per_week) == null
                 ? null
                 : String(
-                    selectedLeagueData?.games_per_week ??
+                  selectedLeagueData?.games_per_week ??
                       setupConfig.games_per_week,
-                  ),
+                ),
             playersPerGame:
               (selectedLeagueData?.players_per_game ??
                 setupConfig.players_per_game) == null
                 ? null
                 : String(
-                    selectedLeagueData?.players_per_game ??
+                  selectedLeagueData?.players_per_game ??
                       setupConfig.players_per_game,
-                  ),
+                ),
             openBowlersPerWeek:
               setupConfig.open_bowlers_per_week == null
                 ? null

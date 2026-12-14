@@ -1,14 +1,14 @@
 import {
-useRef,
-useEffect
+  useRef,
+  useEffect
 } from 'react';
 import ScoreTeamSection from './TeamSection';
 import PointsSummary from './PointsSummary';
 import { useScoreMatchEditState } from '../../utils/hooks';
 import SaveMatchButton from './SaveMatchButton';
 import {
-Card,
-CardContent
+  Card,
+  CardContent
 } from '../../components/card';
 import { Badge } from '../../components/badge';
 import {
@@ -109,8 +109,8 @@ export default function ScoreMatchCard({
     const selectedIds: Array<string | number> =
       team?.scoreEntered && !editingSaved
         ? savedPlayers
-            .map((player: any) => player.id)
-            .filter((id: unknown) => id != null)
+          .map((player: any) => player.id)
+          .filter((id: unknown) => id != null)
         : (activePlayers?.[index]?.[`team${teamNumber}`] ?? []);
     if (selectedIds.length < playersPerGame) return false;
 
@@ -144,8 +144,8 @@ export default function ScoreMatchCard({
       const playerIds: Array<string | number> =
         team?.scoreEntered && !editingSaved
           ? savedPlayers
-              .map((player: any) => player.id)
-              .filter((id: unknown) => id != null)
+            .map((player: any) => player.id)
+            .filter((id: unknown) => id != null)
           : (activePlayers?.[index]?.[`team${teamNumber}`] ?? []);
       const entered = playerIds.reduce<number>((count, playerId) => {
         const saved = savedPlayers.find(
@@ -181,16 +181,16 @@ export default function ScoreMatchCard({
   });
   const pointSummary = pointDraft
     ? {
-        ...calculatedPointSummary,
-        team1: {
-          ...calculatedPointSummary.team1,
-          total: pointDraft.team1.trim() === '' ? 0 : Number(pointDraft.team1),
-        },
-        team2: {
-          ...calculatedPointSummary.team2,
-          total: pointDraft.team2.trim() === '' ? 0 : Number(pointDraft.team2),
-        },
-      }
+      ...calculatedPointSummary,
+      team1: {
+        ...calculatedPointSummary.team1,
+        total: pointDraft.team1.trim() === '' ? 0 : Number(pointDraft.team1),
+      },
+      team2: {
+        ...calculatedPointSummary.team2,
+        total: pointDraft.team2.trim() === '' ? 0 : Number(pointDraft.team2),
+      },
+    }
     : calculatedPointSummary;
   const individualGameWinners = getIndividualGameWinners({
     match,
@@ -212,11 +212,11 @@ export default function ScoreMatchCard({
   const currentMatchScores = playerScores?.[index] ?? {};
   const lineupChanged = editSnapshot
     ? JSON.stringify({
-        team1: currentMatchLineup.team1 ?? [],
-        team2: currentMatchLineup.team2 ?? [],
-        team1ManualOrder: Boolean(currentMatchLineup.team1ManualOrder),
-        team2ManualOrder: Boolean(currentMatchLineup.team2ManualOrder),
-      }) !==
+      team1: currentMatchLineup.team1 ?? [],
+      team2: currentMatchLineup.team2 ?? [],
+      team1ManualOrder: Boolean(currentMatchLineup.team1ManualOrder),
+      team2ManualOrder: Boolean(currentMatchLineup.team2ManualOrder),
+    }) !==
       JSON.stringify({
         team1: editSnapshot.activePlayers?.team1 ?? [],
         team2: editSnapshot.activePlayers?.team2 ?? [],
@@ -309,9 +309,9 @@ export default function ScoreMatchCard({
       pointTotals={
         pointsChanged
           ? {
-              team1: Number(pointDraft?.team1 ?? pointSummary.team1.total),
-              team2: Number(pointDraft?.team2 ?? pointSummary.team2.total),
-            }
+            team1: Number(pointDraft?.team1 ?? pointSummary.team1.total),
+            team2: Number(pointDraft?.team2 ?? pointSummary.team2.total),
+          }
           : undefined
       }
       scorePointTotals={{

@@ -30,9 +30,9 @@ import { parseAverageInput } from '../../functions/players';
 import { Textarea } from '../../components/textarea';
 import { toast } from 'sonner';
 import {
-Loader2,
-UserPlus,
-Users
+  Loader2,
+  UserPlus,
+  Users
 } from 'lucide-react';
 
 interface AddPlayerDialogProps {

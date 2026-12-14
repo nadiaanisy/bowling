@@ -9,8 +9,8 @@ import {
 } from '../../components/card';
 import { Button } from '../../components/button';
 import {
-History,
-RefreshCw
+  History,
+  RefreshCw
 } from 'lucide-react';
 
 type HistoryRow = Awaited<ReturnType<typeof getHandicapChangeHistory>>[number];

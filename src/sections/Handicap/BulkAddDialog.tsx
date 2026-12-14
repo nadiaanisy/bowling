@@ -1,6 +1,6 @@
 import {
-ChangeEvent,
-FormEvent
+  ChangeEvent,
+  FormEvent
 } from 'react';
 import { Label } from '../../components/label';
 import type { HandicapImportPreview } from '../../utils/interfaces';

@@ -6,8 +6,8 @@ import { AddTeamsDialog } from './AddTeamsDialog';
 import { EditTeamDialog } from './EditTeamDialog';
 import ManagementCard from './ManagementCard';
 import {
-UseHook,
-useTeamsSection
+  UseHook,
+  useTeamsSection
 } from '../../utils/hooks';
 import TeamActivityPanel from './TeamActivityPanel';
 import TeamRosterSummary from './TeamRosterSummary';
@@ -41,9 +41,9 @@ import {
 import { formatAverage } from '../../functions/formatAverage';
 import { toast } from 'sonner';
 import {
-Search,
-X,
-UsersRound
+  Search,
+  X,
+  UsersRound
 } from 'lucide-react';
 
 export default function Teams() {

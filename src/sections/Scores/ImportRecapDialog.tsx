@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { RecapMatchMapping } from '../../utils/type';
 import {
-UseHook,
-useScoreRecapImportState
+  UseHook,
+  useScoreRecapImportState
 } from '../../utils/hooks';
 import { getAllMatchesDataByWeekAndBlock } from '../../utils/api/get';
 import { Button } from '../../components/button';
@@ -23,9 +23,9 @@ import {
   suggestRecapPlayer,
 } from '../../functions/scoreRecapImport';
 import {
-FileUp,
-Loader2,
-Upload
+  FileUp,
+  Loader2,
+  Upload
 } from 'lucide-react';
 
 type ImportRecapDialogProps = {
@@ -110,12 +110,12 @@ export default function ImportRecapDialog({
     () =>
       parsed
         ? calculateRecapPointsPreview({
-            entries: mapping.mapped,
-            playerIdsByLine: playerMap,
-            gamesPerWeek,
-            config: setupConfig,
-            pointsSource,
-          })
+          entries: mapping.mapped,
+          playerIdsByLine: playerMap,
+          gamesPerWeek,
+          config: setupConfig,
+          pointsSource,
+        })
         : [],
     [parsed, mapping, playerMap, gamesPerWeek, setupConfig, pointsSource],
   );

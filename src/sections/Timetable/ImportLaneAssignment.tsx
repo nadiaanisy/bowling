@@ -39,8 +39,8 @@ import {
 } from '../../utils/constants/timetable';
 import { toast } from 'sonner';
 import {
-FileUp,
-Loader2
+  FileUp,
+  Loader2
 } from 'lucide-react';
 
 type Props = {
@@ -147,12 +147,12 @@ export function ImportLaneAssignment({
     const nextMatches = matches[`block${value}`] ?? [];
     const week = state.sessionDate
       ? getWeekForScheduleDate(
-          state.sessionDate,
-          nextMatches,
-          commencementDate,
-          selected?.number ?? null,
-          maxWeeksPerBlock,
-        )
+        state.sessionDate,
+        nextMatches,
+        commencementDate,
+        selected?.number ?? null,
+        maxWeeksPerBlock,
+      )
       : 1;
     update({ blockId: value, weekNumber: String(week) });
   };

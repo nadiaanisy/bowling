@@ -4,8 +4,8 @@ import { LeagueCard } from './LeagueCard';
 import SearchSort from './SearchSort';
 import { useCustomHook } from '../../utils/hooks';
 import {
-Card,
-CardContent
+  Card,
+  CardContent
 } from '../../components/card';
 import {
   handleDeleteLeague,
@@ -16,10 +16,10 @@ import { League } from '../../utils/interfaces';
 import { Button } from '../../components/button';
 import { Skeleton } from '../../components/skeleton';
 import {
-Trophy,
-Plus,
-FolderOpen,
-Loader2
+  Trophy,
+  Plus,
+  FolderOpen,
+  Loader2
 } from 'lucide-react';
 import { motion } from 'motion/react';
 

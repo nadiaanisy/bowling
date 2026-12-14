@@ -1,7 +1,7 @@
 import {
-useCallback,
-useEffect,
-useState
+  useCallback,
+  useEffect,
+  useState
 } from 'react';
 import { TeamActivity } from '../../utils/type';
 import { useTeamActivityPanel } from '../../utils/hooks';
@@ -22,32 +22,32 @@ function describeActivity(activity: TeamActivity): string {
     typeof details.team_name === 'string' ? details.team_name : 'Team';
 
   switch (activity.action) {
-    case 'team.archived':
-      return `${teamName} archived`;
-    case 'team.restored':
-      return `${teamName} restored`;
-    case 'player.archived':
-      return `${playerName} archived`;
-    case 'player.restored':
-      return `${playerName} restored`;
-    case 'team.created':
-      return `${teamName} created`;
-    case 'team.updated':
-      return `${teamName} details updated`;
-    case 'team.deleted':
-      return `${teamName} deleted`;
-    case 'player.created':
-      return `${playerName} added`;
-    case 'player.updated':
-      return `${playerName} details updated`;
-    case 'player.transferred':
-      return `${playerName} transferred`;
-    case 'player.deleted':
-      return `${playerName} deleted`;
-    default:
-      return activity.action
-        .replace(/[._]/g, ' ')
-        .replace(/\b\w/g, (letter: any) => letter.toUpperCase());
+  case 'team.archived':
+    return `${teamName} archived`;
+  case 'team.restored':
+    return `${teamName} restored`;
+  case 'player.archived':
+    return `${playerName} archived`;
+  case 'player.restored':
+    return `${playerName} restored`;
+  case 'team.created':
+    return `${teamName} created`;
+  case 'team.updated':
+    return `${teamName} details updated`;
+  case 'team.deleted':
+    return `${teamName} deleted`;
+  case 'player.created':
+    return `${playerName} added`;
+  case 'player.updated':
+    return `${playerName} details updated`;
+  case 'player.transferred':
+    return `${playerName} transferred`;
+  case 'player.deleted':
+    return `${playerName} deleted`;
+  default:
+    return activity.action
+      .replace(/[._]/g, ' ')
+      .replace(/\b\w/g, (letter: any) => letter.toUpperCase());
   }
 }
 

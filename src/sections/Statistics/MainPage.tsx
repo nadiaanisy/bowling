@@ -1,6 +1,6 @@
 import {
-useEffect,
-useMemo
+  useEffect,
+  useMemo
 } from 'react';
 import { SharedHeader } from '../SharedHeader';
 import { useStatisticsSection } from '../../utils/hooks';
@@ -157,8 +157,8 @@ export default function Statistics() {
       blockFilter === 'all'
         ? (statistics?.standings ?? [])
         : (statistics?.pointsByBlock.find(
-            (block) => block.blockId === blockFilter,
-          )?.teams ?? []),
+          (block) => block.blockId === blockFilter,
+        )?.teams ?? []),
     [statistics, blockFilter],
   );
   const filteredStandings = useMemo(
@@ -247,12 +247,12 @@ export default function Statistics() {
       team.name.trim().toLowerCase() === 'blind'
         ? 0
         : team.players.reduce(
-            (teamTotal, player) =>
-              teamTotal +
+          (teamTotal, player) =>
+            teamTotal +
               (Number(player.scratch) || 0) +
               (Number(player.hdc) || 0) * gamesPerWeek,
-            0,
-          );
+          0,
+        );
     return sum + sumTeam(match.team1) + sumTeam(match.team2);
   }, 0);
   const completedTeamPerformances = completedFixtures.reduce(
@@ -668,21 +668,21 @@ export default function Statistics() {
                       (match.team1.name.toLowerCase() === 'blind'
                         ? 0
                         : match.team1.players.reduce(
-                            (teamSum, player) =>
-                              teamSum +
+                          (teamSum, player) =>
+                            teamSum +
                               (Number(player.scratch) || 0) +
                               (Number(player.hdc) || 0) * gamesPerWeek,
-                            0,
-                          )) +
+                          0,
+                        )) +
                       (match.team2.name.toLowerCase() === 'blind'
                         ? 0
                         : match.team2.players.reduce(
-                            (teamSum, player) =>
-                              teamSum +
+                          (teamSum, player) =>
+                            teamSum +
                               (Number(player.scratch) || 0) +
                               (Number(player.hdc) || 0) * gamesPerWeek,
-                            0,
-                          )),
+                          0,
+                        )),
                     0,
                   );
                   const performances = completedWeekMatches.reduce(

@@ -21,8 +21,8 @@ import {
 } from '../../components/select';
 import { Textarea } from '../../components/textarea';
 import {
-Loader2,
-Pencil
+  Loader2,
+  Pencil
 } from 'lucide-react';
 
 interface EditPlayerDialogProps {

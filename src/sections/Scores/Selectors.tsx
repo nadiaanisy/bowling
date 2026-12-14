@@ -8,8 +8,8 @@ import {
 import { Badge } from '../../components/badge';
 import { Label } from '../../components/label';
 import {
-handleBlockChanged,
-handleWeekChanged
+  handleBlockChanged,
+  handleWeekChanged
 } from '../../functions/scores';
 import {
   Select,

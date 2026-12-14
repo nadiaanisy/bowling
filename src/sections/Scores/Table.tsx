@@ -33,8 +33,8 @@ import {
 } from '../../components/select';
 import { formatPoints } from '../../functions/formatPoints';
 import {
-GripVertical,
-Trash2
+  GripVertical,
+  Trash2
 } from 'lucide-react';
 
 type ScoreTableProps = {

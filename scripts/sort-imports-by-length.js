@@ -6,14 +6,14 @@ const supportedExtensions = new Set(['.js', '.jsx', '.ts', '.tsx']);
 
 function getScriptKind(filePath) {
   switch (path.extname(filePath).toLowerCase()) {
-    case '.jsx':
-      return ts.ScriptKind.JSX;
-    case '.tsx':
-      return ts.ScriptKind.TSX;
-    case '.ts':
-      return ts.ScriptKind.TS;
-    default:
-      return ts.ScriptKind.JS;
+  case '.jsx':
+    return ts.ScriptKind.JSX;
+  case '.tsx':
+    return ts.ScriptKind.TSX;
+  case '.ts':
+    return ts.ScriptKind.TS;
+  default:
+    return ts.ScriptKind.JS;
   }
 }
 

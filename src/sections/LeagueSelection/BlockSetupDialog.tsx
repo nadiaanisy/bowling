@@ -19,8 +19,8 @@ import {
 import type { League } from '../../utils/interfaces';
 import { Button } from '../../components/button';
 import {
-Dialog,
-DialogContent
+  Dialog,
+  DialogContent
 } from '../../components/dialog';
 import {
   errorToastStyle,
@@ -154,20 +154,20 @@ export default function BlockSetupDialog(props: Props) {
       ) as BlockSetupDialogFormValues;
       const storedSteps = Array.isArray(savedConfig._savedSteps)
         ? savedConfig._savedSteps.filter(
-            (savedStep): savedStep is number =>
-              Number.isInteger(savedStep) && savedStep >= 0 && savedStep < 8,
-          )
+          (savedStep): savedStep is number =>
+            Number.isInteger(savedStep) && savedStep >= 0 && savedStep < 8,
+        )
         : [];
       const unsavedToggleDefaults = Object.fromEntries(
         leagueSetupGroups.flatMap((stepGroups, stepIndex) =>
           storedSteps.includes(stepIndex)
             ? []
             : stepGroups
-                .flatMap((group) => group.fields)
-                .filter(
-                  (field) => field.type === 'toggle' || field.type === 'check',
-                )
-                .map((field) => [field.key, false]),
+              .flatMap((group) => group.fields)
+              .filter(
+                (field) => field.type === 'toggle' || field.type === 'check',
+              )
+              .map((field) => [field.key, false]),
         ),
       ) as Partial<BlockSetupDialogFormValues>;
       const hasLegacyStructure = Boolean(
@@ -184,148 +184,148 @@ export default function BlockSetupDialog(props: Props) {
         ...unsavedToggleDefaults,
         ...(!storedSteps.includes(2)
           ? {
-              max_roster_size: '',
-              graded_bowlers_min: '',
-              open_bowlers_max: '',
-              open_bowlers_per_week: '',
-              allow_open_bowlers: false,
-              open_average_threshold: '',
-              minimum_players_start: '',
-              minimum_games_qualify: '',
-              minimum_series_by_deadline: '',
-              eligibility_deadline_week: '',
-              allow_national_elite: false,
-              allow_substitutes: false,
-              addition_round: false,
-              new_player_handicap: '',
-            }
+            max_roster_size: '',
+            graded_bowlers_min: '',
+            open_bowlers_max: '',
+            open_bowlers_per_week: '',
+            allow_open_bowlers: false,
+            open_average_threshold: '',
+            minimum_players_start: '',
+            minimum_games_qualify: '',
+            minimum_series_by_deadline: '',
+            eligibility_deadline_week: '',
+            allow_national_elite: false,
+            allow_substitutes: false,
+            addition_round: false,
+            new_player_handicap: '',
+          }
           : {}),
         ...(!storedSteps.includes(3)
           ? {
-              team_win_points: '0',
-              team_loss_points: '0',
-              team_tie_points: '0',
-              game_win_points: '0',
-              series_win_points: '0',
-              team_high_series: false,
-              team_above_average: false,
-              individual_high_game: false,
-              individual_high_series: false,
-              enable_peterson: false,
-              peterson_points: '0',
-            }
+            team_win_points: '0',
+            team_loss_points: '0',
+            team_tie_points: '0',
+            game_win_points: '0',
+            series_win_points: '0',
+            team_high_series: false,
+            team_above_average: false,
+            individual_high_game: false,
+            individual_high_series: false,
+            enable_peterson: false,
+            peterson_points: '0',
+          }
           : {}),
         ...(!storedSteps.includes(4)
           ? {
-              enable_handicap: false,
-              calculation_method: '',
-              base_average: '0',
-              handicap_percentage: '0',
-              games_for_average: '0',
-              men_maximum: '0',
-              ladies_maximum: '0',
-              round_handicap: false,
-              promote_handicap: false,
-            }
+            enable_handicap: false,
+            calculation_method: '',
+            base_average: '0',
+            handicap_percentage: '0',
+            games_for_average: '0',
+            men_maximum: '0',
+            ladies_maximum: '0',
+            round_handicap: false,
+            promote_handicap: false,
+          }
           : {}),
         ...(!storedSteps.includes(5)
           ? {
-              award_perfect_game: false,
-              perfect_game_round1_prize: '',
-              perfect_game_round2_prize: '',
-              perfect_game_share_winners: false,
-              perfect_game_carry_forward: false,
-              award_double_perfect: false,
-              award_high_game: false,
-              award_high_series: false,
-              award_high_handicap: false,
-              award_individual_high_series_handicap: false,
-              award_team_high_game_handicap: false,
-              award_team_series: false,
-              award_weekly: false,
-              weekly_individual_high_game_hcp_games: '0',
-              weekly_individual_high_series_hcp_games: '0',
-              weekly_team_high_game_hcp_games: '0',
-              weekly_team_high_series_hcp_games: '0',
-              award_final: false,
-              final_champion_prize: '',
-              final_second_place_prize: '',
-              final_third_place_prize: '',
-              final_fourth_place_prize: '',
-              final_fifth_place_prize: '',
-              final_sixth_place_prize: '',
-              final_seventh_place_prize: '',
-              final_eighth_place_prize: '',
-              final_ninth_place_prize: '',
-              final_10_to_20_prize: '',
-              final_21_to_31_prize: '',
-              final_team_high_series_hcp_prize: '',
-              final_team_high_game_hcp_prize: '',
-              final_individual_high_series_hcp_prize: '',
-              final_individual_high_game_hcp_prize: '',
-              award_minimum_games: '0',
-              prize_list_deadline_weeks: '0',
-              multiple_awards: false,
-              high_series_priority: false,
-              tie_handling: '',
-            }
+            award_perfect_game: false,
+            perfect_game_round1_prize: '',
+            perfect_game_round2_prize: '',
+            perfect_game_share_winners: false,
+            perfect_game_carry_forward: false,
+            award_double_perfect: false,
+            award_high_game: false,
+            award_high_series: false,
+            award_high_handicap: false,
+            award_individual_high_series_handicap: false,
+            award_team_high_game_handicap: false,
+            award_team_series: false,
+            award_weekly: false,
+            weekly_individual_high_game_hcp_games: '0',
+            weekly_individual_high_series_hcp_games: '0',
+            weekly_team_high_game_hcp_games: '0',
+            weekly_team_high_series_hcp_games: '0',
+            award_final: false,
+            final_champion_prize: '',
+            final_second_place_prize: '',
+            final_third_place_prize: '',
+            final_fourth_place_prize: '',
+            final_fifth_place_prize: '',
+            final_sixth_place_prize: '',
+            final_seventh_place_prize: '',
+            final_eighth_place_prize: '',
+            final_ninth_place_prize: '',
+            final_10_to_20_prize: '',
+            final_21_to_31_prize: '',
+            final_team_high_series_hcp_prize: '',
+            final_team_high_game_hcp_prize: '',
+            final_individual_high_series_hcp_prize: '',
+            final_individual_high_game_hcp_prize: '',
+            award_minimum_games: '0',
+            prize_list_deadline_weeks: '0',
+            multiple_awards: false,
+            high_series_priority: false,
+            tie_handling: '',
+          }
           : {}),
         ...(!storedSteps.includes(6)
           ? {
-              scotch_doubles: false,
-              scotch_max_pairs: '',
-              scotch_games: '',
-              scotch_entry_fee: '',
-              scotch_qualification: '',
-              team_bakers: false,
-              baker_bowlers: '',
-              baker_games: '',
-              baker_start_time: '',
-              baker_entry_fee: '',
-              baker_winning_basis: '',
-              baker_change_bowler_each_game: false,
-              baker_keep_remaining_order: false,
-              baker_tie_handling: '',
-              baker_champion_prize: '',
-              baker_second_place_prize: '',
-              baker_third_place_prize: '',
-              baker_fourth_place_prize: '',
-              baker_fifth_place_prize: '',
-              baker_sixth_place_prize: '',
-              baker_7_to_10_prize: '',
-              baker_11_to_31_prize: '',
-              jackpot: false,
-              jackpot_contribution: '',
-              jackpot_carry_forward: false,
-              jackpot_carry_forward_amount: '',
-            }
+            scotch_doubles: false,
+            scotch_max_pairs: '',
+            scotch_games: '',
+            scotch_entry_fee: '',
+            scotch_qualification: '',
+            team_bakers: false,
+            baker_bowlers: '',
+            baker_games: '',
+            baker_start_time: '',
+            baker_entry_fee: '',
+            baker_winning_basis: '',
+            baker_change_bowler_each_game: false,
+            baker_keep_remaining_order: false,
+            baker_tie_handling: '',
+            baker_champion_prize: '',
+            baker_second_place_prize: '',
+            baker_third_place_prize: '',
+            baker_fourth_place_prize: '',
+            baker_fifth_place_prize: '',
+            baker_sixth_place_prize: '',
+            baker_7_to_10_prize: '',
+            baker_11_to_31_prize: '',
+            jackpot: false,
+            jackpot_contribution: '',
+            jackpot_carry_forward: false,
+            jackpot_carry_forward_amount: '',
+          }
           : {}),
         ...(!storedSteps.includes(7)
           ? {
-              walkover_deduction: '0',
-              walkover_rule: '',
-              walkover_target_required: false,
-              walkover_unmet_target_peterson_counts: false,
-              walkover_team_peterson_only: false,
-              forfeit_rule: '',
-              blind_score: '0',
-              no_joining_after_frame: false,
-              review_handicap: false,
-              public_holiday: false,
-              blind_fees_forfeited: false,
-              postponement_limit: '0',
-              junior_postponement_limit: '0',
-              postponement_notice_day: '',
-              postponement_notice_time: '',
-              postponement_notice_channel: '',
-              postponement_notice_parties: '',
-              post_bowl_cutoff_day: '',
-              no_post_bowl_walkover_week: '0',
-              no_postponements_week: '0',
-              allow_pre_bowl_restricted_week: false,
-              fasting_month_rule: false,
-              dong_code: '',
-            }
+            walkover_deduction: '0',
+            walkover_rule: '',
+            walkover_target_required: false,
+            walkover_unmet_target_peterson_counts: false,
+            walkover_team_peterson_only: false,
+            forfeit_rule: '',
+            blind_score: '0',
+            no_joining_after_frame: false,
+            review_handicap: false,
+            public_holiday: false,
+            blind_fees_forfeited: false,
+            postponement_limit: '0',
+            junior_postponement_limit: '0',
+            postponement_notice_day: '',
+            postponement_notice_time: '',
+            postponement_notice_channel: '',
+            postponement_notice_parties: '',
+            post_bowl_cutoff_day: '',
+            no_post_bowl_walkover_week: '0',
+            no_postponements_week: '0',
+            allow_pre_bowl_restricted_week: false,
+            fasting_month_rule: false,
+            dong_code: '',
+          }
           : {}),
         season_name: props.selectedLeague?.season_name ?? '',
         league_format:
@@ -629,22 +629,22 @@ export default function BlockSetupDialog(props: Props) {
       const updatedAt =
         step === 0
           ? await saveLeagueStructureDraft(
-              props.selectedLeagueId,
-              {
-                season_name: String(values.season_name).trim(),
-                league_format: String(values.league_format)
-                  .toLowerCase()
-                  .replace(' ', '_'),
-                number_of_weeks: calculatedWeeks ?? 0,
-                number_of_teams: Number(values.number_of_teams),
-                number_of_blocks: Number(values.number_of_blocks),
-                games_per_week: Number(values.games_per_week),
-                players_per_game: Number(values.players_per_game),
-                starting_lane: Number(values.starting_lane),
-                total_lanes: Number(values.total_lanes),
-              },
-              setupConfig,
-            )
+            props.selectedLeagueId,
+            {
+              season_name: String(values.season_name).trim(),
+              league_format: String(values.league_format)
+                .toLowerCase()
+                .replace(' ', '_'),
+              number_of_weeks: calculatedWeeks ?? 0,
+              number_of_teams: Number(values.number_of_teams),
+              number_of_blocks: Number(values.number_of_blocks),
+              games_per_week: Number(values.games_per_week),
+              players_per_game: Number(values.players_per_game),
+              starting_lane: Number(values.starting_lane),
+              total_lanes: Number(values.total_lanes),
+            },
+            setupConfig,
+          )
           : await saveLeagueSetupProgress(props.selectedLeagueId, setupConfig);
 
       if (!updatedAt) {
@@ -657,25 +657,25 @@ export default function BlockSetupDialog(props: Props) {
         current.map((league) =>
           league.id === props.selectedLeagueId
             ? {
-                ...league,
-                updated_at: updatedAt,
-                setup_config: setupConfig,
-                ...(step === 0
-                  ? {
-                      season_name: String(values.season_name).trim(),
-                      league_format: String(values.league_format)
-                        .toLowerCase()
-                        .replace(' ', '_'),
-                      number_of_weeks: calculatedWeeks ?? 0,
-                      number_of_teams: Number(values.number_of_teams),
-                      number_of_blocks: Number(values.number_of_blocks),
-                      games_per_week: Number(values.games_per_week),
-                      players_per_game: Number(values.players_per_game),
-                      starting_lane: Number(values.starting_lane),
-                      total_lanes: Number(values.total_lanes),
-                    }
-                  : {}),
-              }
+              ...league,
+              updated_at: updatedAt,
+              setup_config: setupConfig,
+              ...(step === 0
+                ? {
+                  season_name: String(values.season_name).trim(),
+                  league_format: String(values.league_format)
+                    .toLowerCase()
+                    .replace(' ', '_'),
+                  number_of_weeks: calculatedWeeks ?? 0,
+                  number_of_teams: Number(values.number_of_teams),
+                  number_of_blocks: Number(values.number_of_blocks),
+                  games_per_week: Number(values.games_per_week),
+                  players_per_game: Number(values.players_per_game),
+                  starting_lane: Number(values.starting_lane),
+                  total_lanes: Number(values.total_lanes),
+                }
+                : {}),
+            }
             : league,
         ),
       );
@@ -784,20 +784,20 @@ export default function BlockSetupDialog(props: Props) {
           current.map((league) =>
             league.id === props.selectedLeagueId
               ? {
-                  ...league,
-                  updated_at: updatedAt,
-                  setup_completed: true,
-                  is_active: true,
-                  season_name: values.season_name,
-                  league_format: values.league_format,
-                  number_of_weeks: calculatedWeeks!,
-                  number_of_teams: values.number_of_teams,
-                  number_of_blocks: blocks,
-                  games_per_week: games,
-                  players_per_game: players,
-                  starting_lane: lane,
-                  total_lanes: lanes,
-                }
+                ...league,
+                updated_at: updatedAt,
+                setup_completed: true,
+                is_active: true,
+                season_name: values.season_name,
+                league_format: values.league_format,
+                number_of_weeks: calculatedWeeks!,
+                number_of_teams: values.number_of_teams,
+                number_of_blocks: blocks,
+                games_per_week: games,
+                players_per_game: players,
+                starting_lane: lane,
+                total_lanes: lanes,
+              }
               : league,
           ),
         );
@@ -1041,8 +1041,8 @@ export default function BlockSetupDialog(props: Props) {
           const fields =
             sectionIndex === 0
               ? leagueSetupFields.filter((field) =>
-                  group.fields.some((item) => item.key === field.key),
-                )
+                group.fields.some((item) => item.key === field.key),
+              )
               : group.fields;
           return (
             <section

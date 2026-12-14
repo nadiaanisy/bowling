@@ -1,9 +1,9 @@
 import { SharedHeader } from '../SharedHeader';
 import { Button } from '../../components/button';
 import {
-RefreshCw,
-Trash2,
-Archive
+  RefreshCw,
+  Trash2,
+  Archive
 } from 'lucide-react';
 
 interface HeaderProps {

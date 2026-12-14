@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type {
-AdvancedPlayerFiltersValue,
-Team
+  AdvancedPlayerFiltersValue,
+  Team
 } from '../../utils/type';
 import { TEAM_FILTER_INPUT_CLASS as inputClass } from '../../utils/constants/teams';
 import { X } from 'lucide-react';

@@ -1,9 +1,9 @@
 import type React from 'react';
 import { Cards } from './Cards';
 import {
-Card,
-CardContent,
-CardHeader
+  Card,
+  CardContent,
+  CardHeader
 } from '../../components/card';
 import { Button } from '../../components/button';
 import { Skeleton } from '../../components/skeleton';

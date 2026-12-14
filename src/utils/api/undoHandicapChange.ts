@@ -1,7 +1,7 @@
 import { addHandicapSetting } from './add';
 import type {
-HandicapChangeHistory,
-HandicapSetting
+  HandicapChangeHistory,
+  HandicapSetting
 } from '../interfaces';
 import { table } from '../constants/db';
 import {

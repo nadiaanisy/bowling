@@ -9,8 +9,8 @@ import { table } from '../constants/db';
 import { catchError } from '../../functions/toasts';
 import { getBowlerCategory } from '../../functions/players';
 import {
-getHelper,
-updateHelper
+  getHelper,
+  updateHelper
 } from '../supabase/supabaseHelper';
 import { errorToastStyle } from '../../functions/toast-styles';
 import { toast } from 'sonner';

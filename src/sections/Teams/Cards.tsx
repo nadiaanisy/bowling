@@ -1,7 +1,7 @@
 import type {
-Dispatch,
-ReactNode,
-SetStateAction
+  Dispatch,
+  ReactNode,
+  SetStateAction
 } from 'react';
 import { ActionsMenu } from './ActionsMenu';
 import { PlayersTable } from './PlayersTable';
@@ -45,8 +45,8 @@ import {
   AlertDialogTitle,
 } from '../../components/alert-dialog';
 import {
-Users,
-ListX
+  Users,
+  ListX
 } from 'lucide-react';
 
 export interface CardsProps {

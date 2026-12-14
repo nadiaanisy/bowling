@@ -1,6 +1,6 @@
 import {
-HandicapChangeEntityType,
-HandicapChangeAction
+  HandicapChangeEntityType,
+  HandicapChangeAction
 } from './type';
 import { LucideIcon } from 'lucide-react';
 

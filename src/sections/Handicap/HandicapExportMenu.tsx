@@ -1,14 +1,14 @@
 import {
-useEffect,
-useRef
+  useEffect,
+  useRef
 } from 'react';
 import { UseHook } from '../../utils/hooks';
 import { Button } from '../../components/button';
 import {
-ChevronDown,
-Download,
-FileJson,
-History
+  ChevronDown,
+  Download,
+  FileJson,
+  History
 } from 'lucide-react';
 
 interface HandicapExportMenuProps {

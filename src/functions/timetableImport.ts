@@ -1,6 +1,6 @@
 import type {
-ParsedLaneAssignment,
-PdfTextLine
+  ParsedLaneAssignment,
+  PdfTextLine
 } from '../utils/type';
 import type { LeagueTeam } from '../utils/interfaces';
 import * as pdfjs from 'pdfjs-dist/webpack';

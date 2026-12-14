@@ -2,14 +2,14 @@ import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { SharedHeader } from '../SharedHeader';
 import {
-DashboardBlockProgress,
-DashboardSummaryCard
+  DashboardBlockProgress,
+  DashboardSummaryCard
 } from './DashboardCards';
 import { UseHook } from '../../utils/hooks';
 import { getDashboardDataByLeagueId } from '../../utils/api/get';
 import {
-Card,
-CardContent
+  Card,
+  CardContent
 } from '../../components/card';
 import { Button } from '../../components/button';
 import { formatAverage } from '../../functions/formatAverage';

@@ -2,8 +2,8 @@ import { UseHook } from '../../utils/hooks';
 import { Input } from '../../components/input';
 import { Label } from '../../components/label';
 import {
-TableCell,
-TableRow
+  TableCell,
+  TableRow
 } from '../../components/table';
 import { updateMatchSessionDate } from '../../utils/api/update';
 import type { MatchData } from '../../utils/interfaces';
@@ -30,9 +30,9 @@ import {
 } from '../../components/alert-dialog';
 import { toast } from 'sonner';
 import {
-Loader2,
-Pencil,
-Trash2
+  Loader2,
+  Pencil,
+  Trash2
 } from 'lucide-react';
 
 interface RowProps {

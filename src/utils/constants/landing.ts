@@ -7,9 +7,9 @@ import {
   LandingStat,
 } from '../interfaces';
 import {
-BookOpen,
-Shield,
-Users
+  BookOpen,
+  Shield,
+  Users
 } from 'lucide-react';
 
 /* Defines the benefits displayed on the landing page. */

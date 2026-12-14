@@ -10,8 +10,8 @@ import { HandicapSetting } from '../../utils/interfaces';
 import { Button } from '../../components/button';
 import { formatAverage } from '../../functions/formatAverage';
 import {
-Pencil,
-Trash2
+  Pencil,
+  Trash2
 } from 'lucide-react';
 
 interface HandicapTableProps {

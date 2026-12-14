@@ -1,19 +1,19 @@
 import {
-FormEvent,
-useCallback,
-useEffect,
-useMemo,
-useState
+  FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState
 } from 'react';
 import { HandicapCaps } from '../utils/type';
 import { UseHook } from '../utils/hooks';
 import {
-errorToastStyle,
-successToastStyle
+  errorToastStyle,
+  successToastStyle
 } from './toast-styles';
 import {
-addHandicapSetting,
-addHandicapSettings
+  addHandicapSetting,
+  addHandicapSettings
 } from '../utils/api/add';
 import { getHandicapSettings } from '../utils/api/get';
 import {

@@ -1,7 +1,7 @@
 import type { RecapPlayer } from '../type';
 import type {
-LeagueBlock,
-MatchData
+  LeagueBlock,
+  MatchData
 } from '../interfaces';
 
 export type ImportedLine = {

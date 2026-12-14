@@ -1,10 +1,10 @@
 import {
-Dispatch,
-SetStateAction
+  Dispatch,
+  SetStateAction
 } from 'react';
 import {
-LeagueMember,
-MatchData
+  LeagueMember,
+  MatchData
 } from './interfaces';
 import type { LucideIcon } from 'lucide-react';
 

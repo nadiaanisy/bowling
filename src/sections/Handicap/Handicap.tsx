@@ -1,7 +1,7 @@
 import {
-useEffect,
-useMemo,
-useRef
+  useEffect,
+  useMemo,
+  useRef
 } from 'react';
 import { FormDialog } from './FormDialog';
 import { MaximumHandicap } from './MaxHandicap';
@@ -74,10 +74,10 @@ export default function Handicap({ leagueId }: HandicapProps) {
           current.map((league) =>
             String(league.id) === String(leagueId)
               ? {
-                  ...league,
-                  setup_config: result.setupConfig,
-                  updated_at: updatedAt,
-                }
+                ...league,
+                setup_config: result.setupConfig,
+                updated_at: updatedAt,
+              }
               : league,
           ),
         );

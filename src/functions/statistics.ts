@@ -1,8 +1,8 @@
 import { calculateMatchPoints } from './scores';
 import {
-LeagueStatistics,
-TeamStanding,
-WeeklyStatistic
+  LeagueStatistics,
+  TeamStanding,
+  WeeklyStatistic
 } from '../utils/type';
 import type {
   LeagueBlock,
@@ -50,14 +50,14 @@ export function buildLeagueStatistics(
     isBlind(team)
       ? 0
       : team.players.reduce(
-          (count, player) =>
-            count +
+        (count, player) =>
+          count +
             Array.from({ length: gamesPerWeek }, (_, index) => {
               const score = player[`g${index + 1}`];
               return score !== undefined && score !== null ? 1 : 0;
             }).reduce<number>((sum, entered) => sum + entered, 0),
-          0,
-        );
+        0,
+      );
 
   matches.forEach((match) => {
     const blockId = String(match.block_id);

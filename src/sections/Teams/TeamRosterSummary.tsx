@@ -1,8 +1,8 @@
 import { Team } from '../../utils/type';
 import {
-UsersRound,
-UserRound,
-UserRoundCheck
+  UsersRound,
+  UserRound,
+  UserRoundCheck
 } from 'lucide-react';
 
 type Props = {

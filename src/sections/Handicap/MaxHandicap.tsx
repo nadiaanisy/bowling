@@ -12,8 +12,8 @@ import { Button } from '../../components/button';
 import { useHandicap } from '../../functions/handicap';
 import { formatAverage } from '../../functions/formatAverage';
 import {
-Loader2,
-Save
+  Loader2,
+  Save
 } from 'lucide-react';
 
 interface MaximumHandicapProps {

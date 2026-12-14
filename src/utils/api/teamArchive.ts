@@ -1,6 +1,6 @@
 import {
-Id,
-TeamActivity
+  Id,
+  TeamActivity
 } from '../type';
 import { supabase } from '../supabase/supabaseClient';
 
@@ -168,9 +168,9 @@ export async function archiveTeams(
   teamIds: Id[],
   leagueId: Id,
 ): Promise<{
-  archivedIds: Id[];
-  failures: Array<{ teamId: Id; error: unknown }>;
-}> {
+    archivedIds: Id[];
+    failures: Array<{ teamId: Id; error: unknown }>;
+  }> {
   const results = await Promise.all(
     teamIds.map(async (teamId) => {
       try {

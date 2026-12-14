@@ -255,13 +255,13 @@ export const calculateRecapPointsPreview = (args: {
     const matchForCalculation =
       pointsSource === 'recap'
         ? {
-            ...entry.match,
-            points_source: 'recap',
-            recap_points: {
-              team1: entry.team1.expectedPoints,
-              team2: entry.team2.expectedPoints,
-            },
-          }
+          ...entry.match,
+          points_source: 'recap',
+          recap_points: {
+            team1: entry.team1.expectedPoints,
+            team2: entry.team2.expectedPoints,
+          },
+        }
         : entry.match;
     return {
       entry,
@@ -353,12 +353,12 @@ export const saveImportedRecapMatch = async (args: {
   const update =
     pointsSource === 'recap'
       ? {
-          points_source: 'recap',
-          recap_points: {
-            team1: entry.team1.expectedPoints,
-            team2: entry.team2.expectedPoints,
-          },
-        }
+        points_source: 'recap',
+        recap_points: {
+          team1: entry.team1.expectedPoints,
+          team2: entry.team2.expectedPoints,
+        },
+      }
       : { points_source: 'system', recap_points: null };
   const { error } = await updateHelper(table.timetable, update)
     .eq('id', entry.match.match_id)

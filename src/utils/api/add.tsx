@@ -505,11 +505,11 @@ export const addPlayersToTeam = async (
   names: Array<
     | string
     | {
-        name: string;
-        average?: number | null;
-        gender?: string | null;
-        bowlerCategory?: 'graded' | 'open';
-      }
+      name: string;
+      average?: number | null;
+      gender?: string | null;
+      bowlerCategory?: 'graded' | 'open';
+    }
   >,
   teamId: string | number,
   leagueId: string | number,
@@ -752,20 +752,20 @@ export const addMatchResults = async (
       { data: scoreHandicapRules, error: scoreHandicapRulesError },
     ] = selectedPlayerIds.length
       ? await Promise.all([
-          getHelper(table.weeklyScore, 'player_id, week_number')
-            .eq('league_id', leagueId)
-            .in('player_id', selectedPlayerIds),
-          getHelper(
-            table.handicapSettings,
-            'average, men_handicap, women_handicap',
-          )
-            .eq('league_id', leagueId)
-            .order('average', { ascending: true }),
-        ])
+        getHelper(table.weeklyScore, 'player_id, week_number')
+          .eq('league_id', leagueId)
+          .in('player_id', selectedPlayerIds),
+        getHelper(
+          table.handicapSettings,
+          'average, men_handicap, women_handicap',
+        )
+          .eq('league_id', leagueId)
+          .order('average', { ascending: true }),
+      ])
       : [
-          { data: [], error: null },
-          { data: [], error: null },
-        ];
+        { data: [], error: null },
+        { data: [], error: null },
+      ];
     if (priorScoreError || scoreHandicapRulesError)
       throw new Error(
         `Unable to load player handicap history: ${(priorScoreError ?? scoreHandicapRulesError)?.message}`,
@@ -1408,19 +1408,19 @@ export const addMatchResults = async (
         savedSides.length === 2
           ? null
           : {
-              savedSides,
-              draftTeams,
-              savedPoints,
-              savedPlayerPoints: {
-                ...(existingPoints._scoreState?.savedPlayerPoints ?? {}),
-                ...Object.fromEntries(
-                  sidesToPersist.map((side) => [
-                    side,
-                    scoreSaveOptions.savedPlayerPoints[side],
-                  ]),
-                ),
-              },
-            };
+            savedSides,
+            draftTeams,
+            savedPoints,
+            savedPlayerPoints: {
+              ...(existingPoints._scoreState?.savedPlayerPoints ?? {}),
+              ...Object.fromEntries(
+                sidesToPersist.map((side) => [
+                  side,
+                  scoreSaveOptions.savedPlayerPoints[side],
+                ]),
+              ),
+            },
+          };
       const nextPoints = { ...existingPoints };
       if (scoreState) nextPoints._scoreState = scoreState;
       else delete nextPoints._scoreState;
@@ -1837,10 +1837,10 @@ export const addMatchToSchedule = async (
       Number.isInteger(lastLane) &&
       lastLane >= startLane
         ? Array.from(
-            { length: Math.floor((lastLane - startLane + 1) / 2) },
-            (_, index) =>
-              `${startLane + index * 2}-${startLane + index * 2 + 1}`,
-          )
+          { length: Math.floor((lastLane - startLane + 1) / 2) },
+          (_, index) =>
+            `${startLane + index * 2}-${startLane + index * 2 + 1}`,
+        )
         : [];
     if (validLanes.length && !validLanes.includes(String(lane))) {
       throw new Error('Choose a lane pair included in this league’s setup.');
@@ -1997,10 +1997,10 @@ export const addImportedScheduleMatches = async (
       Number.isInteger(lastLane) &&
       lastLane >= startingLane
         ? Array.from(
-            { length: Math.floor((lastLane - startingLane + 1) / 2) },
-            (_, index) =>
-              `${startingLane + index * 2}-${startingLane + index * 2 + 1}`,
-          )
+          { length: Math.floor((lastLane - startingLane + 1) / 2) },
+          (_, index) =>
+            `${startingLane + index * 2}-${startingLane + index * 2 + 1}`,
+        )
         : [];
     if (
       validLanes.length &&

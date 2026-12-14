@@ -272,8 +272,8 @@ export function Schedule({
               {deletingMatch
                 ? 'Deleting...'
                 : `Delete ${selectedMatchIds.length} Match${
-                    selectedMatchIds.length === 1 ? '' : 'es'
-                  }`}
+                  selectedMatchIds.length === 1 ? '' : 'es'
+                }`}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -8,10 +8,10 @@ import {
 import { Input } from '../../components/input';
 import { Button } from '../../components/button';
 import {
-Loader2,
-Plus,
-ListPlus,
-CircleAlert
+  Loader2,
+  Plus,
+  ListPlus,
+  CircleAlert
 } from 'lucide-react';
 
 interface ManagementCardProps {
@@ -38,9 +38,9 @@ export default function ManagementCard({
   const normalizedNewTeamName = newTeamName.trim().toLocaleLowerCase();
   const duplicateTeam = normalizedNewTeamName
     ? existingTeams.some(
-        (team) =>
-          team.name.trim().toLocaleLowerCase() === normalizedNewTeamName,
-      )
+      (team) =>
+        team.name.trim().toLocaleLowerCase() === normalizedNewTeamName,
+    )
     : false;
 
   const teamLimitReached =

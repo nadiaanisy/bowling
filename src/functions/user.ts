@@ -5,8 +5,8 @@ import type {
   SetStateAction,
 } from 'react';
 import {
-errorToastStyle,
-successToastStyle
+  errorToastStyle,
+  successToastStyle
 } from './toast-styles';
 import { addUser } from '../utils/api/add';
 import {

@@ -1,15 +1,15 @@
 import type {
-Dispatch,
-SetStateAction
+  Dispatch,
+  SetStateAction
 } from 'react';
 import {
-BowlerCategory,
-PendingPlayerAction,
-PlayerRow
+  BowlerCategory,
+  PendingPlayerAction,
+  PlayerRow
 } from '../utils/type';
 import {
-addPlayerToTeam,
-addPlayersToTeam
+  addPlayerToTeam,
+  addPlayersToTeam
 } from '../utils/api/add';
 import { deletePlayerFromTeam } from '../utils/api/delete';
 import {
@@ -424,13 +424,13 @@ export async function runPlayerActions(args: {
         members:
           action === 'archive'
             ? team.members.map((player) =>
-                completed.has(String(player.id))
-                  ? { ...player, archived_at: new Date().toISOString() }
-                  : player,
-              )
+              completed.has(String(player.id))
+                ? { ...player, archived_at: new Date().toISOString() }
+                : player,
+            )
             : team.members.filter(
-                (player) => !completed.has(String(player.id)),
-              ),
+              (player) => !completed.has(String(player.id)),
+            ),
       })),
     );
     if (action === 'archive') setArchivedRefreshKey((value) => value + 1);
@@ -508,10 +508,10 @@ export function parseBulkPlayerLines(
   value: string,
   defaultGender: string | null = null,
 ): Array<{
-  name: string;
-  average: number;
-  gender: string | null;
-}> {
+    name: string;
+    average: number;
+    gender: string | null;
+  }> {
   const rows = value
     .split(/\r?\n/)
     .map((line) => line.trim())

@@ -1,23 +1,23 @@
 import type {
-Dispatch,
-ReactNode,
-SetStateAction
+  Dispatch,
+  ReactNode,
+  SetStateAction
 } from 'react';
 import {
-askConfirm,
-catchError
+  askConfirm,
+  catchError
 } from './toasts';
 import type {
   BlockSetupDialogField,
   LeagueSetupFieldUpdaterOptions,
 } from '../utils/type';
 import {
-errorToastStyle,
-successToastStyle
+  errorToastStyle,
+  successToastStyle
 } from './toast-styles';
 import {
-addLeague,
-setupLeagueAtomic
+  addLeague,
+  setupLeagueAtomic
 } from '../utils/api/add';
 import { deleteLeagueWithData } from '../utils/api/delete';
 import { League } from '../utils/interfaces';

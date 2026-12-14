@@ -1,6 +1,6 @@
 import {
-Card,
-CardContent
+  Card,
+  CardContent
 } from '../../components/card';
 import { Badge } from '../../components/badge';
 import type { League } from '../../utils/interfaces';

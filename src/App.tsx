@@ -15,12 +15,12 @@ import Statistics from './sections/Statistics/MainPage';
 import Timetable from './sections/Timetable/Timetable';
 import LeagueSelection from './sections/LeagueSelection/MainPage';
 import {
-ArrowLeft,
-LogOut,
-Menu,
-Settings,
-Trophy,
-X
+  ArrowLeft,
+  LogOut,
+  Menu,
+  Settings,
+  Trophy,
+  X
 } from 'lucide-react';
 
 function AppContent() {
@@ -67,23 +67,23 @@ function AppContent() {
 
   const renderPage = () => {
     switch (currentPage) {
-      case 'timetable':
-        return <Timetable />;
-      case 'scores':
-        return <Scores />;
-      case 'statistics':
-        return <Statistics />;
-      case 'analytics':
-        return <Analytics />;
-      case 'teams':
-        return <Teams />;
-      case 'players':
-        return <Players />;
-      case 'hdc':
-        return <Handicap leagueId={selectedLeague} />;
-      case 'dashboard':
-      default:
-        return <Dashboard />;
+    case 'timetable':
+      return <Timetable />;
+    case 'scores':
+      return <Scores />;
+    case 'statistics':
+      return <Statistics />;
+    case 'analytics':
+      return <Analytics />;
+    case 'teams':
+      return <Teams />;
+    case 'players':
+      return <Players />;
+    case 'hdc':
+      return <Handicap leagueId={selectedLeague} />;
+    case 'dashboard':
+    default:
+      return <Dashboard />;
     }
   };
 

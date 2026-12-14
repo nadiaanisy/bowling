@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import {
-BlockData,
-LaneData,
-ScheduleSettings
+  BlockData,
+  LaneData,
+  ScheduleSettings
 } from '../../utils/type';
 import { useAddMatch } from '../../utils/hooks';
 import {
@@ -28,8 +28,8 @@ import { handleAddMatch } from '../../functions/timetable';
 import { resetMatchForm } from '../../functions/timetable';
 import { TIMETABLE_SCHEDULE_TYPES } from '../../utils/constants/timetable';
 import {
-Info,
-Loader2
+  Info,
+  Loader2
 } from 'lucide-react';
 
 interface AddMatchProps {

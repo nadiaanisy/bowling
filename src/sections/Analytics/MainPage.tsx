@@ -1,7 +1,7 @@
 import {
-useEffect,
-useMemo,
-useState
+  useEffect,
+  useMemo,
+  useState
 } from 'react';
 import type { ReactNode } from 'react';
 import { SharedHeader } from '../SharedHeader';
@@ -250,8 +250,8 @@ export default function Analytics() {
           : 0;
         const deviation = games.length
           ? Math.sqrt(
-              games.reduce((s, n) => s + (n - mean) ** 2, 0) / games.length,
-            )
+            games.reduce((s, n) => s + (n - mean) ** 2, 0) / games.length,
+          )
           : Infinity;
         const lowGame = games.length ? Math.min(...games) : 0;
         const first = history[0];
@@ -415,12 +415,12 @@ export default function Analytics() {
       const b = periodSummaryB.find((item) => item.id === a.id);
       return b
         ? {
-            ...a,
-            averageB: b.average,
-            scoreB: b.score,
-            handicapB: b.handicap,
-            gamesB: b.games,
-          }
+          ...a,
+          averageB: b.average,
+          scoreB: b.score,
+          handicapB: b.handicap,
+          gamesB: b.games,
+        }
         : null;
     })
     .filter((row): row is NonNullable<typeof row> => row !== null);

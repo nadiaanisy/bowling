@@ -132,9 +132,9 @@ export function DashboardBlockProgress({
         const scheduledWeeks =
           total > 0 && matchesPerWeek > 0
             ? Math.min(
-                weeksPerBlock || Number.POSITIVE_INFINITY,
-                Math.ceil(total / matchesPerWeek),
-              )
+              weeksPerBlock || Number.POSITIVE_INFINITY,
+              Math.ceil(total / matchesPerWeek),
+            )
             : 0;
         const progress =
           weeksPerBlock > 0

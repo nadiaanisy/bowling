@@ -41,7 +41,9 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "prepare": "husky"
+    "prepare": "husky",
+    "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
+    "lint:fix": "eslint --fix \"src/**/*.{js,jsx,ts,tsx}\""
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
@@ -94,14 +96,14 @@
     ]
   },
   "devDependencies": {
-    "@stylistic/eslint-plugin": "^5.10.0",
+    "@stylistic/eslint-plugin": "^3.1.0",
     "@tailwindcss/postcss": "^4.1.16",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "ajv": "^8.20.0",
     "ajv-keywords": "^5.1.0",
     "autoprefixer": "^10.4.21",
-    "eslint-plugin-import-newlines": "^2.0.0",
+    "eslint-plugin-import-newlines": "^1.3.4",
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",

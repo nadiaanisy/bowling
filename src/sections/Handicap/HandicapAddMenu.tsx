@@ -1,13 +1,13 @@
 import {
-useEffect,
-useRef
+  useEffect,
+  useRef
 } from 'react';
 import { UseHook } from '../../utils/hooks';
 import { Button } from '../../components/button';
 import {
-ChevronDown,
-ListPlus,
-Plus
+  ChevronDown,
+  ListPlus,
+  Plus
 } from 'lucide-react';
 
 interface HandicapAddMenuProps {

@@ -1,8 +1,8 @@
 import { FormEvent } from 'react';
 import { catchError } from './toasts';
 import {
-errorToastStyle,
-successToastStyle
+  errorToastStyle,
+  successToastStyle
 } from './toast-styles';
 import { addMatchToSchedule } from '../utils/api/add';
 import {
@@ -10,8 +10,8 @@ import {
   deleteMatchesFromSchedule,
 } from '../utils/api/delete';
 import type {
-Lane,
-MatchData
+  Lane,
+  MatchData
 } from '../utils/interfaces';
 import { toast } from 'sonner';
 
