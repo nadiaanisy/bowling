@@ -286,7 +286,7 @@ export const getDashboardDataByLeagueId = async (
       .flat()
       .filter(
         (match) =>
-          match.status === 'pending' &&
+          match.status !== 'completed' &&
           match.team1.name?.toLowerCase() !== 'blind' &&
           match.team2.name?.toLowerCase() !== 'blind',
       )
@@ -303,8 +303,7 @@ export const getDashboardDataByLeagueId = async (
           a.block_number - b.block_number ||
           a.week_number - b.week_number ||
           Number.parseInt(a.lane, 10) - Number.parseInt(b.lane, 10),
-      )
-      .slice(0, 4);
+      );
 
     // 8. Return dashboard summary
     return {
@@ -536,7 +535,8 @@ export const getAllMatchesGroupedByMatchAndBlock = async (
         match.hasScore = t1 && t2;
         match.status = match.hasScore
           ? 'completed'
-          : match.scoreState?.savedSides?.length
+          : match.scoreState?.savedSides?.length ||
+              Object.keys(match.scoreState?.draftTeams ?? {}).length
             ? 'draft'
             : 'pending';
       });

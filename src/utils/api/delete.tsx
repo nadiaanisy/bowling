@@ -5,7 +5,9 @@ import { catchError } from '../../functions/toasts';
 import { supabase } from '../supabase/supabaseClient';
 import {
   deleteHelper,
-  getHelper
+  getHelper,
+  insertHelper,
+  updateHelper,
 } from '../supabase/supabaseHelper';
 import { errorToastStyle } from '../../functions/toast-styles';
 import { toast } from 'sonner';
@@ -366,3 +368,238 @@ export const deleteMatchesFromSchedule = async (
 export const deleteMatchFromSchedule = async (
   matchId: string | number,
 ): Promise<boolean | null> => deleteMatchesFromSchedule([matchId]);
+
+/** Moves one saved team's scores back to a timetable draft and removes its official score rows. */
+export const revertSavedTeamToDraft = async (args: {
+  match: any;
+  side: 'team1' | 'team2';
+  leagueId: string | number;
+  gamesPerWeek: number;
+  teamPoints: { team1: number; team2: number };
+  playerPoints: {
+    team1: Record<string, number>;
+    team2: Record<string, number>;
+  };
+}): Promise<boolean> => {
+  const { match, side, leagueId, gamesPerWeek, teamPoints, playerPoints } =
+    args;
+  const team = match[side];
+  if (
+    !team ||
+    String(team.name ?? '')
+      .trim()
+      .toLowerCase() === 'blind'
+  ) {
+    toast.error(
+      'Blind scores cannot be reverted as a team draft.',
+      errorToastStyle,
+    );
+    return false;
+  }
+
+  let previousRecapPoints: Record<string, any> = {};
+  let scoreStateWritten = false;
+  let removedGameRows = false;
+  let removedWeeklyRows = false;
+  let weeklyRows: Array<{
+    id: string | number;
+    player_id: string | number | null;
+    hdc: number | null;
+    games: Record<string, unknown> | string | null;
+    order_index: number | null;
+  }> = [];
+  let gameRows: Array<{
+    weekly_score_id: string | number;
+    game_number: number;
+    score: number;
+  }> = [];
+  try {
+    const [weeklyResult, timetableResult] = await Promise.all([
+      getHelper(table.weeklyScore, 'id, player_id, hdc, games, order_index')
+        .eq('match_id', match.match_id)
+        .eq('team_id', team.id)
+        .eq('league_id', leagueId),
+      getHelper(table.timetable, 'recap_points')
+        .eq('id', match.match_id)
+        .eq('league_id', leagueId)
+        .maybeSingle(),
+    ]);
+    if (weeklyResult.error) throw weeklyResult.error;
+    if (timetableResult.error) throw timetableResult.error;
+    weeklyRows = (weeklyResult.data ?? []) as unknown as typeof weeklyRows;
+    previousRecapPoints = ((timetableResult.data as any)?.recap_points ??
+      {}) as Record<string, any>;
+
+    if (!weeklyRows.length) {
+      toast.error(
+        'No saved score rows were found for this team.',
+        errorToastStyle,
+      );
+      return false;
+    }
+    if (weeklyRows.some((row) => row.player_id == null)) {
+      toast.error(
+        'Blind score rows cannot be reverted as a team draft.',
+        errorToastStyle,
+      );
+      return false;
+    }
+
+    const weeklyIds = weeklyRows.map((row) => row.id);
+    const { data: rawGameRows, error: gameReadError } = await getHelper(
+      table.gameScore,
+      'weekly_score_id, game_number, score',
+    ).in('weekly_score_id', weeklyIds);
+    if (gameReadError) throw gameReadError;
+    gameRows = (rawGameRows ?? []) as unknown as typeof gameRows;
+
+    const gamesByWeeklyId = new Map<string, Record<string, number>>();
+    weeklyRows.forEach((row) => {
+      let savedGames: Record<string, unknown> = {};
+      try {
+        savedGames =
+          typeof row.games === 'string'
+            ? (JSON.parse(row.games) as Record<string, unknown>)
+            : (row.games ?? {});
+      } catch {
+        savedGames = {};
+      }
+      const normalized: Record<string, number> = {};
+      for (let gameNumber = 1; gameNumber <= gamesPerWeek; gameNumber += 1) {
+        const key = `g${gameNumber}`;
+        const value = savedGames[key];
+        if (
+          value !== undefined &&
+          value !== null &&
+          Number.isFinite(Number(value))
+        )
+          normalized[key] = Number(value);
+      }
+      gamesByWeeklyId.set(String(row.id), normalized);
+    });
+    gameRows.forEach((game) => {
+      const games = gamesByWeeklyId.get(String(game.weekly_score_id));
+      if (games) games[`g${game.game_number}`] = Number(game.score) || 0;
+    });
+
+    const currentState = previousRecapPoints._scoreState ?? {};
+    const savedSides: Array<'team1' | 'team2'> =
+      currentState.savedSides ?? (match.hasScore ? ['team1', 'team2'] : []);
+    if (!savedSides.includes(side)) {
+      toast.error(
+        `${team.name} is not currently saved as an official team.`,
+        errorToastStyle,
+      );
+      return false;
+    }
+    const remainingSides = savedSides.filter((savedSide) => savedSide !== side);
+    const previousSavedPoints =
+      currentState.savedPoints ?? previousRecapPoints._savedPoints ?? {};
+    const previousSavedPlayerPoints = currentState.savedPlayerPoints ?? {};
+    const savedPoints = Object.fromEntries(
+      remainingSides.map((savedSide) => [
+        savedSide,
+        Number(
+          previousSavedPoints[savedSide] ??
+            previousRecapPoints[savedSide] ??
+            teamPoints[savedSide] ??
+            0,
+        ),
+      ]),
+    );
+    const savedPlayerPoints = Object.fromEntries(
+      remainingSides.map((savedSide) => [
+        savedSide,
+        previousSavedPlayerPoints[savedSide] ?? playerPoints[savedSide] ?? {},
+      ]),
+    );
+    const draftTeams = {
+      ...(currentState.draftTeams ?? {}),
+      [side]: weeklyRows
+        .slice()
+        .sort(
+          (left, right) =>
+            Number(left.order_index ?? 0) - Number(right.order_index ?? 0),
+        )
+        .map((row) => ({
+          player_id: row.player_id!,
+          hdc: Number(row.hdc) || 0,
+          games: gamesByWeeklyId.get(String(row.id)) ?? {},
+          order_index: Number(row.order_index) || 0,
+        })),
+    };
+    const nextRecapPoints: Record<string, any> = {
+      ...previousRecapPoints,
+      _scoreState: {
+        savedSides: remainingSides,
+        draftTeams,
+        savedPoints,
+        savedPlayerPoints,
+      },
+    };
+    delete nextRecapPoints._savedPoints;
+
+    const { error: stateError } = await updateHelper(table.timetable, {
+      recap_points: nextRecapPoints,
+    })
+      .eq('id', match.match_id)
+      .eq('league_id', leagueId);
+    if (stateError) throw stateError;
+    scoreStateWritten = true;
+
+    const { error: gameDeleteError } = await deleteHelper(table.gameScore).in(
+      'weekly_score_id',
+      weeklyIds,
+    );
+    if (gameDeleteError) throw gameDeleteError;
+    removedGameRows = true;
+
+    const { error: weeklyDeleteError } = await deleteHelper(table.weeklyScore)
+      .in('id', weeklyIds)
+      .eq('league_id', leagueId);
+    if (weeklyDeleteError) throw weeklyDeleteError;
+    removedWeeklyRows = true;
+
+    const affectedPlayerIds = weeklyRows
+      .map((row) => row.player_id)
+      .filter((id): id is string | number => id != null);
+    await recalculatePlayerScoreHistory(leagueId, affectedPlayerIds);
+    toast.success(`${team.name} moved back to draft.`);
+    return true;
+  } catch (error) {
+    if (removedWeeklyRows) {
+      toast.error(
+        `Team was reverted, but player averages/handicaps could not be recalculated: ${error instanceof Error ? error.message : String(error)}`,
+        errorToastStyle,
+      );
+      return true;
+    }
+    if (scoreStateWritten) {
+      await updateHelper(table.timetable, {
+        recap_points: previousRecapPoints,
+      })
+        .eq('id', match.match_id)
+        .eq('league_id', leagueId);
+    }
+    if (
+      removedGameRows &&
+      !removedWeeklyRows &&
+      weeklyRows.length &&
+      gameRows.length
+    ) {
+      await insertHelper(
+        table.gameScore,
+        gameRows.map((game) => ({
+          weekly_score_id: game.weekly_score_id,
+          game_number: game.game_number,
+          score: game.score,
+        })),
+      );
+    }
+    toast.error(
+      `Unable to revert team scores: ${error instanceof Error ? error.message : String(error)}`,
+      errorToastStyle,
+    );
+    return false;
+  }
+};

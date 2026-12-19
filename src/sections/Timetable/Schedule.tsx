@@ -24,6 +24,10 @@ import {
   TableRow,
 } from '../../components/table';
 import type * as TimetableInterfaces from '../../utils/interfaces';
+import type {
+  Lane,
+  LeagueTeam
+} from '../../utils/interfaces';
 import { Button } from '../../components/button';
 import { handleBulkDeleteMatches } from '../../functions/timetable';
 import {
@@ -43,6 +47,8 @@ type MatchesByBlock = TimetableInterfaces.MatchesByBlock;
 
 interface ScheduleProps {
   leagueId: string | null;
+  teams: LeagueTeam[];
+  lanes: Lane[];
   blocksData: BlockData[];
   blockNumber: number | null;
   setBlockNumber: (value: number | null) => void;
@@ -67,6 +73,8 @@ interface ScheduleProps {
 
 export function Schedule({
   leagueId,
+  teams,
+  lanes,
   blocksData,
   blockNumber,
   setBlockNumber,
@@ -217,6 +225,9 @@ export function Schedule({
           >
             <BlockSchedule
               leagueId={leagueId}
+              blocks={blocksData}
+              teams={teams}
+              lanes={lanes}
               block={block}
               filteredMatches={getFilteredMatches(block.id)}
               totalMatches={matches?.[`block${block.id}`]?.length ?? 0}
@@ -290,6 +301,9 @@ export function Schedule({
 
 interface BlockScheduleProps {
   leagueId: string | null;
+  blocks: BlockData[];
+  teams: LeagueTeam[];
+  lanes: Lane[];
   block: BlockData;
 
   filteredMatches: MatchData[];
@@ -315,6 +329,9 @@ interface BlockScheduleProps {
 
 function BlockSchedule({
   leagueId,
+  blocks,
+  teams,
+  lanes,
   block,
 
   filteredMatches,
@@ -447,6 +464,9 @@ function BlockSchedule({
               {paginatedMatches.map((match) => (
                 <Row
                   leagueId={leagueId}
+                  blocks={blocks}
+                  teams={teams}
+                  lanes={lanes}
                   key={match.match_id}
                   match={match}
                   selected={selectedMatchIds.some(

@@ -1,10 +1,19 @@
-import { useMemo } from 'react';
+import {
+  useMemo,
+  useState
+} from 'react';
 import { RecapMatchMapping } from '../../utils/type';
 import {
   UseHook,
   useScoreRecapImportState
 } from '../../utils/hooks';
+import { addPlayerToTeam } from '../../utils/api/add';
 import { getAllMatchesDataByWeekAndBlock } from '../../utils/api/get';
+import { Input } from '../../components/input';
+import {
+  touchLeagueUpdatedAt,
+  touchTeamUpdatedAt,
+} from '../../utils/api/update';
 import { Button } from '../../components/button';
 import {
   Dialog,
@@ -14,7 +23,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '../../components/dialog';
-import { ImportedLine } from '../../utils/constants/scores';
+import {
+  ADD_PLAYER_VALUE,
+  ImportedLine
+} from '../../utils/constants/scores';
 import {
   mapRecapTeamsToMatches,
   calculateRecapPointsPreview,
@@ -37,6 +49,7 @@ type ImportRecapDialogProps = {
   playersPerGame: number;
   blindScore: number;
   setupConfig: Record<string, unknown>;
+  blockLabel: number | null;
   onImported: (matches: any[]) => void;
   disabled?: boolean;
 };
@@ -56,6 +69,7 @@ export default function ImportRecapDialog({
   playersPerGame,
   blindScore,
   setupConfig,
+  blockLabel,
   onImported,
   disabled = false,
 }: ImportRecapDialogProps) {
@@ -81,6 +95,13 @@ export default function ImportRecapDialog({
     error,
     setError,
   } = useScoreRecapImportState();
+  const [newPlayerTarget, setNewPlayerTarget] = useState<{
+    lineId: string;
+    teamId: string;
+    name: string;
+  } | null>(null);
+  const [isAddingPlayer, setIsAddingPlayer] = useState(false);
+  const [addPlayerError, setAddPlayerError] = useState('');
 
   const mapping = useMemo(
     () =>
@@ -169,6 +190,44 @@ export default function ImportRecapDialog({
     !isReading,
   );
 
+  const addImportedPlayer = async () => {
+    if (!newPlayerTarget || !selectedLeague || !blockId || !weekNumber) return;
+    setIsAddingPlayer(true);
+    setAddPlayerError('');
+    try {
+      const created = await addPlayerToTeam(
+        newPlayerTarget.name,
+        newPlayerTarget.teamId,
+        selectedLeague,
+        'regular',
+      );
+      if (!created) return;
+      await Promise.all([
+        touchTeamUpdatedAt(newPlayerTarget.teamId, selectedLeague),
+        touchLeagueUpdatedAt(selectedLeague),
+      ]);
+      setPlayerMap((current) => ({
+        ...current,
+        [newPlayerTarget.lineId]: String(created.id),
+      }));
+      const refreshed = await getAllMatchesDataByWeekAndBlock(
+        weekNumber,
+        blockId,
+        selectedLeague,
+      );
+      onImported(refreshed);
+      setNewPlayerTarget(null);
+    } catch (addError) {
+      setAddPlayerError(
+        addError instanceof Error
+          ? addError.message
+          : 'Unable to add this player.',
+      );
+    } finally {
+      setIsAddingPlayer(false);
+    }
+  };
+
   const reset = () => {
     setParsed(null);
     setFileName('');
@@ -177,6 +236,8 @@ export default function ImportRecapDialog({
     setPointsSource('system');
     setProgress('');
     setError('');
+    setNewPlayerTarget(null);
+    setAddPlayerError('');
   };
 
   const readFile = async (file?: File) => {
@@ -330,8 +391,9 @@ export default function ImportRecapDialog({
           <DialogHeader className="shrink-0">
             <DialogTitle>Import score recap</DialogTitle>
             <DialogDescription>
-              Upload a digital recap PDF for Week {weekNumber}. Review team and
-              player matches before scores are saved.
+              Upload a digital recap PDF for Block {blockLabel ?? '—'}, Week{' '}
+              {weekNumber}. Review team and player matches before scores are
+              saved.
             </DialogDescription>
           </DialogHeader>
 
@@ -459,51 +521,134 @@ export default function ImportRecapDialog({
                                     selectedId &&
                                     duplicateRosterSelections.has(duplicateKey),
                                   );
+                                  const isAddingThisPlayer =
+                                    newPlayerTarget?.lineId === line.lineId;
                                   return (
                                     <div
                                       key={line.lineId}
-                                      className="grid grid-cols-[minmax(110px,1fr)_minmax(150px,1.3fr)_auto] items-center gap-2 text-xs"
+                                      className="space-y-1"
                                     >
-                                      <span
-                                        className="truncate"
-                                        title={line.name}
-                                      >
-                                        {line.name}
-                                      </span>
-                                      <select
-                                        className="h-8 min-w-0 rounded-md border border-white/15 bg-background px-2 text-xs"
-                                        value={selectedId}
-                                        disabled={isSaving}
-                                        onChange={(event) =>
-                                          setPlayerMap((current) => ({
-                                            ...current,
-                                            [line.lineId]: event.target.value,
-                                          }))
-                                        }
-                                        aria-label={`Match ${line.name} to a roster player`}
-                                      >
-                                        <option value="">
-                                          Choose roster player
-                                        </option>
-                                        {roster.map((player: any) => (
-                                          <option
-                                            key={player.id}
-                                            value={String(player.id)}
-                                          >
-                                            {rosterName(player)}
+                                      <div className="grid grid-cols-[minmax(110px,1fr)_minmax(150px,1.3fr)_auto] items-center gap-2 text-xs">
+                                        <span
+                                          className="truncate"
+                                          title={line.name}
+                                        >
+                                          {line.name}
+                                        </span>
+                                        <select
+                                          className="h-8 min-w-0 rounded-md border border-white/15 bg-background px-2 text-xs"
+                                          value={
+                                            isAddingThisPlayer
+                                              ? ADD_PLAYER_VALUE
+                                              : selectedId
+                                          }
+                                          disabled={isSaving || isAddingPlayer}
+                                          onChange={(event) => {
+                                            const value = event.target.value;
+                                            if (value === ADD_PLAYER_VALUE) {
+                                              setPlayerMap((current) => ({
+                                                ...current,
+                                                [line.lineId]: '',
+                                              }));
+                                              setNewPlayerTarget({
+                                                lineId: line.lineId,
+                                                teamId: String(scheduleTeam.id),
+                                                name: line.name.toLocaleUpperCase(),
+                                              });
+                                              setAddPlayerError('');
+                                              return;
+                                            }
+                                            setNewPlayerTarget(null);
+                                            setPlayerMap((current) => ({
+                                              ...current,
+                                              [line.lineId]: value,
+                                            }));
+                                          }}
+                                          aria-label={`Match ${line.name} to a roster player`}
+                                        >
+                                          <option value="">
+                                            Choose roster player
                                           </option>
-                                        ))}
-                                      </select>
-                                      <span
-                                        className={
-                                          isDuplicate
-                                            ? 'text-destructive'
-                                            : 'whitespace-nowrap text-muted-foreground'
-                                        }
-                                      >
-                                        HDC {line.handicap} ·{' '}
-                                        {line.games.join(' / ')}
-                                      </span>
+                                          {roster.map((player: any) => (
+                                            <option
+                                              key={player.id}
+                                              value={String(player.id)}
+                                            >
+                                              {rosterName(player)}
+                                            </option>
+                                          ))}
+                                          <option value={ADD_PLAYER_VALUE}>
+                                            ＋ Add new player
+                                          </option>
+                                        </select>
+                                        <span
+                                          className={
+                                            isDuplicate
+                                              ? 'text-destructive'
+                                              : 'whitespace-nowrap text-muted-foreground'
+                                          }
+                                        >
+                                          HDC {line.handicap} ·{' '}
+                                          {line.games.join(' / ')}
+                                        </span>
+                                      </div>
+                                      {isAddingThisPlayer && (
+                                        <div className="ml-[calc(110px+0.5rem)] flex flex-wrap items-center gap-2">
+                                          <Input
+                                            value={newPlayerTarget.name}
+                                            onChange={(event) =>
+                                              setNewPlayerTarget((current) =>
+                                                current
+                                                  ? {
+                                                    ...current,
+                                                    name: event.target.value.toLocaleUpperCase(),
+                                                  }
+                                                  : current,
+                                              )
+                                            }
+                                            aria-label={`New player name for ${line.name}`}
+                                            className="h-8 min-w-[160px] flex-1 text-xs"
+                                            disabled={isAddingPlayer}
+                                          />
+                                          <Button
+                                            type="button"
+                                            size="sm"
+                                            className="h-8"
+                                            disabled={
+                                              isAddingPlayer ||
+                                              !newPlayerTarget.name.trim()
+                                            }
+                                            onClick={() =>
+                                              void addImportedPlayer()
+                                            }
+                                          >
+                                            {isAddingPlayer
+                                              ? 'Adding…'
+                                              : 'Add player'}
+                                          </Button>
+                                          <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="ghost"
+                                            className="h-8"
+                                            disabled={isAddingPlayer}
+                                            onClick={() => {
+                                              setNewPlayerTarget(null);
+                                              setAddPlayerError('');
+                                            }}
+                                          >
+                                            Cancel
+                                          </Button>
+                                        </div>
+                                      )}
+                                      {isAddingThisPlayer && addPlayerError && (
+                                        <p
+                                          role="alert"
+                                          className="ml-[calc(110px+0.5rem)] text-xs text-destructive"
+                                        >
+                                          {addPlayerError}
+                                        </p>
+                                      )}
                                     </div>
                                   );
                                 })}

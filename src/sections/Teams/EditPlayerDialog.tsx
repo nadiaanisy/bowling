@@ -80,7 +80,7 @@ export function EditPlayerDialog({
         onPointerDownOutside={(event) => event.preventDefault()}
       >
         <DialogHeader>
-          <DialogTitle>Edit player</DialogTitle>
+          <DialogTitle>Edit player details</DialogTitle>
           <DialogDescription>
             Update this player's name, status, or notes.
           </DialogDescription>

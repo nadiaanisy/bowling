@@ -907,3 +907,118 @@ export const updateMatchSessionDate = async (
   }
   return Boolean(data);
 };
+
+export const updateScheduledMatch = async (
+  matchId: string | number,
+  leagueId: string | number,
+  previous: {
+    week: number;
+    team1Id: string | number;
+    team2Id: string | number;
+  },
+  changes: {
+    block_id: string | number;
+    week_number: number;
+    scheduled_date: string;
+    schedule_type: 'regular' | 'pre_bowl' | 'post_bowl';
+    lane: string;
+    team1_id: string | number;
+    team2_id: string | number;
+  },
+): Promise<boolean> => {
+  if (
+    !Number.isInteger(changes.week_number) ||
+    changes.week_number < 1 ||
+    !changes.scheduled_date ||
+    !changes.lane.trim() ||
+    String(changes.team1_id) === String(changes.team2_id)
+  ) {
+    toast.error(
+      'Check the week, date, lane, and team selections.',
+      errorToastStyle,
+    );
+    return false;
+  }
+  const { data: rows, error: rowsError } = await getHelper(
+    table.weeklyScore,
+    'id, team_id',
+  )
+    .eq('match_id', matchId)
+    .eq('league_id', leagueId);
+  if (rowsError) {
+    toast.error(
+      `Unable to load linked scores: ${rowsError.message}`,
+      errorToastStyle,
+    );
+    return false;
+  }
+  const linkedRows = (rows ?? []) as unknown as Array<{
+    id: string | number;
+    team_id: string | number;
+  }>;
+  const groups = [
+    {
+      oldTeamId: previous.team1Id,
+      newTeamId: changes.team1_id,
+    },
+    {
+      oldTeamId: previous.team2Id,
+      newTeamId: changes.team2_id,
+    },
+  ].map((group) => ({
+    ...group,
+    ids: linkedRows
+      .filter((row) => String(row.team_id) === String(group.oldTeamId))
+      .map((row) => row.id),
+  }));
+  const changedGroups: typeof groups = [];
+  try {
+    for (const group of groups) {
+      if (!group.ids.length) continue;
+      const { error } = await updateHelper(table.weeklyScore, {
+        team_id: group.newTeamId,
+        week_number: String(changes.week_number),
+      })
+        .in('id', group.ids)
+        .eq('league_id', leagueId);
+      if (error) throw error;
+      changedGroups.push(group);
+    }
+  } catch (error) {
+    await Promise.all(
+      changedGroups.map((group) =>
+        updateHelper(table.weeklyScore, {
+          team_id: group.oldTeamId,
+          week_number: String(previous.week),
+        })
+          .in('id', group.ids)
+          .eq('league_id', leagueId),
+      ),
+    );
+    toast.error(
+      `Unable to update linked scores: ${error instanceof Error ? error.message : String(error)}`,
+      errorToastStyle,
+    );
+    return false;
+  }
+  const { data, error } = await updateHelper(table.timetable, changes)
+    .eq('id', matchId)
+    .eq('league_id', leagueId)
+    .select('id')
+    .maybeSingle();
+  if (error) {
+    await Promise.all(
+      changedGroups.map((group) =>
+        updateHelper(table.weeklyScore, {
+          team_id: group.oldTeamId,
+          week_number: String(previous.week),
+        })
+          .in('id', group.ids)
+          .eq('league_id', leagueId),
+      ),
+    );
+    toast.error(`Unable to update match: ${error.message}`, errorToastStyle);
+    return false;
+  }
+  return Boolean(data);
+};

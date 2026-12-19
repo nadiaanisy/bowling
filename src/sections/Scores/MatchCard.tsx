@@ -1,11 +1,12 @@
 import {
   useRef,
-  useEffect
+  useState
 } from 'react';
 import ScoreTeamSection from './TeamSection';
 import PointsSummary from './PointsSummary';
 import { useScoreMatchEditState } from '../../utils/hooks';
 import SaveMatchButton from './SaveMatchButton';
+import { getAllMatchesDataByWeekAndBlock } from '../../utils/api/get';
 import {
   Card,
   CardContent
@@ -16,6 +17,7 @@ import {
   calculateIndividualPlayerPoints,
   getIndividualGameWinners,
 } from '../../functions/scores';
+import { revertSavedTeamToDraft } from '../../utils/api/delete';
 import type { HandicapSetting } from '../../utils/interfaces';
 import { Button } from '../../components/button';
 import {
@@ -24,6 +26,17 @@ import {
   AccordionTrigger,
 } from '../../components/accordion';
 import { formatPoints } from '../../functions/formatPoints';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '../../components/alert-dialog';
+import { Loader2 } from 'lucide-react';
 
 type ScoreMatchCardProps = {
   match: any;
@@ -81,6 +94,9 @@ export default function ScoreMatchCard({
   setSavingMatchButtonKey,
 }: ScoreMatchCardProps) {
   const matchPanelRef = useRef<HTMLDivElement>(null);
+  const [revertConfirmSide, setRevertConfirmSide] = useState<
+    'team1' | 'team2' | null
+  >(null);
   const {
     editingSaved,
     setEditingSaved,
@@ -329,13 +345,72 @@ export default function ScoreMatchCard({
   const draftPendingSide = draftSavedSide === 'team1' ? 'team2' : 'team1';
   const draftStatusLabel = hasPartialDraft
     ? `Draft — ${match[draftSavedSide]?.name} saved; ${match[draftPendingSide]?.name} pending`
-    : null;
+    : Object.keys(match.scoreState?.draftTeams ?? {}).length
+      ? 'Draft — no teams saved'
+      : null;
   const hasBlindOpponent = [team1, team2].some(
     (team) =>
       String(team?.name ?? '')
         .trim()
         .toLowerCase() === 'blind',
   );
+  const revertableSides: Array<'team1' | 'team2'> = (
+    match.hasScore ? (['team1', 'team2'] as const) : savedDraftSides
+  ).filter(
+    (side) =>
+      String(match[side]?.name ?? '')
+        .trim()
+        .toLowerCase() !== 'blind',
+  );
+
+  const revertTeam = async (side: 'team1' | 'team2') => {
+    if (!selectedLeague || blockNumber == null) return;
+    const buttonKey = `${index}:revert:${side}`;
+    setSavingMatchIndex(index);
+    setSavingMatchButtonKey(buttonKey);
+    try {
+      const reverted = await revertSavedTeamToDraft({
+        match,
+        side,
+        leagueId: selectedLeague,
+        gamesPerWeek,
+        teamPoints: {
+          team1: pointSummary.team1.total,
+          team2: pointSummary.team2.total,
+        },
+        playerPoints: individualPlayerPoints,
+      });
+      if (!reverted) return;
+      const refreshed = await getAllMatchesDataByWeekAndBlock(
+        match.week_number,
+        match.block_id,
+        selectedLeague,
+      );
+      const refreshedMatch = refreshed.find(
+        (item) => String(item.match_id) === String(match.match_id),
+      );
+      if (refreshedMatch) {
+        setScores((current: any[]) =>
+          current.map((item) =>
+            String(item.match_id) === String(match.match_id)
+              ? refreshedMatch
+              : item,
+          ),
+        );
+      }
+      setSavedMatches((current: number[]) =>
+        current.filter((savedIndex) => savedIndex !== index),
+      );
+      setEditingSaved(false);
+      setEditSnapshot(null);
+      setPointDraft(null);
+      setPointsChanged(false);
+      setRevertConfirmSide(null);
+    } finally {
+      setSavingMatchIndex(null);
+      setSavingMatchButtonKey(null);
+    }
+  };
 
   return (
     <AccordionItem
@@ -530,6 +605,71 @@ export default function ScoreMatchCard({
                   </Button>
                 )}
               </div>
+              {revertableSides.length > 0 && !editingSaved && (
+                <div className="flex flex-wrap justify-end gap-2">
+                  {revertableSides.map((side) => {
+                    const buttonKey = `${index}:revert:${side}`;
+                    const isThisButtonSaving =
+                      savingMatchButtonKey === buttonKey;
+                    return (
+                      <Button
+                        key={side}
+                        type="button"
+                        variant="outline"
+                        disabled={isSavingScores}
+                        onClick={() => setRevertConfirmSide(side)}
+                      >
+                        {isThisButtonSaving ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            Reverting…
+                          </>
+                        ) : (
+                          `Revert ${match[side].name} to Draft`
+                        )}
+                      </Button>
+                    );
+                  })}
+                </div>
+              )}
+              {revertConfirmSide && (
+                <AlertDialog
+                  open={Boolean(revertConfirmSide)}
+                  onOpenChange={(open) => {
+                    if (!isSavingScores && !open) setRevertConfirmSide(null);
+                  }}
+                >
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>
+                        Revert {match[revertConfirmSide].name} to draft?
+                      </AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This removes this team’s official scores from standings
+                        and player history, but keeps the entered scores as a
+                        draft. The other team’s saved scores remain official.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel disabled={isSavingScores}>
+                        Cancel
+                      </AlertDialogCancel>
+                      <AlertDialogAction
+                        disabled={isSavingScores}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          void revertTeam(revertConfirmSide);
+                        }}
+                      >
+                        {savingMatchButtonKey ===
+                        `${index}:revert:${revertConfirmSide}`
+                          ? 'Reverting…'
+                          : 'Revert to Draft'}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              )}
               <PointsSummary
                 result={pointSummary}
                 source={

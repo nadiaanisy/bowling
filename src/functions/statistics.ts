@@ -46,6 +46,18 @@ export function buildLeagueStatistics(
   const weeklyMap = new Map<string, WeeklyStatistic>();
   const standingsByBlock = new Map<string, Map<string, TeamStanding>>();
 
+  const totalForTeam = (team: MatchData['team1']) =>
+    team.players.reduce((total, player) => {
+      let enteredGames = 0;
+      const scratch = Array.from({ length: gamesPerWeek }, (_, index) => {
+        const value = player[`g${index + 1}`];
+        if (value === undefined || value === null) return 0;
+        enteredGames += 1;
+        return Number(value) || 0;
+      }).reduce((sum, score) => sum + score, 0);
+      return total + scratch + (Number(player.hdc) || 0) * enteredGames;
+    }, 0);
+
   const countEnteredGames = (team: MatchData['team1']) =>
     isBlind(team)
       ? 0
@@ -119,10 +131,17 @@ export function buildLeagueStatistics(
       match.status === 'completed' || savedSides.includes('team2');
     const team1Games = includeTeam1Games ? countEnteredGames(match.team1) : 0;
     const team2Games = includeTeam2Games ? countEnteredGames(match.team2) : 0;
+    const team1Pins = includeTeam1Games ? totalForTeam(match.team1) : 0;
+    const team2Pins = includeTeam2Games ? totalForTeam(match.team2) : 0;
     if (team1Standing) team1Standing.games += team1Games;
     if (team2Standing) team2Standing.games += team2Games;
     if (blockTeam1) blockTeam1.games += team1Games;
     if (blockTeam2) blockTeam2.games += team2Games;
+    if (team1Standing) team1Standing.pins += team1Pins;
+    if (team2Standing) team2Standing.pins += team2Pins;
+    if (blockTeam1) blockTeam1.pins += team1Pins;
+    if (blockTeam2) blockTeam2.pins += team2Pins;
+    weekly.totalPins += team1Pins + team2Pins;
 
     // A one-sided save earns its stored league points immediately, while the
     // fixture remains incomplete until the other team's scores are saved.
@@ -141,14 +160,6 @@ export function buildLeagueStatistics(
     }
 
     if (match.status === 'completed') {
-      const totalForTeam = (team: MatchData['team1']) =>
-        team.players.reduce((total, player) => {
-          const scratch = Array.from(
-            { length: gamesPerWeek },
-            (_, index) => Number(player[`g${index + 1}`]) || 0,
-          ).reduce((sum, score) => sum + score, 0);
-          return total + scratch + (Number(player.hdc) || 0) * gamesPerWeek;
-        }, 0);
       const points = calculateMatchPoints({
         match: match as any,
         matchIndex: 0,
@@ -193,24 +204,17 @@ export function buildLeagueStatistics(
         ],
         config: { ...setupConfig, players_per_game: playersPerGame },
       });
-      const leftPins = totalForTeam(match.team1);
-      const rightPins = totalForTeam(match.team2);
       weekly.completed += 1;
-      weekly.totalPins += leftPins + rightPins;
       if (team1Standing) {
         team1Standing.points += points.team1.total;
-        team1Standing.pins += leftPins;
         if (blockTeam1) {
           blockTeam1.points += points.team1.total;
-          blockTeam1.pins += leftPins;
         }
       }
       if (team2Standing) {
         team2Standing.points += points.team2.total;
-        team2Standing.pins += rightPins;
         if (blockTeam2) {
           blockTeam2.points += points.team2.total;
-          blockTeam2.pins += rightPins;
         }
       }
       if (team1Standing && team2Standing) {

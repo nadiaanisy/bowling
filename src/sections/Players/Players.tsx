@@ -64,6 +64,7 @@ import {
   UserPlus,
   Users,
   Loader2,
+  Info,
 } from 'lucide-react';
 
 export default function Players() {
@@ -676,7 +677,7 @@ export default function Players() {
         }}
       >
         <DialogContent
-          className="max-w-auto max-h-[90vh] overflow-hidden rounded-md border top-[25%] md:top-[20%] left-auto md:left-[35%]"
+          className="max-w-auto max-h-[85vh] overflow-y-auto rounded-md border top-[25%] md:top-[15%] left-auto md:left-[35%]"
           onPointerDownOutside={(event) => event.preventDefault()}
           onEscapeKeyDown={(event) => {
             if (saving) event.preventDefault();
@@ -685,13 +686,17 @@ export default function Players() {
           <DialogHeader>
             <DialogTitle>
               {editing
-                ? 'Edit player'
+                ? 'Edit player details'
                 : bulkMode
-                  ? 'Bulk add players'
-                  : 'Add player'}
+                  ? 'Add multiple players'
+                  : 'Add a new player'}
             </DialogTitle>
             <DialogDescription className="text-slate-400">
-              Assign player records to a team and choose roster type.
+              {editing
+                ? "Edit the player's team assignment and roster type."
+                : bulkMode
+                  ? 'Add multiple players, assign them to a team, and select their roster type.'
+                  : 'Add a player to a team and select their roster type.'}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -706,16 +711,19 @@ export default function Players() {
               }}
               className="space-y-4"
             >
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="single">
-                  <UserPlus className="h-4 w-4 mr-2" />
-                  Single Player
-                </TabsTrigger>
-                <TabsTrigger value="bulk">
-                  <Users className="h-4 w-4 mr-2" />
-                  Bulk Add
-                </TabsTrigger>
-              </TabsList>
+              {!editing && (
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="single">
+                    <UserPlus className="h-4 w-4 mr-2" />
+                    Single Player
+                  </TabsTrigger>
+
+                  <TabsTrigger value="bulk">
+                    <Users className="h-4 w-4 mr-2" />
+                    Bulk Add
+                  </TabsTrigger>
+                </TabsList>
+              )}
               {!teams.length && (
                 <p
                   role="status"
@@ -724,179 +732,261 @@ export default function Players() {
                   Create a team in Teams before adding players to this league.
                 </p>
               )}
-              <div className="space-y-2">
-                <Label htmlFor="player-team">Team</Label>
-                <select
-                  id="player-team"
-                  value={teamId}
-                  onChange={(e) => {
-                    resetEntryFields();
-                    setTeamId(e.target.value);
-                  }}
-                  className={inputClass}
-                  required
-                >
-                  <option value="">Choose a team</option>
-                  {teams.map((team) => (
-                    <option key={team.id} value={String(team.id)}>
-                      {team.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="player-type">Player Type</Label>
-                <select
-                  id="player-type"
-                  value={rosterType}
-                  onChange={(e) => {
-                    resetEntryFields();
-                    setRosterType(e.target.value as PlayerRosterType);
-                  }}
-                  className={inputClass}
-                >
-                  <option value="regular">Regular</option>
-                  <option
-                    value="substitute"
-                    disabled={
-                      config[PLAYER_SETUP_RULE_KEYS.allowSubstitutes] !== true
-                    }
-                  >
-                    Substitute
-                    {config[PLAYER_SETUP_RULE_KEYS.allowSubstitutes] !== true
-                      ? ' (disabled in setup)'
-                      : ''}
-                  </option>
-                </select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="player-bowler-category">Bowler Category</Label>
-                <select
-                  id="player-bowler-category"
-                  value={bowlerCategory}
-                  onChange={(e) => {
-                    resetEntryFields();
-                    setBowlerCategory(e.target.value as 'graded' | 'open');
-                  }}
-                  disabled={saving}
-                  className={inputClass}
-                >
-                  <option value="graded">Graded</option>
-                  <option
-                    value="open"
-                    disabled={
-                      config[PLAYER_SETUP_RULE_KEYS.allowOpenBowlers] !== true
-                    }
-                  >
-                    Open
-                    {config[PLAYER_SETUP_RULE_KEYS.allowOpenBowlers] === true
-                      ? ''
-                      : ' (disabled in setup)'}
-                  </option>
-                </select>
-                <p className="text-xs text-slate-500">
-                  Selected manually. In Bulk Add, this applies to every player.
-                  It does not change automatically when average changes.
-                </p>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="player-average-display">
-                    Bowling average
-                  </Label>
-                  <div
-                    id="player-average-display"
-                    className="rounded-lg border border-white/10 bg-[#0b0912] px-3 py-2.5 text-sm text-slate-300"
-                  >
-                    {formatAverage(editing ? (editing.average ?? 0) : 0)}
-                    <span className="ml-2 text-xs text-slate-500">
-                      Read only
-                    </span>
+
+              <div className="space-y-5">
+                {/* Player Information */}
+                <div className="space-y-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Player Information
+                  </h3>
+
+                  <TabsContent value="single" className="mt-0">
+                    <div className="space-y-2">
+                      <Label htmlFor="player-name">Player name</Label>
+                      <Input
+                        id="player-name"
+                        autoFocus
+                        value={name}
+                        onChange={(e) =>
+                          setName(e.target.value.toLocaleUpperCase())
+                        }
+                        disabled={saving}
+                        className="border-white/10 bg-[#0b0912]"
+                        required={!bulkMode}
+                      />
+                    </div>
+                  </TabsContent>
+                  <TabsContent value="bulk" className="mt-0">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-1.5">
+                        <Label htmlFor="bulk-player-names">Player list</Label>
+                        <button
+                          type="button"
+                          aria-label="Player list information"
+                          title=" One player per line: Name | Gender. The selected gender is used unless a line specifies Male or Female. Average starts at 0 and is calculated from saved Scores."
+                          className="text-slate-400 transition-colors hover:text-violet-300"
+                        >
+                          <Info className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      <Textarea
+                        id="bulk-player-names"
+                        rows={6}
+                        value={bulkNames}
+                        onChange={(e) =>
+                          setBulkNames(e.target.value.toLocaleUpperCase())
+                        }
+                        disabled={saving}
+                        placeholder={'John Doe | Female\nJane Smith | Male'}
+                        className="max-h-[200px] resize-none overflow-y-auto border-white/10 bg-[#0b0912]"
+                      />
+                    </div>
+                  </TabsContent>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="player-gender">
+                        {bulkMode ? 'Default gender' : 'Gender'}
+                      </Label>
+                      <select
+                        id="player-gender"
+                        value={gender}
+                        onChange={(event) => setGender(event.target.value)}
+                        className={inputClass}
+                      >
+                        <option value="">Not set</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                      </select>
+                    </div>
+
+                    {editing && (
+                      <>
+                        <div className="space-y-2">
+                          <Label htmlFor="player-status">Status</Label>
+                          <select
+                            id="player-status"
+                            value={status}
+                            onChange={(e) => setStatus(e.target.value)}
+                            className={inputClass}
+                          >
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                          </select>
+                        </div>
+                      </>
+                    )}
                   </div>
-                  <p className="text-xs text-slate-500">
-                    Starts at 0. Calculated from saved Scores: total pins
-                    divided by recorded games, rounded to a whole pin.
-                  </p>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="player-gender">
-                    {bulkMode ? 'Default gender' : 'Gender'}
-                  </Label>
-                  <select
-                    id="player-gender"
-                    value={gender}
-                    onChange={(event) => setGender(event.target.value)}
-                    className={inputClass}
-                  >
-                    <option value="">Not set</option>
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
-                  </select>
+
+                {/* Team Assignment */}
+                <div className="space-y-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Team Assignment
+                  </h3>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="player-team">Team</Label>
+                      <select
+                        id="player-team"
+                        value={teamId}
+                        onChange={(e) => {
+                          resetEntryFields();
+                          setTeamId(e.target.value);
+                        }}
+                        className={inputClass}
+                        required
+                      >
+                        <option value="">Choose a team</option>
+                        {teams.map((team) => (
+                          <option key={team.id} value={String(team.id)}>
+                            {team.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="player-type">Type</Label>
+                      <select
+                        id="player-type"
+                        value={rosterType}
+                        onChange={(e) => {
+                          resetEntryFields();
+                          setRosterType(e.target.value as PlayerRosterType);
+                        }}
+                        className={inputClass}
+                      >
+                        <option value="regular">Regular</option>
+                        <option
+                          value="substitute"
+                          disabled={
+                            config[PLAYER_SETUP_RULE_KEYS.allowSubstitutes] !==
+                            true
+                          }
+                        >
+                          Substitute
+                          {config[PLAYER_SETUP_RULE_KEYS.allowSubstitutes] !==
+                          true
+                            ? ' (disabled in setup)'
+                            : ''}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <TabsContent value="bulk" className="mt-0">
-                <div className="space-y-2">
-                  <Label htmlFor="bulk-player-names">Player list</Label>
-                  <Textarea
-                    id="bulk-player-names"
-                    rows={6}
-                    value={bulkNames}
-                    onChange={(e) =>
-                      setBulkNames(e.target.value.toLocaleUpperCase())
-                    }
-                    disabled={saving}
-                    placeholder={'John Doe | Female\nJane Smith | Male'}
-                    className="max-h-[200px] resize-none overflow-y-auto"
-                  />
-                  <p className="text-sm text-muted-foreground">
-                    One player per line: Name | Gender. The selected gender is
-                    used unless a line specifies Male or Female. Average starts
-                    at 0 and is calculated from saved Scores.
-                  </p>
+
+                {/* Bowling Information */}
+                <div className="space-y-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Bowling Information
+                  </h3>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-1.5">
+                        <Label htmlFor="player-bowler-category">
+                          Bowler Category
+                        </Label>
+                        <button
+                          type="button"
+                          aria-label="Bowler category information"
+                          title="Selected manually. In Bulk Add, this applies to every player. It does not change automatically when average changes."
+                          className="text-slate-400 transition-colors hover:text-violet-300"
+                        >
+                          <Info className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <select
+                        id="player-bowler-category"
+                        value={bowlerCategory}
+                        onChange={(e) => {
+                          resetEntryFields();
+                          setBowlerCategory(
+                            e.target.value as 'graded' | 'open',
+                          );
+                        }}
+                        disabled={saving}
+                        className={inputClass}
+                      >
+                        <option value="graded">Graded</option>
+                        <option
+                          value="open"
+                          disabled={
+                            config[PLAYER_SETUP_RULE_KEYS.allowOpenBowlers] !==
+                            true
+                          }
+                        >
+                          Open
+                          {config[PLAYER_SETUP_RULE_KEYS.allowOpenBowlers] ===
+                          true
+                            ? ''
+                            : ' (disabled in setup)'}
+                        </option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-1.5">
+                        <Label htmlFor="player-average-display">Average</Label>
+                        <button
+                          type="button"
+                          aria-label="Bowler average information"
+                          title="Starts at 0. Calculated from saved Scores: total pins divided by recorded games, rounded to a whole pin."
+                          className="text-slate-400 transition-colors hover:text-violet-300"
+                        >
+                          <Info className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <div
+                        id="player-average-display"
+                        className="rounded-lg border border-white/10 bg-[#0b0912] px-3 py-2.5 text-sm text-slate-300"
+                      >
+                        {formatAverage(editing ? (editing.average ?? 0) : 0)}
+                        <span className="ml-2 text-xs text-slate-500">
+                          Read only
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </TabsContent>
-              <TabsContent value="single" className="mt-0">
-                <div className="space-y-2">
-                  <Label htmlFor="player-name">Player name</Label>
-                  <Input
-                    id="player-name"
-                    autoFocus
-                    value={name}
-                    onChange={(e) =>
-                      setName(e.target.value.toLocaleUpperCase())
-                    }
-                    disabled={saving}
-                    className="border-white/10 bg-[#0b0912]"
-                    required={!bulkMode}
-                  />
-                </div>
-              </TabsContent>
-              {editing && (
-                <>
+
+                {/* Additional Information */}
+                {editing && (
                   <div className="space-y-2">
-                    <Label htmlFor="player-status">Status</Label>
-                    <select
-                      id="player-status"
-                      value={status}
-                      onChange={(e) => setStatus(e.target.value)}
-                      className={inputClass}
-                    >
-                      <option value="active">Active</option>
-                      <option value="inactive">Inactive</option>
-                    </select>
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      Additional Information
+                    </h3>
+                    <div className="space-y-2">
+                      <Label htmlFor="player-notes">Notes</Label>
+                      <Textarea
+                        id="player-notes"
+                        rows={3}
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        className="border-white/10 bg-[#0b0912]"
+                      />
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="player-notes">Notes</Label>
-                    <Textarea
-                      id="player-notes"
-                      rows={3}
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      className="border-white/10 bg-[#0b0912]"
-                    />
-                  </div>
-                </>
-              )}
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Team */}
+
+                {/* Type */}
+
+                {/* Category */}
+
+                {/* Average */}
+
+                {/* Gender */}
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2"></div>
+
               <DialogFooter>
                 <Button
                   type="button"

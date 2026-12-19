@@ -396,25 +396,37 @@ export default function Scores() {
           />
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <ImportRecapDialog
-            disabled={isSavingScores}
-            selectedLeague={selectedLeague}
-            weekNumber={weekInScores}
-            blockId={blockNumber}
-            matches={scores}
-            gamesPerWeek={gamesPerWeek}
-            playersPerGame={playersPerGame}
-            blindScore={blindScore}
-            setupConfig={selectedLeagueData?.setup_config ?? {}}
-            onImported={(refreshed) => {
-              setScores(refreshed);
-              setSavedMatches(
-                refreshed.flatMap((match: any, index: number) =>
-                  match.hasScore ? [index] : [],
-                ),
-              );
-            }}
-          />
+          <div className="flex flex-col items-end gap-1">
+            <ImportRecapDialog
+              disabled={isSavingScores}
+              selectedLeague={selectedLeague}
+              weekNumber={weekInScores}
+              blockId={blockNumber}
+              blockLabel={
+                blocksData.find(
+                  (block) => String(block.id) === String(blockNumber),
+                )?.number ?? null
+              }
+              matches={scores}
+              gamesPerWeek={gamesPerWeek}
+              playersPerGame={playersPerGame}
+              blindScore={blindScore}
+              setupConfig={selectedLeagueData?.setup_config ?? {}}
+              onImported={(refreshed) => {
+                setScores(refreshed);
+                setSavedMatches(
+                  refreshed.flatMap((match: any, index: number) =>
+                    match.hasScore ? [index] : [],
+                  ),
+                );
+              }}
+            />
+            {(!blockNumber || !weekInScores) && (
+              <span className="text-right text-xs text-amber-300">
+                Select a block and week before importing.
+              </span>
+            )}
+          </div>
           <Button
             variant="outline"
             onClick={() => setScoresRefreshKey((key) => key + 1)}

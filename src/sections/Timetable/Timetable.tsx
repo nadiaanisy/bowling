@@ -465,6 +465,8 @@ export default function Timetable() {
         <div className="mt-10">
           <Schedule
             leagueId={selectedLeague}
+            teams={timetableTeams}
+            lanes={lanes}
             blocksData={blocksData}
             blockNumber={blockNumber}
             setBlockNumber={setBlockNumber}

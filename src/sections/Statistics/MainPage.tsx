@@ -120,7 +120,16 @@ export default function Statistics() {
     return () => {
       current = false;
     };
-  }, [selectedLeague, reloadKey, gamesPerWeek, playersPerGame, setup]);
+  }, [
+    selectedLeague,
+    reloadKey,
+    gamesPerWeek,
+    playersPerGame,
+    setup,
+    setError,
+    setLoading,
+    setStatistics,
+  ]);
 
   const blockOptions = useMemo(
     () =>
@@ -215,10 +224,15 @@ export default function Statistics() {
       .filter((team) => team.points > 0)
       .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name))
       .slice(0, 6);
-  }, [statistics, blockFilter, blockOptions]);
+  }, [statistics, blockFilter]);
   const maxBlockPoints = Math.max(1, ...blockPoints.map((team) => team.points));
   const completedFixtures = filteredMatches.filter(
     (match) => match.status === 'completed',
+  );
+  const savedTeamFixtures = filteredMatches.filter(
+    (match) =>
+      match.status === 'completed' ||
+      (match.scoreState?.savedSides?.length ?? 0) > 0,
   );
   const awardWeeks = useMemo(() => {
     const unique = new Map<string, { key: string; label: string }>();
@@ -235,12 +249,12 @@ export default function Statistics() {
   }, [filteredWeekly]);
   const awardFixtures = useMemo(
     () =>
-      completedFixtures.filter(
+      savedTeamFixtures.filter(
         (match) =>
           awardWeekFilter === 'all' ||
           `${match.block_id}:${match.week_number}` === awardWeekFilter,
       ),
-    [completedFixtures, awardWeekFilter],
+    [savedTeamFixtures, awardWeekFilter],
   );
   const overallPins = completedFixtures.reduce((sum, match) => {
     const sumTeam = (team: typeof match.team1) =>
@@ -264,8 +278,14 @@ export default function Statistics() {
   );
   const teamHighs = useMemo(() => {
     const highs = new Map<string, { game: number; series: number }>();
-    completedFixtures.forEach((match) =>
-      [match.team1, match.team2].forEach((team) => {
+    savedTeamFixtures.forEach((match) =>
+      [match.team1, match.team2].forEach((team, teamIndex) => {
+        const side = teamIndex === 0 ? 'team1' : 'team2';
+        if (
+          match.status !== 'completed' &&
+          !match.scoreState?.savedSides?.includes(side)
+        )
+          return;
         if (team.name.trim().toLowerCase() === 'blind') return;
         const games = Array.from({ length: gamesPerWeek }, (_, gameIndex) =>
           team.players.reduce(
@@ -286,7 +306,7 @@ export default function Statistics() {
       }),
     );
     return highs;
-  }, [completedFixtures, gamesPerWeek]);
+  }, [savedTeamFixtures, gamesPerWeek]);
   const awards = useMemo(() => {
     const teamGames: Array<{ name: string; value: number; detail: string }> =
       [];
@@ -301,7 +321,13 @@ export default function Statistics() {
     const playerSeries: Array<{ name: string; value: number; detail: string }> =
       [];
     awardFixtures.forEach((match) =>
-      [match.team1, match.team2].forEach((team) => {
+      [match.team1, match.team2].forEach((team, teamIndex) => {
+        const side = teamIndex === 0 ? 'team1' : 'team2';
+        if (
+          match.status !== 'completed' &&
+          !match.scoreState?.savedSides?.includes(side)
+        )
+          return;
         if (team.name.trim().toLowerCase() === 'blind' || !team.players.length)
           return;
         const totals = Array.from({ length: gamesPerWeek }, (_, gameIndex) =>

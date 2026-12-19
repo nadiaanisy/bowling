@@ -309,7 +309,11 @@ export default function Dashboard() {
                       Upcoming Matches
                     </h2>
                     <p className="text-xs text-slate-400">
-                      Next scheduled league matchups
+                      {dashboardData?.upcoming_matches.length ?? 0} upcoming
+                      matchups
+                      {(dashboardData?.upcoming_matches.length ?? 0) > 4
+                        ? ' · scroll to see all'
+                        : ''}
                     </p>
                   </div>
                 </div>
@@ -323,7 +327,11 @@ export default function Dashboard() {
                     ))}
                   </div>
                 ) : dashboardData?.upcoming_matches.length ? (
-                  <div className="max-h-[460px] space-y-2 overflow-y-auto overscroll-contain pr-1">
+                  <div
+                    className="max-h-[460px] space-y-2 overflow-y-auto overscroll-contain pr-1"
+                    aria-label="Upcoming scheduled matches"
+                    tabIndex={0}
+                  >
                     {dashboardData.upcoming_matches.map((match) => (
                       <div
                         key={match.match_id}
