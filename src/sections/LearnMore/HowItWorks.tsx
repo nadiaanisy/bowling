@@ -2,12 +2,21 @@ import {
   Card,
   CardContent
 } from '../../components/card';
+import { motion } from 'motion/react';
+import { RefreshCw } from 'lucide-react';
+import { UseHook } from '../../utils/hooks';
 import { Badge } from '../../components/badge';
 import { howItWorks } from '../../utils/constants/landing';
-import { RefreshCw } from 'lucide-react';
-import { motion } from 'motion/react';
 
 export default function HowItWorks() {
+  const { t } = UseHook();
+
+  const stepCount = howItWorks.length;
+  const stepLabel =
+    stepCount === 1
+      ? t('LANDING.HOW_IT_WORKS.STEP')
+      : t('LANDING.HOW_IT_WORKS.STEPS');
+
   return (
     <section className="relative z-10 container mx-auto px-4 py-24">
       <motion.div
@@ -18,25 +27,34 @@ export default function HowItWorks() {
       >
         <Badge className="gap-2 bg-primary/20 text-primary border-primary/30 mb-4">
           <RefreshCw className="h-3 w-3" />
-          How It Works
+          {t('LANDING.HOW_IT_WORKS.BADGE')}
         </Badge>
 
         <h2 className="text-4xl font-bold mb-4">
-          Up and Running in
+          {t('LANDING.HOW_IT_WORKS.HEADING_PREFIX')}
           <span className="gradient-text">
             {' '}
-            {howItWorks.length} {howItWorks.length === 1 ? 'Step' : 'Steps'}
+            {stepCount} {stepLabel}
           </span>
         </h2>
 
         <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-          From first login to full league management — the workflow is designed
-          to get out of your way.
+          {t('LANDING.HOW_IT_WORKS.DESCRIPTION')}
         </p>
       </motion.div>
 
       <div
-        className={`grid gap-4 ${howItWorks.length === 1 ? 'md:grid-cols-1 max-w-md mx-auto' : howItWorks.length === 2 ? 'md:grid-cols-2' : howItWorks.length === 3 ? 'md:grid-cols-3' : howItWorks.length === 4 ? 'md:grid-cols-4' : 'md:grid-cols-5'}`}
+        className={`grid gap-4 ${
+          stepCount === 1
+            ? 'md:grid-cols-1 max-w-md mx-auto'
+            : stepCount === 2
+              ? 'md:grid-cols-2'
+              : stepCount === 3
+                ? 'md:grid-cols-3'
+                : stepCount === 4
+                  ? 'md:grid-cols-4'
+                  : 'md:grid-cols-5'
+        }`}
       >
         {howItWorks.map((step, index) => {
           const Icon = step.icon;
@@ -50,7 +68,7 @@ export default function HowItWorks() {
               transition={{ delay: index * 0.1 }}
               className="relative"
             >
-              {index < howItWorks.length - 1 && (
+              {index < stepCount - 1 && (
                 <div className="hidden md:block absolute top-8 left-[calc(50%+2rem)] right-0 h-px bg-gradient-to-r from-border to-transparent z-0" />
               )}
 

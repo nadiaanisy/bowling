@@ -2,12 +2,15 @@ import {
   Card,
   CardContent
 } from '../../components/card';
-import { Badge } from '../../components/badge';
-import { capabilities } from '../../utils/constants/landing';
 import { Star } from 'lucide-react';
 import { motion } from 'motion/react';
+import { UseHook } from '../../utils/hooks';
+import { Badge } from '../../components/badge';
+import { capabilities } from '../../utils/constants/landing';
 
 export default function Capabilities() {
+  const { t } = UseHook();
+
   return (
     <section className="relative z-10 container mx-auto px-4 py-16">
       <motion.div
@@ -18,12 +21,14 @@ export default function Capabilities() {
       >
         <Badge className="gap-2 bg-primary/20 text-primary border-primary/30 mb-4">
           <Star className="h-3 w-3" />
-          By the Numbers
+          {t('LANDING.CAPABILITIES.BADGE')}
         </Badge>
 
         <h2 className="text-4xl font-bold">
-          Built for Scale,
-          <span className="gradient-text"> Designed for Simplicity</span>
+          {t('LANDING.CAPABILITIES.HEADING_PREFIX')}
+          <span className="gradient-text">
+            {t('LANDING.CAPABILITIES.HEADING_SUFFIX')}
+          </span>
         </h2>
       </motion.div>
 

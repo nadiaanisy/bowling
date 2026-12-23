@@ -324,6 +324,8 @@ export const useInitialHook = () => {
     setHoveredFeature,
     showLearnMore,
     setShowLearnMore,
+    openFaq,
+    setOpenFaq,
     selectedLeague,
     setSelectedLeague,
     selectedLeagueName,

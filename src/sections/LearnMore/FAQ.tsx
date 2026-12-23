@@ -1,15 +1,16 @@
 import {
-  Card,
-  CardContent
-} from '../../components/card';
-import { Badge } from '../../components/badge';
-import { faqs } from '../../utils/constants/landing';
-import {
   ChevronDown,
   ChevronUp,
   Sparkles
 } from 'lucide-react';
+import {
+  Card,
+  CardContent
+} from '../../components/card';
 import { motion } from 'motion/react';
+import { UseHook } from '../../utils/hooks';
+import { Badge } from '../../components/badge';
+import { faqs } from '../../utils/constants/landing';
 
 interface FAQProps {
   openFaq: number | null;
@@ -17,6 +18,8 @@ interface FAQProps {
 }
 
 export default function FAQ({ openFaq, setOpenFaq }: FAQProps) {
+  const { t } = UseHook();
+
   return (
     <section className="relative z-10 container mx-auto px-4 py-20 max-w-3xl">
       <motion.div
@@ -31,8 +34,10 @@ export default function FAQ({ openFaq, setOpenFaq }: FAQProps) {
         </Badge>
 
         <h2 className="text-4xl font-bold">
-          Common
-          <span className="gradient-text"> Questions</span>
+          {t('LANDING.FAQ.HEADING_PREFIX')}
+          <span className="gradient-text">
+            {t('LANDING.FAQ.HEADING_SUFFIX')}
+          </span>
         </h2>
       </motion.div>
 

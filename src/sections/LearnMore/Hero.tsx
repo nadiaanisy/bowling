@@ -1,8 +1,11 @@
-import { Badge } from '../../components/badge';
-import { BookOpen } from 'lucide-react';
 import { motion } from 'motion/react';
+import { BookOpen } from 'lucide-react';
+import { UseHook } from '../../utils/hooks';
+import { Badge } from '../../components/badge';
 
 export default function Hero() {
+  const { t } = UseHook();
+
   return (
     <section className="relative z-10 container mx-auto px-4 py-20 text-center">
       <motion.div
@@ -13,18 +16,19 @@ export default function Hero() {
       >
         <Badge className="gap-2 bg-primary/20 text-primary border-primary/30">
           <BookOpen className="h-3 w-3" />
-          Complete Feature Guide
+          {t('LANDING.LEARN_MORE_HERO.BADGE')}
         </Badge>
 
         <h1 className="text-5xl md:text-6xl font-bold leading-tight">
-          Everything Strike Manager
-          <span className="block gradient-text">Can Do for You</span>
+          {t('LANDING.LEARN_MORE_HERO.HEADING_PREFIX')}{' '}
+          {t('SIDEBAR.SYSTEM_NAME')}
+          <span className="block gradient-text">
+            {t('LANDING.LEARN_MORE_HERO.HEADING_SUFFIX')}
+          </span>
         </h1>
 
         <p className="text-xl text-muted-foreground">
-          A deep dive into every feature — from score entry to AI-powered
-          forecasting. Built for league secretaries who want less spreadsheet
-          work and more time bowling.
+          {t('LANDING.LEARN_MORE_HERO.DESCRIPTION')}
         </p>
       </motion.div>
     </section>

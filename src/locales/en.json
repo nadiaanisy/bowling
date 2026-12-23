@@ -3,6 +3,7 @@
     "LOGOUT": "Logout"
   },
   "COMMON": {
+    "BACK": "Back",
     "STATUS": {
       "COMING_SOON": "Coming Soon"
     }
@@ -45,6 +46,40 @@
     },
     "FOOTER": {
       "COPYRIGHT": "© 2026 Strike Manager. Perfect game, perfect management."
+    },
+    "LEARN_MORE_HEADER": {
+      "BADGE": "Learn More",
+      "GET_STARTED": "Get Started"
+    },
+    "LEARN_MORE_HERO": {
+      "BADGE": "Complete Feature Guide",
+      "HEADING_PREFIX": "Everything",
+      "HEADING_SUFFIX": "Can Do for You",
+      "DESCRIPTION": "A deep dive into every feature — from score entry to AI-powered forecasting. Built for league secretaries who want less spreadsheet work and more time bowling."
+    },
+    "HOW_IT_WORKS": {
+      "BADGE": "How It Works",
+      "HEADING_PREFIX": "Up and Running in",
+      "STEP": "Step",
+      "STEPS": "Steps",
+      "DESCRIPTION": "From first login to full league management — the workflow is designed to get out of your way."
+    },
+    "CAPABILITIES": {
+      "BADGE": "By the Numbers",
+      "HEADING_PREFIX": "Built for Scale,",
+      "HEADING_SUFFIX": " Designed for Simplicity"
+    },
+    "FAQ": {
+      "HEADING_PREFIX": "Common",
+      "HEADING_SUFFIX": " Questions"
+    },
+    "LEARN_MORE_CTA": {
+      "HEADING_PREFIX": "Ready to",
+      "STRIKE": "Strike",
+      "HEADING_SUFFIX": "?",
+      "DESCRIPTION": "You now know what Strike Manager can do. Log in and take control of your league today.",
+      "LAUNCH_BUTTON": "Launch Dashboard",
+      "BACK_BUTTON": "Back to Home"
     }
   },
   "LANGUAGE": {

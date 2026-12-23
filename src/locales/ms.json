@@ -3,6 +3,7 @@
     "LOGOUT": "Log Keluar"
   },
   "COMMON": {
+    "BACK": "Kembali",
     "STATUS": {
       "COMING_SOON": "Akan Datang"
     }
@@ -45,6 +46,40 @@
     },
     "FOOTER": {
       "COPYRIGHT": "© 2026 Strike Manager. Permainan sempurna, pengurusan cemerlang."
+    },
+    "LEARN_MORE_HEADER": {
+      "BADGE": "Ketahui Lebih Lanjut",
+      "GET_STARTED": "Mula Sekarang"
+    },
+    "LEARN_MORE_HERO": {
+      "BADGE": "Panduan Lengkap Ciri Sistem",
+      "HEADING_PREFIX": "Segala Yang",
+      "HEADING_SUFFIX": "Boleh Lakukan Untuk Anda",
+      "DESCRIPTION": "Kenali setiap ciri dengan lebih mendalam — daripada kemasukan skor hingga ramalan berkuasa AI. Dibina untuk setiausaha liga yang ingin mengurangkan kerja hamparan dan meluangkan lebih banyak masa bermain boling."
+    },
+    "HOW_IT_WORKS": {
+      "BADGE": "Cara Ia Berfungsi",
+      "HEADING_PREFIX": "Bermula Dengan Mudah Dalam",
+      "STEP": "Langkah",
+      "STEPS": "Langkah",
+      "DESCRIPTION": "Daripada log masuk pertama hingga pengurusan liga sepenuhnya — aliran kerja direka supaya anda boleh fokus pada perkara yang penting."
+    },
+    "CAPABILITIES": {
+      "BADGE": "Melalui Angka",
+      "HEADING_PREFIX": "Dibina untuk Skala,",
+      "HEADING_SUFFIX": " Direka untuk Kemudahan"
+    },
+    "FAQ": {
+      "HEADING_PREFIX": "Soalan",
+      "HEADING_SUFFIX": " Lazim"
+    },
+    "LEARN_MORE_CTA": {
+      "HEADING_PREFIX": "Bersedia untuk",
+      "STRIKE": "Strike",
+      "HEADING_SUFFIX": "?",
+      "DESCRIPTION": "Kini anda sudah mengetahui keupayaan Strike Manager. Log masuk dan mula menguruskan liga anda hari ini.",
+      "LAUNCH_BUTTON": "Lancarkan Papan Pemuka",
+      "BACK_BUTTON": "Kembali ke Laman Utama"
     }
   },
   "LANGUAGE": {

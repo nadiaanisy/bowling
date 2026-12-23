@@ -1,15 +1,16 @@
 import {
-  Card,
-  CardContent
-} from '../../components/card';
-import { Button } from '../../components/button';
-import {
   ArrowLeft,
   ArrowRight,
   Trophy,
   Zap
 } from 'lucide-react';
+import {
+  Card,
+  CardContent
+} from '../../components/card';
 import { motion } from 'motion/react';
+import { UseHook } from '../../utils/hooks';
+import { Button } from '../../components/button';
 
 interface CTAProps {
   onBack: () => void;
@@ -17,6 +18,8 @@ interface CTAProps {
 }
 
 export default function CTA({ onBack, onGetStarted }: CTAProps) {
+  const { t } = UseHook();
+
   return (
     <section className="relative z-10 container mx-auto px-4 py-20">
       <motion.div
@@ -34,12 +37,15 @@ export default function CTA({ onBack, onGetStarted }: CTAProps) {
               </div>
 
               <h2 className="text-4xl font-bold">
-                Ready to <span className="gradient-text">Strike</span>?
+                {t('LANDING.LEARN_MORE_CTA.HEADING_PREFIX')}{' '}
+                <span className="gradient-text">
+                  {t('LANDING.LEARN_MORE_CTA.STRIKE')}
+                </span>
+                {t('LANDING.LEARN_MORE_CTA.HEADING_SUFFIX')}
               </h2>
 
               <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-                You now know what Strike Manager can do. Log in and take control
-                of your league today.
+                {t('LANDING.LEARN_MORE_CTA.DESCRIPTION')}
               </p>
 
               <div className="flex flex-wrap gap-4 justify-center pt-2">
@@ -49,7 +55,7 @@ export default function CTA({ onBack, onGetStarted }: CTAProps) {
                   className="gap-2 bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-500 hover:from-purple-600 hover:via-pink-600 hover:to-cyan-600 text-white border-0 shadow-lg shadow-purple-500/50"
                 >
                   <Zap className="h-5 w-5" />
-                  Launch Dashboard
+                  {t('LANDING.LEARN_MORE_CTA.LAUNCH_BUTTON')}
                   <ArrowRight className="h-5 w-5" />
                 </Button>
 
@@ -60,7 +66,7 @@ export default function CTA({ onBack, onGetStarted }: CTAProps) {
                   className="gap-2 glass"
                 >
                   <ArrowLeft className="h-5 w-5" />
-                  Back to Home
+                  {t('LANDING.LEARN_MORE_CTA.BACK_BUTTON')}
                 </Button>
               </div>
             </CardContent>

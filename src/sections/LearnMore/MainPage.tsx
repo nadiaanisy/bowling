@@ -6,7 +6,7 @@ import Header from './Header';
 import Features from './Features';
 import HowItWorks from './HowItWorks';
 import Capabilities from './Capabilities';
-import { useCustomHook } from '../../utils/hooks';
+import { UseHook } from '../../utils/hooks';
 
 interface LearnMoreProps {
   onBack: () => void;
@@ -14,7 +14,7 @@ interface LearnMoreProps {
 }
 
 export default function LearnMore({ onBack, onGetStarted }: LearnMoreProps) {
-  const { openFaq, setOpenFaq } = useCustomHook();
+  const { openFaq, setOpenFaq } = UseHook();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-purple-950/20 overflow-hidden">
