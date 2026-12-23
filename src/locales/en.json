@@ -1,0 +1,21 @@
+{
+  "NAVIGATION": {
+    "GROUPS": {
+      "OVERVIEW": "Overview",
+      "LEAGUE": "League",
+      "INSIGHTS": "Insights"
+    },
+    "ITEMS": {
+      "DASHBOARD": "Dashboard",
+      "HANDICAP": "Handicap",
+      "TEAMS": "Teams",
+      "PLAYERS": "Players",
+      "TIMETABLE": "Timetable",
+      "SCORES": "Scores",
+      "SETTINGS": "Settings",
+      "STATISTICS": "Statistics",
+      "ANALYTICS": "Analytics",
+      "FORECAST": "Forecast"
+    }
+  }
+}

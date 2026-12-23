@@ -1,4 +1,3 @@
-import type { NavigationGroup } from '../type';
 import {
   Activity,
   BarChart3,
@@ -11,75 +10,89 @@ import {
   UsersRound,
   Settings2,
 } from 'lucide-react';
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { NavigationGroup } from '../type';
 
-export const navigationGroups: NavigationGroup[] = [
-  {
-    label: 'Overview',
-    items: [
+export function useNavigationGroups(): NavigationGroup[] {
+  const { t } = useTranslation();
+
+  return useMemo(
+    () => [
       {
-        id: 'dashboard',
-        label: 'Dashboard',
-        icon: LayoutDashboard,
-        available: true,
+        label: t('NAVIGATION.GROUPS.OVERVIEW'),
+        items: [
+          {
+            id: 'dashboard',
+            label: t('NAVIGATION.ITEMS.DASHBOARD'),
+            icon: LayoutDashboard,
+            available: true,
+          },
+        ],
+      },
+      {
+        label: t('NAVIGATION.GROUPS.LEAGUE'),
+        items: [
+          {
+            id: 'hdc',
+            label: t('NAVIGATION.ITEMS.HANDICAP'),
+            icon: SlidersHorizontal,
+            available: true,
+          },
+          {
+            id: 'teams',
+            label: t('NAVIGATION.ITEMS.TEAMS'),
+            icon: UsersRound,
+            available: true,
+          },
+          {
+            id: 'players',
+            label: t('NAVIGATION.ITEMS.PLAYERS'),
+            icon: UserRound,
+            available: true,
+          },
+          {
+            id: 'timetable',
+            label: t('NAVIGATION.ITEMS.TIMETABLE'),
+            icon: CalendarDays,
+            available: true,
+          },
+          {
+            id: 'scores',
+            label: t('NAVIGATION.ITEMS.SCORES'),
+            icon: Trophy,
+            available: true,
+          },
+          {
+            id: 'settings',
+            label: t('NAVIGATION.ITEMS.SETTINGS'),
+            icon: Settings2,
+          },
+        ],
+      },
+      {
+        label: t('NAVIGATION.GROUPS.INSIGHTS'),
+        items: [
+          {
+            id: 'statistics',
+            label: t('NAVIGATION.ITEMS.STATISTICS'),
+            icon: BarChart3,
+            available: true,
+          },
+          {
+            id: 'analytics',
+            label: t('NAVIGATION.ITEMS.ANALYTICS'),
+            icon: Activity,
+            available: true,
+          },
+          {
+            id: 'forecast',
+            label: t('NAVIGATION.ITEMS.FORECAST'),
+            icon: TrendingUp,
+          },
+        ],
       },
     ],
-  },
-  {
-    label: 'League',
-    items: [
-      {
-        id: 'hdc',
-        label: 'Handicap',
-        icon: SlidersHorizontal,
-        available: true,
-      },
-      {
-        id: 'teams',
-        label: 'Teams',
-        icon: UsersRound,
-        available: true,
-      },
-      {
-        id: 'players',
-        label: 'Players',
-        icon: UserRound,
-        available: true,
-      },
-      {
-        id: 'timetable',
-        label: 'Timetable',
-        icon: CalendarDays,
-        available: true,
-      },
-      {
-        id: 'scores',
-        label: 'Scores',
-        icon: Trophy,
-        available: true,
-      },
-      { id: 'settings', label: 'Settings', icon: Settings2 },
-    ],
-  },
-  {
-    label: 'Insights',
-    items: [
-      {
-        id: 'statistics',
-        label: 'Statistics',
-        icon: BarChart3,
-        available: true,
-      },
-      {
-        id: 'analytics',
-        label: 'Analytics',
-        icon: Activity,
-        available: true,
-      },
-      {
-        id: 'forecast',
-        label: 'Forecast',
-        icon: TrendingUp,
-      },
-    ],
-  },
-];
+    [t],
+  );
+}

@@ -1,0 +1,21 @@
+{
+    "NAVIGATION": {
+      "GROUPS": {
+        "OVERVIEW": "Ringkasan",
+        "LEAGUE": "Liga",
+        "INSIGHTS": "Pencerahan"
+      },
+      "ITEMS": {
+        "DASHBOARD": "Papan Pemuka",
+        "HANDICAP": "Pin Tambahan",
+        "TEAMS": "Pasukan",
+        "PLAYERS": "Pemain",
+        "TIMETABLE": "Jadual",
+        "SCORES": "Skor",
+        "SETTINGS": "Tetapan",
+        "STATISTICS": "Statistik",
+        "ANALYTICS": "Analitik",
+        "FORECAST": "Ramalan"
+      }
+    }
+  }
