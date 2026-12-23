@@ -1,12 +1,12 @@
 'use client';
 
-import * as React from 'react';
-import { cn } from '../functions/cn';
 import {
   CheckIcon,
   ChevronDownIcon,
   ChevronUpIcon
 } from 'lucide-react';
+import * as React from 'react';
+import { cn } from '../utils/functions/cn';
 import * as SelectPrimitive from '@radix-ui/react-select';
 
 function Select({

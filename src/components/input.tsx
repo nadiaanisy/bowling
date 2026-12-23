@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { cn } from '../functions/cn';
+import { cn } from '../utils/functions/cn';
 
 function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
   return (

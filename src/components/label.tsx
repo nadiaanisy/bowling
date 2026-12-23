@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { cn } from '../functions/cn';
+import { cn } from '../utils/functions/cn';
 import * as LabelPrimitive from '@radix-ui/react-label';
 
 function Label({
