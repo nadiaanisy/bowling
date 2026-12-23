@@ -4,7 +4,7 @@ import Footer from './Footer';
 import Header from './Header';
 import Features from './Features';
 import WhyChooseUs from './WhyChooseUs';
-import { useCustomHook } from '../../utils/hooks';
+import { UseHook } from '../../utils/hooks';
 import LearnMore from '../LearnMore/MainPage';
 
 interface LandingProps {
@@ -13,7 +13,7 @@ interface LandingProps {
 
 export default function Landing({ onGetStarted }: LandingProps) {
   const { hoveredFeature, setHoveredFeature, showLearnMore, setShowLearnMore } =
-    useCustomHook();
+    UseHook();
 
   if (showLearnMore) {
     return (

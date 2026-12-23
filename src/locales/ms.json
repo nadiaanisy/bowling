@@ -1,21 +1,91 @@
 {
+  "AUTH": {
+    "LOGOUT": "Log Keluar"
+  },
+  "COMMON": {
+    "STATUS": {
+      "COMING_SOON": "Akan Datang"
+    }
+  },
+  "LANDING": {
+    "HEADER": {
+      "DESCRIPTION": "Sistem Liga Boling Profesional",
+      "GET_STARTED": "Mula Sekarang"
+    },
+    "HERO": {
+      "BADGE": "Pengurusan Liga Berkuasa AI",
+      "HEADING_PREFIX": "Kuasai",
+      "HEADING_SUFFIX": "Liga Boling Anda",
+      "DESCRIPTION": "Sistem pengurusan lengkap untuk liga boling. Jejak pemain, analisis prestasi dan ramalkan perlawanan dengan cadangan AI yang pintar.",
+      "LAUNCH_BUTTON": "Lancarkan Papan Pemuka",
+      "LEARN_MORE": "Ketahui Lebih Lanjut",
+      "IMAGE_ALT": "Pusat boling moden"
+    },
+    "CTA": {
+      "HEADING_PREFIX": "Bersedia Untuk Melakukan",
+      "STRIKE": "STRIKE",
+      "HEADING_SUFFIX": " Anda?",
+      "DESCRIPTION": "Tingkatkan pengurusan liga boling anda ke tahap seterusnya. Mula mengatur, menjejak dan menambah baik liga anda hari ini.",
+      "LAUNCH_BUTTON": "Lancarkan Papan Pemuka"
+    },
+    "FEATURES": {
+      "BADGE": "Ciri-Ciri Berkuasa",
+      "HEADING_PREFIX": "Segala Yang Anda Perlukan Untuk",
+      "HEADING_SUFFIX": " Menguasai Lorong Boling",
+      "DESCRIPTION": "Daripada liga amatur hingga kejohanan profesional, rangkaian alatan lengkap kami membantu anda mengurus setiap aspek liga boling anda.",
+      "EXPLORE_BUTTON": "Terokai Semua Ciri Dengan Lebih Terperinci"
+    },
+    "WHY_CHOOSE_US": {
+      "BADGE": "Mengapa Pilih Kami",
+      "HEADING_PREFIX": "Dibina untuk Pemain Boling,",
+      "HEADING_SUFFIX": "Oleh Peminat Sukan Boling",
+      "DESCRIPTION": "Kami memahami cabaran unik dalam menguruskan liga boling. Sebab itulah kami membangunkan sistem yang berkuasa dan mudah digunakan.",
+      "CTA": "Mula Menguruskan Liga Anda",
+      "IMAGE_ALT": "Pasukan boling meraikan kemenangan"
+    },
+    "FOOTER": {
+      "COPYRIGHT": "© 2026 Strike Manager. Permainan sempurna, pengurusan cemerlang."
+    }
+  },
+  "LANGUAGE": {
+    "SELECT_LANGUAGE": "Pilih bahasa",
+    "SWITCH_TO_BAHASA_MELAYU": "Tukar ke Bahasa Melayu",
+    "SWITCH_TO_ENGLISH": "Tukar ke Bahasa Inggeris"
+  },
+  "LEAGUE": {
+    "CHANGE_LEAGUE": "Tukar Liga",
+    "CURRENT_LEAGUE": "Liga Semasa",
+    "WORKSPACE": "Ruang Kerja Liga"
+  },
   "NAVIGATION": {
     "GROUPS": {
-      "OVERVIEW": "Ringkasan",
+      "INSIGHTS": "Pencerahan",
       "LEAGUE": "Liga",
-      "INSIGHTS": "Pencerahan"
+      "OVERVIEW": "Ringkasan"
     },
     "ITEMS": {
+      "ANALYTICS": "Analitik",
       "DASHBOARD": "Papan Pemuka",
+      "FORECAST": "Ramalan",
       "HANDICAP": "Pin Tambahan",
-      "TEAMS": "Pasukan",
       "PLAYERS": "Pemain",
-      "TIMETABLE": "Jadual",
       "SCORES": "Skor",
       "SETTINGS": "Tetapan",
       "STATISTICS": "Statistik",
-      "ANALYTICS": "Analitik",
-      "FORECAST": "Ramalan"
+      "TEAMS": "Pasukan",
+      "TIMETABLE": "Jadual"
     }
+  },
+  "PROFILE": {
+    "DEFAULT_NAME": "Pentadbir Liga"
+  },
+  "SIDEBAR": {
+    "CLOSE_MENU": "Tutup menu",
+    "CLOSE_NAVIGATION": "Tutup Navigasi",
+    "LEAGUE_SETTINGS": "Tetapan Liga",
+    "MAIN_NAVIGATION": "Navigasi utama",
+    "SOON": "Akan datang",
+    "SYSTEM_DESCRIPTION": "Sistem Liga Boling",
+    "SYSTEM_NAME": "Strike Manager"
   }
 }

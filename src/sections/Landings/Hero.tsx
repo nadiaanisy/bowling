@@ -1,7 +1,3 @@
-import { Badge } from '../../components/badge';
-import { Button } from '../../components/button';
-import { stats } from '../../utils/constants/landing';
-import { ImageWithFallback } from '../../components/ImageWithFallback';
 import {
   ArrowRight,
   Award,
@@ -9,6 +5,11 @@ import {
   Zap
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { UseHook } from '../../utils/hooks';
+import { Badge } from '../../components/badge';
+import { Button } from '../../components/button';
+import { stats } from '../../utils/constants/landing';
+import { ImageWithFallback } from '../../components/ImageWithFallback';
 
 interface HeroProps {
   onGetStarted: () => void;
@@ -16,6 +17,8 @@ interface HeroProps {
 }
 
 export default function Hero({ onGetStarted, onLearnMore }: HeroProps) {
+  const { t } = UseHook();
+
   return (
     <section className="relative z-10 container mx-auto px-4 py-20">
       <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -27,19 +30,19 @@ export default function Hero({ onGetStarted, onLearnMore }: HeroProps) {
         >
           <Badge className="gap-2 bg-primary/20 text-primary border-primary/30">
             <Sparkles className="h-3 w-3" />
-            AI-Powered League Management
+            {t('LANDING.HERO.BADGE')}
           </Badge>
 
           <div className="space-y-4">
             <h1 className="text-5xl md:text-6xl font-bold leading-tight">
-              Master Your
-              <span className="block gradient-text">Bowling League</span>
+              {t('LANDING.HERO.HEADING_PREFIX')}
+              <span className="block gradient-text">
+                {t('LANDING.HERO.HEADING_SUFFIX')}
+              </span>
             </h1>
 
             <p className="text-xl text-muted-foreground max-w-lg">
-              The ultimate management system for bowling leagues. Track players,
-              analyze performance, and forecast matches with intelligent AI
-              recommendations.
+              {t('LANDING.HERO.DESCRIPTION')}
             </p>
           </div>
 
@@ -50,7 +53,7 @@ export default function Hero({ onGetStarted, onLearnMore }: HeroProps) {
               className="gap-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white border-0 shadow-lg shadow-purple-500/50"
             >
               <Zap className="h-5 w-5" />
-              Launch Dashboard
+              {t('LANDING.HERO.LAUNCH_BUTTON')}
               <ArrowRight className="h-5 w-5" />
             </Button>
 
@@ -61,11 +64,10 @@ export default function Hero({ onGetStarted, onLearnMore }: HeroProps) {
               onClick={onLearnMore}
             >
               <Award className="h-5 w-5" />
-              Learn More
+              {t('LANDING.HERO.LEARN_MORE')}
             </Button>
           </div>
 
-          {/* Stats */}
           <div className="grid grid-cols-4 gap-4 pt-8">
             {stats.map((stat, index) => (
               <motion.div
@@ -95,34 +97,18 @@ export default function Hero({ onGetStarted, onLearnMore }: HeroProps) {
           <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-purple-500/20">
             <ImageWithFallback
               src="https://images.unsplash.com/photo-1650313525165-40c8132c0ae0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxib3dsaW5nJTIwYWxsZXklMjBwaW5zJTIwbmVvbiUyMG1vZGVybnxlbnwxfHx8fDE3NzI0NDg0NDF8MA&ixlib=rb-4.1.0&q=80&w=1080"
-              alt="Modern bowling alley"
+              alt={t('LANDING.HERO.IMAGE_ALT')}
               className="w-full h-auto"
             />
 
             <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
 
-            {/* Floating stats card */}
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.8 }}
               className="absolute bottom-6 left-6 glass rounded-xl p-4 backdrop-blur-xl"
-            >
-              {/* <div className="flex items-center gap-3">
-                <div className="bg-gradient-to-br from-purple-500 to-pink-500 p-3 rounded-lg">
-                  <TrendingUp className="h-6 w-6 text-white" />
-                </div>
-
-                <div>
-                  <div className="text-sm text-muted-foreground">
-                    Average Improvement
-                  </div>
-                  <div className="text-2xl font-bold text-green-500">
-                    +24 pins
-                  </div>
-                </div>
-              </div> */}
-            </motion.div>
+            />
           </div>
         </motion.div>
       </div>

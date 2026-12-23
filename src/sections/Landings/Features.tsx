@@ -1,16 +1,17 @@
 import {
-  Card,
-  CardContent
-} from '../../components/card';
-import { Badge } from '../../components/badge';
-import { Button } from '../../components/button';
-import { features } from '../../utils/constants/landing';
-import {
   ArrowRight,
   BookOpen,
   Sparkles
 } from 'lucide-react';
+import {
+  Card,
+  CardContent
+} from '../../components/card';
 import { motion } from 'motion/react';
+import { Badge } from '../../components/badge';
+import { Button } from '../../components/button';
+import { UseHook } from '../../utils/hooks';
+import { features } from '../../utils/constants/landing';
 
 interface FeaturesProps {
   hoveredFeature: number | null;
@@ -23,6 +24,8 @@ export default function Features({
   setHoveredFeature,
   onLearnMore,
 }: FeaturesProps) {
+  const { t } = UseHook();
+
   return (
     <section className="relative z-10 container mx-auto px-4 py-20">
       <motion.div
@@ -33,17 +36,18 @@ export default function Features({
       >
         <Badge className="gap-2 bg-primary/20 text-primary border-primary/30 mb-4">
           <Sparkles className="h-3 w-3" />
-          Powerful Features
+          {t('LANDING.FEATURES.BADGE')}
         </Badge>
 
         <h2 className="text-4xl font-bold mb-4">
-          Everything You Need to
-          <span className="gradient-text"> Dominate the Lanes</span>
+          {t('LANDING.FEATURES.HEADING_PREFIX')}
+          <span className="gradient-text">
+            {t('LANDING.FEATURES.HEADING_SUFFIX')}
+          </span>
         </h2>
 
         <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-          From amateur leagues to professional tournaments, our comprehensive
-          suite of tools helps you manage every aspect of your bowling league.
+          {t('LANDING.FEATURES.DESCRIPTION')}
         </p>
       </motion.div>
 
@@ -106,7 +110,7 @@ export default function Features({
           onClick={onLearnMore}
         >
           <BookOpen className="h-5 w-5" />
-          Explore All Features in Detail
+          {t('LANDING.FEATURES.EXPLORE_BUTTON')}
           <ArrowRight className="h-5 w-5" />
         </Button>
       </motion.div>

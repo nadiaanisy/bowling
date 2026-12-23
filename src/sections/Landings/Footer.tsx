@@ -1,6 +1,9 @@
 import { Trophy } from 'lucide-react';
+import { UseHook } from '../../utils/hooks';
 
 export default function Footer() {
+  const { t } = UseHook();
+
   return (
     <footer className="relative z-10 border-t border-border/50 glass mt-20">
       <div className="container mx-auto px-4 py-8">
@@ -11,7 +14,7 @@ export default function Footer() {
           </div>
 
           <p className="text-sm text-muted-foreground">
-            © 2026 Strike Manager. Perfect game, perfect management.
+            {t('LANDING.FOOTER.COPYRIGHT')}
           </p>
         </div>
       </div>

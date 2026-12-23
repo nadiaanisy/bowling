@@ -3,13 +3,16 @@ import {
   useContext,
   useEffect,
   useRef,
-  useState
+  useState,
+  useSyncExternalStore,
 } from 'react';
 import {
   DashboardData,
   League,
   User
 } from './interfaces';
+import i18n from './i18n';
+import { t } from './translation';
 import { Context } from './provider';
 import { loginUser } from './api/loginUser';
 import { BlockSetupDialogFormValues } from './type';
@@ -39,6 +42,7 @@ export const UseHook = () => {
 export const useInitialHook = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [sessionExpired, setSessionExpired] = useState(false);
+  const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -286,11 +290,27 @@ export const useInitialHook = () => {
     sessionStorage.removeItem('bowling-previously-selected-league');
   };
 
+  const currentLanguage = useSyncExternalStore(
+    (callback) => {
+      i18n.on('languageChanged', callback);
+
+      return () => {
+        i18n.off('languageChanged', callback);
+      };
+    },
+    () => i18n.resolvedLanguage || i18n.language,
+    () => i18n.resolvedLanguage || i18n.language,
+  );
+
   return {
+    t,
+    currentLanguage,
     isAuthenticated,
     setIsAuthenticated,
     sessionExpired,
     setSessionExpired,
+    languageMenuOpen,
+    setLanguageMenuOpen,
     currentPage,
     setCurrentPage,
     mobileMenuOpen,
@@ -300,7 +320,10 @@ export const useInitialHook = () => {
 
     showLanding,
     setShowLanding,
-
+    hoveredFeature,
+    setHoveredFeature,
+    showLearnMore,
+    setShowLearnMore,
     selectedLeague,
     setSelectedLeague,
     selectedLeagueName,

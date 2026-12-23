@@ -1,21 +1,91 @@
 {
+  "AUTH": {
+    "LOGOUT": "Logout"
+  },
+  "COMMON": {
+    "STATUS": {
+      "COMING_SOON": "Coming Soon"
+    }
+  },
+  "LANDING": {
+    "HEADER": {
+      "DESCRIPTION": "Professional Bowling League System",
+      "GET_STARTED": "Get Started"
+    },
+    "HERO": {
+      "BADGE": "AI-Powered League Management",
+      "HEADING_PREFIX": "Master Your",
+      "HEADING_SUFFIX": "Bowling League",
+      "DESCRIPTION": "The ultimate management system for bowling leagues. Track players, analyze performance, and forecast matches with intelligent AI recommendations.",
+      "LAUNCH_BUTTON": "Launch Dashboard",
+      "LEARN_MORE": "Learn More",
+      "IMAGE_ALT": "Modern bowling alley"
+    },
+    "CTA": {
+      "HEADING_PREFIX": "Ready to Make Your",
+      "STRIKE": "STRIKE",
+      "HEADING_SUFFIX": "?",
+      "DESCRIPTION": "Take your bowling league management to the next level. Start organizing, tracking, and improving your league today.",
+      "LAUNCH_BUTTON": "Launch Your Dashboard"
+    },
+    "FEATURES": {
+      "BADGE": "Powerful Features",
+      "HEADING_PREFIX": "Everything You Need to",
+      "HEADING_SUFFIX": " Dominate the Lanes",
+      "DESCRIPTION": "From amateur leagues to professional tournaments, our comprehensive suite of tools helps you manage every aspect of your bowling league.",
+      "EXPLORE_BUTTON": "Explore All Features in Detail"
+    },
+    "WHY_CHOOSE_US": {
+      "BADGE": "Why Choose Us",
+      "HEADING_PREFIX": "Built for Bowlers,",
+      "HEADING_SUFFIX": "By Bowling Enthusiasts",
+      "DESCRIPTION": "We understand the unique challenges of managing a bowling league. That's why we've created a system that's both powerful and intuitive.",
+      "CTA": "Start Managing Your League",
+      "IMAGE_ALT": "Bowling team celebration"
+    },
+    "FOOTER": {
+      "COPYRIGHT": "© 2026 Strike Manager. Perfect game, perfect management."
+    }
+  },
+  "LANGUAGE": {
+    "SELECT_LANGUAGE": "Select language",
+    "SWITCH_TO_ENGLISH": "Switch to English",
+    "SWITCH_TO_BAHASA_MELAYU": "Switch to Bahasa Melayu"
+  },
+  "LEAGUE": {
+    "CHANGE_LEAGUE": "Change League",
+    "CURRENT_LEAGUE": "Current League",
+    "WORKSPACE": "League workspace"
+  },
   "NAVIGATION": {
     "GROUPS": {
-      "OVERVIEW": "Overview",
+      "INSIGHTS": "Insights",
       "LEAGUE": "League",
-      "INSIGHTS": "Insights"
+      "OVERVIEW": "Overview"
     },
     "ITEMS": {
+      "ANALYTICS": "Analytics",
       "DASHBOARD": "Dashboard",
+      "FORECAST": "Forecast",
       "HANDICAP": "Handicap",
-      "TEAMS": "Teams",
       "PLAYERS": "Players",
-      "TIMETABLE": "Timetable",
       "SCORES": "Scores",
       "SETTINGS": "Settings",
       "STATISTICS": "Statistics",
-      "ANALYTICS": "Analytics",
-      "FORECAST": "Forecast"
+      "TEAMS": "Teams",
+      "TIMETABLE": "Timetable"
     }
+  },
+  "PROFILE": {
+    "DEFAULT_NAME": "League Admin"
+  },
+  "SIDEBAR": {
+    "CLOSE_MENU": "Close menu",
+    "CLOSE_NAVIGATION": "Close Navigation",
+    "LEAGUE_SETTINGS": "League Settings",
+    "MAIN_NAVIGATION": "Main navigation",
+    "SOON": "Soon",
+    "SYSTEM_DESCRIPTION": "Bowling League System",
+    "SYSTEM_NAME": "Strike Manager"
   }
 }

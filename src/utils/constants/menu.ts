@@ -11,11 +11,11 @@ import {
   Settings2,
 } from 'lucide-react';
 import { useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
+import { UseHook } from '../hooks';
 import type { NavigationGroup } from '../type';
 
 export function useNavigationGroups(): NavigationGroup[] {
-  const { t } = useTranslation();
+  const { t, currentLanguage } = UseHook();
 
   return useMemo(
     () => [
@@ -93,6 +93,17 @@ export function useNavigationGroups(): NavigationGroup[] {
         ],
       },
     ],
-    [t],
+    [t, currentLanguage],
   );
 }
+
+export const languages = [
+  { code: 'en', name: 'English', flag: '🇺🇸', available: true },
+  { code: 'ms', name: 'Bahasa Melayu', flag: '🇲🇾', available: true },
+  { code: 'zh', name: '中文', flag: '🇨🇳', available: false },
+  { code: 'ja', name: '日本語', flag: '🇯🇵', available: false },
+  { code: 'ko', name: '한국어', flag: '🇰🇷', available: false },
+  { code: 'ar', name: 'العربية', flag: '🇸🇦', available: false },
+  { code: 'fr', name: 'Français', flag: '🇫🇷', available: false },
+  { code: 'es', name: 'Español', flag: '🇪🇸', available: false },
+];
