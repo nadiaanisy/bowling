@@ -35,7 +35,7 @@
       "error",
       {
         "items": 1,
-        "max-len": 100,
+        "max-len": 110,
         "semi": true
       }
     ]

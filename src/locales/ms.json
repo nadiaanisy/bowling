@@ -1,6 +1,45 @@
 {
   "AUTH": {
-    "LOGOUT": "Log Keluar"
+    "LOGOUT": "Log Keluar",
+    "LOGIN": {
+      "BACK_TO_HOME": "Kembali ke Laman Utama",
+      "SESSION_EXPIRED": "Sesi anda telah tamat. Sila log masuk semula.",
+      "SIGNUP_DESCRIPTION": "Cipta akaun untuk menguruskan liga anda",
+      "LOGIN_DESCRIPTION": "Masukkan maklumat log masuk untuk mengakses sistem",
+      "NAME": "Nama",
+      "ENTER_NAME": "Masukkan nama anda",
+      "USERNAME": "Nama Pengguna",
+      "ENTER_USERNAME": "Masukkan nama pengguna",
+      "PASSWORD": "Kata Laluan",
+      "ENTER_PASSWORD": "Masukkan kata laluan",
+      "SHOW_PASSWORD": "Papar kata laluan",
+      "HIDE_PASSWORD": "Sembunyikan kata laluan",
+      "PASSWORD_STRENGTH": "Tahap kekuatan kata laluan",
+      "CONFIRM_PASSWORD": "Sahkan kata laluan",
+      "ENTER_CONFIRM_PASSWORD": "Masukkan semula kata laluan",
+      "CREATING_ACCOUNT": "Sedang mencipta akaun...",
+      "LOGGING_IN": "Sedang log masuk...",
+      "CREATE_ACCOUNT": "Cipta Akaun",
+      "LOGIN_BUTTON": "Log Masuk",
+      "ALREADY_HAVE_ACCOUNT": "Sudah mempunyai akaun? Log masuk",
+      "NEED_ACCOUNT": "Belum mempunyai akaun? Daftar sekarang"
+    },
+    "VALIDATION": {
+      "NAME_MIN_LENGTH": "Masukkan nama sekurang-kurangnya 2 aksara.",
+      "USERNAME_MIN_LENGTH": "Masukkan nama pengguna sekurang-kurangnya 3 aksara.",
+      "PASSWORD_MIN_LENGTH": "Masukkan kata laluan sekurang-kurangnya 6 aksara.",
+      "PASSWORD_MISMATCH": "Kata laluan tidak sepadan.",
+      "CORRECT_FIELDS": "Sila betulkan ruangan yang ditandakan.",
+      "LOGIN_FAILED": "Log masuk gagal. Sila semak nama pengguna dan kata laluan anda.",
+      "LOGIN_ERROR": "Tidak dapat log masuk buat masa ini. Sila cuba lagi.",
+      "SIGNUP_ERROR": "Tidak dapat mencipta akaun buat masa ini. Sila cuba lagi.",
+      "ACCOUNT_CREATED": "Akaun berjaya dicipta. Anda kini boleh log masuk.",
+      "STRENGTH": {
+        "WEAK": "Lemah",
+        "GOOD": "Baik",
+        "STRONG": "Kuat"
+      }
+    }
   },
   "COMMON": {
     "BACK": "Kembali",

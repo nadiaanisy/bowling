@@ -1,6 +1,45 @@
 {
   "AUTH": {
-    "LOGOUT": "Logout"
+    "LOGOUT": "Logout",
+    "LOGIN": {
+      "BACK_TO_HOME": "Back to Home",
+      "SESSION_EXPIRED": "Your session expired. Please sign in again.",
+      "SIGNUP_DESCRIPTION": "Create an account to manage your league",
+      "LOGIN_DESCRIPTION": "Enter your credentials to access the system",
+      "NAME": "Name",
+      "ENTER_NAME": "Enter your name",
+      "USERNAME": "Username",
+      "ENTER_USERNAME": "Enter username",
+      "PASSWORD": "Password",
+      "ENTER_PASSWORD": "Enter password",
+      "SHOW_PASSWORD": "Show password",
+      "HIDE_PASSWORD": "Hide password",
+      "PASSWORD_STRENGTH": "Password strength",
+      "CONFIRM_PASSWORD": "Confirm password",
+      "ENTER_CONFIRM_PASSWORD": "Confirm password",
+      "CREATING_ACCOUNT": "Creating account...",
+      "LOGGING_IN": "Logging in...",
+      "CREATE_ACCOUNT": "Create account",
+      "LOGIN_BUTTON": "Login",
+      "ALREADY_HAVE_ACCOUNT": "Already have an account? Log in",
+      "NEED_ACCOUNT": "Need an account? Sign up"
+    },
+    "VALIDATION": {
+      "NAME_MIN_LENGTH": "Enter a name with at least 2 characters.",
+      "USERNAME_MIN_LENGTH": "Enter a username with at least 3 characters.",
+      "PASSWORD_MIN_LENGTH": "Enter a password with at least 6 characters.",
+      "PASSWORD_MISMATCH": "Passwords do not match.",
+      "CORRECT_FIELDS": "Please correct the highlighted fields.",
+      "LOGIN_FAILED": "Login failed. Check your username and password.",
+      "LOGIN_ERROR": "Unable to sign in right now. Please try again.",
+      "SIGNUP_ERROR": "Unable to create account right now. Please try again.",
+      "ACCOUNT_CREATED": "Account created. You can now log in.",
+      "STRENGTH": {
+        "WEAK": "Weak",
+        "GOOD": "Good",
+        "STRONG": "Strong"
+      }
+    }
   },
   "COMMON": {
     "BACK": "Back",

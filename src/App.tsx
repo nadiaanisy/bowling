@@ -12,13 +12,13 @@ import {
   useNavigationGroups
 } from './utils/constants/menu';
 import { UseHook } from './utils/hooks';
+import Login from './sections/Login/Login';
 import { Provider } from './utils/provider';
 import { Button } from './components/button';
 import { Toaster } from './components/sooner';
 import Landing from './sections/Landings/MainPage';
 import { changeLanguage } from './utils/translation';
 
-// import Login from './sections/Login/Login';
 // import Scores from './sections/Scores/Main';
 // import Teams from './sections/Teams/Teams';
 // import Players from './sections/Players/Players';
@@ -72,7 +72,7 @@ function AppContent() {
 
   /* --- Auth Check --- */
   if (!isAuthenticated) {
-    // return <Login onBack={() => setShowLanding(true)} />;
+    return <Login onBack={() => setShowLanding(true)} />;
   }
 
   if (!selectedLeague) {

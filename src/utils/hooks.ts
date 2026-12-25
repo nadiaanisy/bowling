@@ -318,6 +318,8 @@ export const useInitialHook = () => {
     userData,
     setUserData,
 
+    loading,
+    setLoading,
     showLanding,
     setShowLanding,
     hoveredFeature,
@@ -326,6 +328,25 @@ export const useInitialHook = () => {
     setShowLearnMore,
     openFaq,
     setOpenFaq,
+    Username,
+    setUsername,
+    Password,
+    setPassword,
+    showPassword,
+    setShowPassword,
+    fieldErrors,
+    setFieldErrors,
+    signupMode,
+    setSignupMode,
+    signupName,
+    setSignupName,
+    confirmPassword,
+    setConfirmPassword,
+    signupNameError,
+    setSignupNameError,
+    confirmPasswordError,
+    setConfirmPasswordError,
+
     selectedLeague,
     setSelectedLeague,
     selectedLeagueName,
@@ -333,5 +354,6 @@ export const useInitialHook = () => {
 
     changeLeague,
     logout,
+    login,
   };
 };

@@ -2,30 +2,6 @@ import {
   useEffect,
   useRef
 } from 'react';
-import { UseHook } from '../../utils/hooks';
-import {
-  handleLoginSubmit,
-  handleSignupSubmit
-} from '../../functions/user';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '../../components/card';
-import { Input } from '../../components/input';
-import { Label } from '../../components/label';
-import { Button } from '../../components/button';
-import { errorToastStyle } from '../../functions/toast-styles';
-import {
-  getConfirmPasswordValidationError,
-  getPasswordStrength,
-  getPasswordValidationError,
-  getSignupNameValidationError,
-  getUsernameValidationError,
-} from '../../functions/validation-error';
-import { toast } from 'sonner';
 import {
   Trophy,
   Lock,
@@ -34,8 +10,31 @@ import {
   Eye,
   EyeOff,
   Loader2,
+  ChevronDown,
 } from 'lucide-react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '../../components/card';
+import { toast } from 'sonner';
 import { motion } from 'motion/react';
+import { UseHook } from '../../utils/hooks';
+import { Input } from '../../components/input';
+import { Label } from '../../components/label';
+import { Button } from '../../components/button';
+import { languages } from '../../utils/constants/menu';
+import { changeLanguage } from '../../utils/translation';
+import { errorToastStyle } from '../../utils/constants/toast-styles';
+import { handleLoginSubmit } from '../../utils/functions/handlers/LoginSubmit';
+import { handleSignupSubmit } from '../../utils/functions/handlers/SignupSubmit';
+import { getUsernameValidationError } from '../../utils/functions/validation-errors/Username';
+import { getPasswordValidationError } from '../../utils/functions/validation-errors/Password';
+import { getSignupNameValidationError } from '../../utils/functions/validation-errors/SignupName';
+import { getPasswordStrength } from '../../utils/functions/validation-errors/PasswordStrength';
+import { getConfirmPasswordValidationError } from '../../utils/functions/validation-errors/ConfirmPassword';
 
 interface LoginProps {
   onBack?: () => void;
@@ -43,6 +42,10 @@ interface LoginProps {
 
 export default function Login({ onBack }: LoginProps) {
   const {
+    t,
+    currentLanguage,
+    languageMenuOpen,
+    setLanguageMenuOpen,
     login,
     Username,
     Password,
@@ -67,6 +70,12 @@ export default function Login({ onBack }: LoginProps) {
     setConfirmPasswordError,
   } = UseHook();
 
+  const translateError = (error: string) => (error ? t(error) : '');
+
+  const selectedLanguage =
+    languages.find((language) => language.code === currentLanguage) ||
+    languages[0];
+
   // Synchronous guard prevents two submissions before React updates loading state.
   const isSubmittingRef = useRef(false);
 
@@ -85,18 +94,15 @@ export default function Login({ onBack }: LoginProps) {
 
   useEffect(() => {
     if (sessionExpired) {
-      toast.error(
-        'Your session expired. Please sign in again.',
-        errorToastStyle,
-      );
+      toast.error(t('AUTH.LOGIN.SESSION_EXPIRED'), errorToastStyle);
     }
-  }, [sessionExpired]);
+  }, [sessionExpired, t]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-purple-950/20 relative overflow-hidden">
-      {/* Back to landing button */}
-      {onBack && (
-        <div className="absolute top-4 left-4 z-20">
+      <div className="absolute top-4 left-4 right-4 z-50 flex items-center justify-between">
+        {/* Back to landing button */}
+        {onBack && (
           <Button
             variant="ghost"
             onClick={() => {
@@ -114,10 +120,71 @@ export default function Login({ onBack }: LoginProps) {
             className="gap-2 text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Home
+            {t('AUTH.LOGIN.BACK_TO_HOME')}
           </Button>
+        )}
+
+        {/* Language Selector */}
+        <div className="relative">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setLanguageMenuOpen((prev) => !prev)}
+            aria-label={t('LANGUAGE.SELECT_LANGUAGE')}
+            aria-expanded={languageMenuOpen}
+            className="inline-flex h-9 items-center justify-center gap-2 border-white/10 bg-white/[0.03] px-3"
+          >
+            <span className="text-sm font-semibold">
+              {selectedLanguage.code.toUpperCase()}
+            </span>
+
+            <ChevronDown
+              className={`h-4 w-4 text-muted-foreground transition-transform ${
+                languageMenuOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </Button>
+
+          {languageMenuOpen && (
+            <div className="absolute right-0 top-full z-[100] mt-2 w-48 rounded-xl border border-violet-300/10 bg-[#171220] p-1.5 shadow-xl shadow-black/30">
+              {languages.map((language) => {
+                const active = currentLanguage === language.code;
+
+                return (
+                  <button
+                    key={language.code}
+                    type="button"
+                    disabled={!language.available}
+                    onClick={() => {
+                      if (!language.available) return;
+
+                      changeLanguage(language.code);
+                      setLanguageMenuOpen(false);
+                    }}
+                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition ${
+                      active
+                        ? 'bg-violet-500/15 text-white'
+                        : language.available
+                          ? 'text-slate-300 hover:bg-white/5 hover:text-white'
+                          : 'cursor-not-allowed text-slate-500'
+                    }`}
+                  >
+                    <span className="flex-1">{language.name}</span>
+
+                    {language.available ? (
+                      active && <span className="text-violet-400">✓</span>
+                    ) : (
+                      <span className="whitespace-nowrap rounded-md bg-white/5 px-1.5 py-1 text-[9px] font-semibold uppercase tracking-wide text-slate-500">
+                        {t('COMMON.STATUS.COMING_SOON')}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
-      )}
+      </div>
       {/* Animated background elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-20 left-10 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl animate-float" />
@@ -150,12 +217,12 @@ export default function Login({ onBack }: LoginProps) {
             </motion.div>
             <div>
               <CardTitle className="text-3xl gradient-text">
-                Strike Manager
+                {t('SIDEBAR.SYSTEM_NAME')}
               </CardTitle>
               <CardDescription className="mt-2">
                 {signupMode
-                  ? 'Create an account to manage your league'
-                  : 'Enter your credentials to access the system'}
+                  ? t('AUTH.LOGIN.SIGNUP_DESCRIPTION')
+                  : t('AUTH.LOGIN.LOGIN_DESCRIPTION')}
               </CardDescription>
             </div>
           </CardHeader>
@@ -183,6 +250,7 @@ export default function Login({ onBack }: LoginProps) {
                       setFieldErrors({ username: '', password: '' });
                     },
                     isSubmittingRef,
+                    t,
                   )
                   : handleLoginSubmit(
                     e,
@@ -192,6 +260,7 @@ export default function Login({ onBack }: LoginProps) {
                     setLoading,
                     setFieldErrors,
                     isSubmittingRef,
+                    t,
                   )
               }
               className="space-y-4"
@@ -205,12 +274,12 @@ export default function Login({ onBack }: LoginProps) {
                       className="flex items-center gap-2"
                     >
                       <User className="h-4 w-4" />
-                      Name
+                      {t('AUTH.LOGIN.NAME')}
                     </Label>
                     <Input
                       id="signup-name"
                       type="text"
-                      placeholder="Enter your name"
+                      placeholder={t('AUTH.LOGIN.ENTER_NAME')}
                       value={signupName}
                       onChange={(event) => {
                         const value = event.target.value;
@@ -230,19 +299,19 @@ export default function Login({ onBack }: LoginProps) {
                         id="signup-name-error"
                         className="text-sm text-destructive"
                       >
-                        {signupNameError}
+                        {translateError(signupNameError)}
                       </p>
                     )}
                   </>
                 )}
                 <Label htmlFor="username" className="flex items-center gap-2">
                   <User className="h-4 w-4" />
-                  Username
+                  {t('AUTH.LOGIN.USERNAME')}
                 </Label>
                 <Input
                   id="username"
                   type="text"
-                  placeholder="Enter username"
+                  placeholder={t('AUTH.LOGIN.ENTER_USERNAME')}
                   value={Username}
                   onChange={(e) => {
                     const value = e.target.value;
@@ -262,7 +331,7 @@ export default function Login({ onBack }: LoginProps) {
                 />
                 {fieldErrors.username && (
                   <p id="username-error" className="text-sm text-destructive">
-                    {fieldErrors.username}
+                    {translateError(fieldErrors.username)}
                   </p>
                 )}
               </div>
@@ -270,13 +339,13 @@ export default function Login({ onBack }: LoginProps) {
               <div className="space-y-2">
                 <Label htmlFor="password" className="flex items-center gap-2">
                   <Lock className="h-4 w-4" />
-                  Password
+                  {t('AUTH.LOGIN.PASSWORD')}
                 </Label>
                 <div className="relative">
                   <Input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
-                    placeholder="Enter password"
+                    placeholder={t('AUTH.LOGIN.ENTER_PASSWORD')}
                     value={Password}
                     onChange={(e) => {
                       const value = e.target.value;
@@ -308,7 +377,9 @@ export default function Login({ onBack }: LoginProps) {
                     type="button"
                     onClick={() => setShowPassword((visible) => !visible)}
                     aria-label={
-                      showPassword ? 'Hide password' : 'Show password'
+                      showPassword
+                        ? t('AUTH.LOGIN.HIDE_PASSWORD')
+                        : t('AUTH.LOGIN.SHOW_PASSWORD')
                     }
                     className="absolute inset-y-0 right-2 flex items-center rounded-md p-2 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     disabled={Loading}
@@ -322,14 +393,14 @@ export default function Login({ onBack }: LoginProps) {
                 </div>
                 {fieldErrors.password && (
                   <p id="password-error" className="text-sm text-destructive">
-                    {fieldErrors.password}
+                    {translateError(fieldErrors.password)}
                   </p>
                 )}
                 {signupMode && Password && (
                   <p className="text-xs text-muted-foreground">
-                    Password strength:{' '}
+                    {t('AUTH.LOGIN.PASSWORD_STRENGTH')}:{' '}
                     <span className="font-medium">
-                      {getPasswordStrength(Password)}
+                      {t(getPasswordStrength(Password))}
                     </span>
                   </p>
                 )}
@@ -341,12 +412,12 @@ export default function Login({ onBack }: LoginProps) {
                     className="flex items-center gap-2"
                   >
                     <Lock className="h-4 w-4" />
-                    Confirm password
+                    {t('AUTH.LOGIN.ENTER_CONFIRM_PASSWORD')}
                   </Label>
                   <Input
                     id="confirm-password"
                     type={showPassword ? 'text' : 'password'}
-                    placeholder="Confirm password"
+                    placeholder={t('AUTH.LOGIN.CONFIRM_PASSWORD')}
                     value={confirmPassword}
                     onChange={(event) => {
                       const value = event.target.value;
@@ -369,7 +440,7 @@ export default function Login({ onBack }: LoginProps) {
                       id="confirm-password-error"
                       className="text-sm text-destructive"
                     >
-                      {confirmPasswordError}
+                      {translateError(confirmPasswordError)}
                     </p>
                   )}
                 </div>
@@ -384,12 +455,14 @@ export default function Login({ onBack }: LoginProps) {
                 {Loading ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    {signupMode ? 'Creating account...' : 'Logging in...'}
+                    {signupMode
+                      ? t('AUTH.LOGIN.CREATING_ACCOUNT')
+                      : t('AUTH.LOGIN.LOGGING_IN')}
                   </>
                 ) : signupMode ? (
-                  'Create account'
+                  t('AUTH.LOGIN.CREATE_ACCOUNT')
                 ) : (
-                  'Login'
+                  t('AUTH.LOGIN.LOGIN_BUTTON')
                 )}
               </Button>
               <Button
@@ -410,8 +483,8 @@ export default function Login({ onBack }: LoginProps) {
                 }}
               >
                 {signupMode
-                  ? 'Already have an account? Log in'
-                  : 'Need an account? Sign up'}
+                  ? t('AUTH.LOGIN.ALREADY_HAVE_ACCOUNT')
+                  : t('AUTH.LOGIN.NEED_ACCOUNT')}
               </Button>
             </form>
           </CardContent>
