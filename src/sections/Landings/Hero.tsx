@@ -36,7 +36,7 @@ export default function Hero({ onGetStarted, onLearnMore }: HeroProps) {
           <div className="space-y-4">
             <h1 className="text-5xl md:text-6xl font-bold leading-tight">
               {t('LANDING.HERO.HEADING_PREFIX')}
-              <span className="block gradient-text">
+              <span className="block gradient-text leading-[1.2] pb-1">
                 {t('LANDING.HERO.HEADING_SUFFIX')}
               </span>
             </h1>
