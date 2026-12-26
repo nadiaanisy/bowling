@@ -1,4 +1,5 @@
 import { table } from '../constants/db';
+import { getHelper } from '../supabase/supabaseHelper';
 
 /** Ensures restored Handicap values do not exceed the league's current maximums. */
 export const ensureWithinCurrentMaximums = async (
