@@ -18,6 +18,7 @@ import { Button } from './components/button';
 import { Toaster } from './components/sooner';
 import Landing from './sections/Landings/MainPage';
 import { changeLanguage } from './utils/translation';
+import LeagueSelection from './sections/LeagueSelection/MainPage';
 
 // import Scores from './sections/Scores/Main';
 // import Teams from './sections/Teams/Teams';
@@ -27,7 +28,6 @@ import { changeLanguage } from './utils/translation';
 // import Dashboard from './sections/Dashboard/MainPage';
 // import Statistics from './sections/Statistics/MainPage';
 // import Timetable from './sections/Timetable/Timetable';
-// import LeagueSelection from './sections/LeagueSelection/MainPage';
 
 function AppContent() {
   const {
@@ -76,13 +76,13 @@ function AppContent() {
   }
 
   if (!selectedLeague) {
-    // return (
-    //   <LeagueSelection
-    //     onBackToLanding={() => setShowLanding(true)}
-    //     onLogout={handleLogout}
-    //     onLeagueOpened={() => setCurrentPage('dashboard')}
-    //   />
-    // );
+    return (
+      <LeagueSelection
+        onBackToLanding={() => setShowLanding(true)}
+        onLogout={handleLogout}
+        onLeagueOpened={() => setCurrentPage('dashboard')}
+      />
+    );
   }
 
   const renderPage = () => {

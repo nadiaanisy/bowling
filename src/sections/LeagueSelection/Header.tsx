@@ -1,8 +1,9 @@
-import { Button } from '../../components/button';
 import {
   Trophy,
   LogOut
 } from 'lucide-react';
+import { UseHook } from '../../utils/hooks';
+import { Button } from '../../components/button';
 
 interface HeaderProps {
   onBackToLanding?: () => void;
@@ -10,6 +11,8 @@ interface HeaderProps {
 }
 
 export default function Header({ onBackToLanding, onLogout }: HeaderProps) {
+  const { t } = UseHook();
+
   return (
     <header className="relative z-10 border-b border-border/50 glass">
       <div className="container mx-auto px-4 py-4">
@@ -17,7 +20,7 @@ export default function Header({ onBackToLanding, onLogout }: HeaderProps) {
           <button
             type="button"
             onClick={onBackToLanding}
-            aria-label="Go to Strike Manager home page"
+            aria-label={t('COMMON.BACK_TO_HOME')}
             className="flex items-center gap-3 text-left"
           >
             <div className="relative">
@@ -27,11 +30,11 @@ export default function Header({ onBackToLanding, onLogout }: HeaderProps) {
 
             <div>
               <h1 className="text-xl font-bold gradient-text">
-                Strike Manager
+                {t('SIDEBAR.SYSTEM_NAME')}
               </h1>
 
               <p className="text-xs text-muted-foreground">
-                Professional Bowling League System
+                {t('SIDEBAR.SYSTEM_DESCRIPTION')}
               </p>
             </div>
           </button>
@@ -42,7 +45,7 @@ export default function Header({ onBackToLanding, onLogout }: HeaderProps) {
             className="gap-2 text-muted-foreground hover:text-foreground glass border-border/50"
           >
             <LogOut className="h-4 w-4" />
-            Logout
+            {t('AUTH.LOGOUT')}
           </Button>
         </div>
       </div>

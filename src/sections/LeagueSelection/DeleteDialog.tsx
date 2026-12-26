@@ -10,6 +10,7 @@ import {
   AlertDialogTitle,
 } from '../../components/alert-dialog';
 import { Loader2 } from 'lucide-react';
+import { UseHook } from '../../utils/hooks';
 
 interface DeleteDialogProps {
   open: boolean;
@@ -28,6 +29,8 @@ export default function DeleteDialog({
   deletingLeague,
   setDeletingLeague,
 }: DeleteDialogProps) {
+  const { t } = UseHook();
+
   const handleDelete = async (event: React.MouseEvent) => {
     event.preventDefault();
 
@@ -54,14 +57,14 @@ export default function DeleteDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="glass border-border/50">
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete league?</AlertDialogTitle>
+          <AlertDialogTitle>{t('COMMON.DELETE_DIALOG.TITLE')}</AlertDialogTitle>
 
           <AlertDialogDescription>{confirmMessage}</AlertDialogDescription>
         </AlertDialogHeader>
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={deletingLeague}>
-            Cancel
+            {t('COMMON.CANCEL')}
           </AlertDialogCancel>
 
           <AlertDialogAction
@@ -72,10 +75,10 @@ export default function DeleteDialog({
             {deletingLeague ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Deleting...
+                {t('COMMON.DELETE_DIALOG.DELETING')}
               </>
             ) : (
-              'Delete'
+              t('COMMON.DELETE_DIALOG.DELETE')
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

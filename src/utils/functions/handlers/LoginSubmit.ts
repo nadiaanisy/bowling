@@ -30,7 +30,7 @@ export const handleLoginSubmit = async (
 
   setFieldErrors({ username: usernameError, password: passwordError });
   if (usernameError || passwordError) {
-    toast.error(t('AUTH.VALIDATION.CORRECT_FIELDS'), errorToastStyle);
+    toast.error(t('COMMON.ERROR.CORRECT_FIELDS'), errorToastStyle);
     return;
   }
 
@@ -39,10 +39,10 @@ export const handleLoginSubmit = async (
   try {
     const isLoggedIn = await login(username.trim(), password);
     if (!isLoggedIn) {
-      toast.error(t('AUTH.VALIDATION.LOGIN_FAILED'), errorToastStyle);
+      toast.error(t('COMMON.ERROR.LOGIN_FAILED'), errorToastStyle);
     }
   } catch {
-    toast.error(t('AUTH.VALIDATION.LOGIN_ERROR'), errorToastStyle);
+    toast.error(t('COMMON.ERROR.LOGIN_ERROR'), errorToastStyle);
   } finally {
     isSubmittingRef.current = false;
     setLoading(false);

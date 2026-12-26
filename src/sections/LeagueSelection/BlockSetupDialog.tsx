@@ -1,49 +1,3 @@
-import React, { useEffect } from 'react';
-import type {
-  BlockSetupDialogField,
-  BlockSetupDialogFormValues,
-} from '../../utils/type';
-import { useCustomHook } from '../../utils/hooks';
-import { Input } from '../../components/input';
-import { Label } from '../../components/label';
-import {
-  getLeagueSetupFieldHelp,
-  handleLeagueSetup,
-  updateLeagueSetupField,
-} from '../../functions/league';
-import {
-  saveLeagueSetupProgress,
-  saveLeagueStructureDraft,
-  updateLeagueStructure,
-} from '../../utils/api/update';
-import type { League } from '../../utils/interfaces';
-import { Button } from '../../components/button';
-import {
-  Dialog,
-  DialogContent
-} from '../../components/dialog';
-import {
-  errorToastStyle,
-  successToastStyle,
-} from '../../functions/toast-styles';
-import {
-  leagueSetupFieldHelp,
-  leagueSetupFields,
-  leagueSetupGroups,
-  leagueSetupSections,
-  initialLeagueSetupValues,
-} from '../../utils/constants/league';
-import {
-  bakerEventFields,
-  finalHandicapAwardDependency,
-  finalPrizeFields,
-  handicapSettingFields,
-  jackpotEventFields,
-  perfectGamePrizeFields,
-  scotchEventFields,
-  weeklyPrizeFields,
-} from '../../utils/constants/league';
-import { toast } from 'sonner';
 import {
   BadgeCheck,
   ChevronLeft,
@@ -56,16 +10,61 @@ import {
   Loader2,
   X,
 } from 'lucide-react';
+import {
+  BlockSetupDialogField,
+  BlockSetupDialogFormValues,
+} from '../../utils/type';
+import { toast } from 'sonner';
+import {
+  Dialog,
+  DialogContent
+} from '../../components/dialog';
+import {
+  bakerEventFields,
+  finalHandicapAwardDependency,
+  finalPrizeFields,
+  handicapSettingFields,
+  initialLeagueSetupValues,
+  jackpotEventFields,
+  leagueSetupFieldHelp,
+  leagueSetupFields,
+  leagueSetupGroups,
+  leagueSetupSections,
+  perfectGamePrizeFields,
+  scotchEventFields,
+  weeklyPrizeFields,
+} from '../../utils/constants/league';
+import React, { useEffect } from 'react';
+import { UseHook } from '../../utils/hooks';
+import {
+  errorToastStyle,
+  successToastStyle,
+} from '../../utils/constants/toast-styles';
+import { Input } from '../../components/input';
+import { Label } from '../../components/label';
+import { League } from '../../utils/interfaces';
+import { Button } from '../../components/button';
+import { updateLeagueStructure } from '../../utils/api/updateLeagueStructure';
+import { handleLeagueSetup } from '../../utils/functions/handlers/LeagueSetup';
+import { saveLeagueSetupProgress } from '../../utils/api/saveLeagueSetupProgress';
+import { saveLeagueStructureDraft } from '../../utils/api/saveLeagueStructureDraft';
+import { updateLeagueSetupField } from '../../utils/functions/handlers/UpdateLeagueSetupField';
 
 function FieldHelp({ field }: { field: BlockSetupDialogField }) {
-  const description = getLeagueSetupFieldHelp(field, leagueSetupFieldHelp);
+  const { t } = UseHook();
+  const helpKey =
+    leagueSetupFieldHelp[field.key] ?? 'LEAGUE_SETUP.FIELD_HELP.DEFAULT';
+  const description = t(helpKey).replace('{{field}}', t(field.label));
   const tooltipId = `field-help-${field.key}`;
 
   return (
     <span className="group relative inline-flex shrink-0">
       <button
         type="button"
-        aria-label={`Help for ${field.label}`}
+        aria-label={t('LEAGUE_SETUP.DIALOG.HELP_FOR_FIELD').replace(
+          '{{field}}',
+          t(field.label),
+        )}
         aria-describedby={tooltipId}
         className="rounded-full text-slate-500 outline-none transition hover:text-fuchsia-300 focus-visible:text-fuchsia-300"
       >
@@ -129,7 +128,8 @@ export default function BlockSetupDialog(props: Props) {
     setTouchedFields,
     rejectedInputErrors,
     setRejectedInputErrors,
-  } = useCustomHook();
+    t,
+  } = UseHook();
 
   useEffect(() => {
     if (props.open) {
@@ -412,7 +412,9 @@ export default function BlockSetupDialog(props: Props) {
   })();
 
   const sectionCompletion = leagueSetupSections.slice(0, 8).map((_, index) => {
-    const fields = leagueSetupGroups[index].flatMap((group) => group.fields);
+    const fields = (leagueSetupGroups[index] ?? []).flatMap(
+      (group) => group.fields ?? [],
+    );
     if (index === 0) {
       const isFilled = fields.every((field) =>
         field.key === 'number_of_weeks'
@@ -503,7 +505,7 @@ export default function BlockSetupDialog(props: Props) {
       touchedFields.commencement_date &&
       calculatedEndDate === null
     ) {
-      return 'Choose a commencement date to calculate the end date.';
+      return t('LEAGUE_SETUP.VALIDATION.COMMENCEMENT_DATE_REQUIRED');
     }
     if (!touchedFields[field.key]) {
       if (
@@ -511,7 +513,7 @@ export default function BlockSetupDialog(props: Props) {
         (touchedFields.number_of_blocks || touchedFields.number_of_teams) &&
         calculatedWeeks === null
       ) {
-        return 'Enter valid rounds and team count to calculate weeks.';
+        return t('LEAGUE_SETUP.VALIDATION.INVALID_ROUNDS_TEAMS');
       }
       return null;
     }
@@ -519,20 +521,20 @@ export default function BlockSetupDialog(props: Props) {
     const rawValue = String(values[field.key] ?? '').trim();
     if (field.key === 'end_date') {
       return calculatedEndDate === null
-        ? 'Choose a commencement date to calculate the end date.'
+        ? t('LEAGUE_SETUP.VALIDATION.COMMENCEMENT_DATE_REQUIRED')
         : null;
     }
     if (field.key === 'number_of_weeks' || field.key === 'schedule_weeks') {
       return calculatedWeeks === null
-        ? 'Enter valid rounds and team count to calculate weeks.'
+        ? t('LEAGUE_SETUP.VALIDATION.INVALID_ROUNDS_TEAMS')
         : null;
     }
-    if (!rawValue) return 'This field is required.';
+    if (!rawValue) return t('LEAGUE_SETUP.VALIDATION.FIELD_REQUIRED');
     if (field.type !== 'number') return null;
 
     const numericValue = Number(rawValue);
     if (!Number.isSafeInteger(numericValue)) {
-      return 'Enter a whole number.';
+      return t('LEAGUE_SETUP.VALIDATION.WHOLE_NUMBER');
     }
     const zeroAllowedScoringFields = [
       'team_win_points',
@@ -544,18 +546,18 @@ export default function BlockSetupDialog(props: Props) {
     ];
     if (numericValue < (zeroAllowedScoringFields.includes(field.key) ? 0 : 1)) {
       return zeroAllowedScoringFields.includes(field.key)
-        ? 'Enter zero or a positive whole number.'
-        : 'Enter a number greater than zero.';
+        ? t('LEAGUE_SETUP.VALIDATION.ZERO_OR_POSITIVE')
+        : t('LEAGUE_SETUP.VALIDATION.GREATER_THAN_ZERO');
     }
     if (field.key === 'number_of_blocks' && numericValue > 10) {
-      return 'The number of rounds cannot be greater than 10.';
+      return t('LEAGUE_SETUP.VALIDATION.MAX_ROUNDS');
     }
     if (
       field.key === 'starting_lane' &&
       Number.isSafeInteger(Number(values.total_lanes)) &&
       numericValue > Number(values.total_lanes)
     ) {
-      return 'Starting lane cannot exceed total lanes.';
+      return t('LEAGUE_SETUP.VALIDATION.STARTING_LANE_EXCEEDS_TOTAL');
     }
     if (field.key === 'starting_lane') {
       const teamCount = Number(values.number_of_teams);
@@ -569,7 +571,16 @@ export default function BlockSetupDialog(props: Props) {
         const scheduledTeamCount = teamCount + (teamCount % 2);
         const availableLanes = totalLanes - numericValue + 1;
         if (availableLanes < scheduledTeamCount) {
-          return `Starting at lane ${numericValue} leaves ${availableLanes} lane${availableLanes === 1 ? '' : 's'} for ${scheduledTeamCount} scheduled teams${teamCount % 2 === 1 ? ' including the Blind team' : ''}.`;
+          return t('LEAGUE_SETUP.VALIDATION.STARTING_LANE_CAPACITY')
+            .replace('{{lane}}', String(numericValue))
+            .replace('{{available}}', String(availableLanes))
+            .replace('{{teams}}', String(scheduledTeamCount))
+            .replace(
+              '{{blind}}',
+              teamCount % 2 === 1
+                ? t('LEAGUE_SETUP.DIALOG.INCLUDING_BLIND_TEAM')
+                : '',
+            );
         }
       }
     }
@@ -578,7 +589,7 @@ export default function BlockSetupDialog(props: Props) {
       Number.isSafeInteger(Number(values.starting_lane)) &&
       numericValue < Number(values.starting_lane)
     ) {
-      return 'Total lanes must be at least the starting lane.';
+      return t('LEAGUE_SETUP.VALIDATION.TOTAL_LANES_BELOW_STARTING');
     }
 
     return null;
@@ -598,16 +609,16 @@ export default function BlockSetupDialog(props: Props) {
       return;
     }
     if (props.selectedLeagueId === null) {
-      setSaveError('Select a league before saving setup.');
-      toast.error(
-        'Unable to save setup: no league is selected.',
-        errorToastStyle,
-      );
+      setSaveError(t('LEAGUE_SETUP.ERROR.SELECT_LEAGUE_BEFORE_SAVING'));
+      toast.error(t('LEAGUE_SETUP.ERROR.NO_LEAGUE_SELECTED'), errorToastStyle);
       return;
     }
     if (targetStep > step && !sectionCompletion[step]) {
       setSaveError(
-        `Complete every required field in Step ${step + 1} before continuing.`,
+        t('LEAGUE_SETUP.ERROR.COMPLETE_STEP').replace(
+          '{{step}}',
+          String(step + 1),
+        ),
       );
       return;
     }
@@ -648,7 +659,12 @@ export default function BlockSetupDialog(props: Props) {
           : await saveLeagueSetupProgress(props.selectedLeagueId, setupConfig);
 
       if (!updatedAt) {
-        setSaveError(`Unable to save Step ${step + 1}. Please try again.`);
+        setSaveError(
+          t('LEAGUE_SETUP.ERROR.SAVE_STEP_FAILED').replace(
+            '{{step}}',
+            String(step + 1),
+          ),
+        );
         return;
       }
 
@@ -679,14 +695,37 @@ export default function BlockSetupDialog(props: Props) {
             : league,
         ),
       );
-      toast.success(`Step ${step + 1} saved.`, successToastStyle);
+      toast.success(
+        t('LEAGUE_SETUP.DIALOG.STEP_SAVED').replace(
+          '{{step}}',
+          String(step + 1),
+        ),
+        successToastStyle,
+      );
       setPreviewMode(false);
       setPreviewHasChanges(false);
       setStep(targetStep);
     } catch (error) {
-      console.error(`Unable to save setup step ${step + 1}:`, error);
-      setSaveError(`Unable to save Step ${step + 1}. Please try again.`);
-      toast.error(`Unable to save Step ${step + 1}.`, errorToastStyle);
+      console.error(
+        t('LEAGUE_SETUP.ERROR.SAVE_STEP_CONSOLE').replace(
+          '{{step}}',
+          String(step + 1),
+        ),
+        error,
+      );
+      setSaveError(
+        t('LEAGUE_SETUP.ERROR.SAVE_STEP_FAILED').replace(
+          '{{step}}',
+          String(step + 1),
+        ),
+      );
+      toast.error(
+        t('LEAGUE_SETUP.ERROR.SAVE_STEP_FAILED_SHORT').replace(
+          '{{step}}',
+          String(step + 1),
+        ),
+        errorToastStyle,
+      );
     } finally {
       setSavingStep(false);
     }
@@ -698,9 +737,7 @@ export default function BlockSetupDialog(props: Props) {
       .slice(0, 8)
       .findIndex((isComplete) => !isComplete);
     if (incompleteStep >= 0) {
-      setSaveError(
-        'Complete the required fields in each section before activation.',
-      );
+      setSaveError(t('LEAGUE_SETUP.ERROR.COMPLETE_ALL_SECTIONS'));
       setStep(incompleteStep);
       return;
     }
@@ -729,9 +766,7 @@ export default function BlockSetupDialog(props: Props) {
             !Number.isInteger(toPositiveWhole(key)) || toPositiveWhole(key) < 1,
         )
     ) {
-      setSaveError(
-        'Complete the required League Structure fields before activation.',
-      );
+      setSaveError(t('LEAGUE_SETUP.ERROR.COMPLETE_STRUCTURE'));
       setStep(0);
       return;
     }
@@ -742,9 +777,7 @@ export default function BlockSetupDialog(props: Props) {
       blocks > 10 ||
       lane > lanes
     ) {
-      setSaveError(
-        'Check the bowling setup values. Blocks must be 1–10 and starting lane cannot exceed total lanes.',
-      );
+      setSaveError(t('LEAGUE_SETUP.ERROR.INVALID_BOWLING_SETUP'));
       setStep(0);
       return;
     }
@@ -764,6 +797,7 @@ export default function BlockSetupDialog(props: Props) {
       String(lanes),
       props.setLeagueBlockStatus,
       props.onOpenChange,
+      t,
       async (updatedAt) => {
         if (!updatedAt || props.selectedLeagueId === null) return;
         const structureSaved = await updateLeagueStructure(
@@ -844,32 +878,32 @@ export default function BlockSetupDialog(props: Props) {
       savingStep;
     const conditionalLockHint =
       field.key === 'open_average_threshold' && isConditionallyLocked
-        ? 'Enable Allow Open Bowlers to edit this field.'
+        ? t('LEAGUE_SETUP.FIELD_LOCK_HINTS.OPEN_BOWLERS')
         : field.key === 'new_player_handicap' && isConditionallyLocked
-          ? 'Enable Addition Allowed in 2nd Round to edit this field.'
+          ? t('LEAGUE_SETUP.FIELD_LOCK_HINTS.NEW_PLAYER_HANDICAP')
           : field.key === 'peterson_points' && isConditionallyLocked
-            ? 'Enable Peterson Points to edit this field.'
+            ? t('LEAGUE_SETUP.FIELD_LOCK_HINTS.PETERSON')
             : perfectGamePrizeFields.includes(field.key) &&
                 isConditionallyLocked
-              ? 'Enable Perfect Game to edit this field.'
+              ? t('LEAGUE_SETUP.FIELD_LOCK_HINTS.PERFECT_GAME')
               : weeklyPrizeFields.includes(field.key) && isConditionallyLocked
-                ? 'Enable Weekly Awards to edit this field.'
+                ? t('LEAGUE_SETUP.FIELD_LOCK_HINTS.WEEKLY_AWARDS')
                 : (finalPrizeFields.includes(field.key) ||
                       Boolean(finalHandicapAwardDependency[field.key])) &&
                     isConditionallyLocked
-                  ? 'Enable the matching Final Award to edit this field.'
+                  ? t('LEAGUE_SETUP.FIELD_LOCK_HINTS.FINAL_AWARD')
                   : bakerEventFields.includes(field.key) &&
                       isConditionallyLocked
-                    ? 'Enable Team Bakers to edit this field.'
+                    ? t('LEAGUE_SETUP.FIELD_LOCK_HINTS.TEAM_BAKERS')
                     : jackpotEventFields.includes(field.key) &&
                         isConditionallyLocked
-                      ? 'Enable Jackpot to edit this field.'
+                      ? t('LEAGUE_SETUP.FIELD_LOCK_HINTS.JACKPOT')
                       : scotchEventFields.includes(field.key) &&
                           isConditionallyLocked
-                        ? 'Enable Scotch Doubles to edit this field.'
+                        ? t('LEAGUE_SETUP.FIELD_LOCK_HINTS.SCOTCH_DOUBLES')
                         : handicapSettingFields.includes(field.key) &&
                             isConditionallyLocked
-                          ? 'Enable Handicap to edit this field.'
+                          ? t('LEAGUE_SETUP.FIELD_LOCK_HINTS.HANDICAP')
                           : undefined;
     const value = isCalculatedWeekField
       ? (calculatedWeeks?.toString() ?? '')
@@ -884,7 +918,7 @@ export default function BlockSetupDialog(props: Props) {
           htmlFor={field.key}
           className="min-w-0 text-[11px] font-medium text-slate-300"
         >
-          {field.label}
+          {t(field.label)}
           {field.required && <span className="ml-1 text-fuchsia-400">*</span>}
         </Label>
         <FieldHelp field={field} />
@@ -898,14 +932,14 @@ export default function BlockSetupDialog(props: Props) {
           className="flex w-full items-center justify-between gap-3 rounded-lg py-1 text-left text-xs text-slate-300"
         >
           <div className="flex min-w-0 items-center gap-1.5">
-            <span>{field.label}</span>
+            <span>{t(field.label)}</span>
             <FieldHelp field={field} />
           </div>
           <button
             type="button"
             role="switch"
             aria-checked={checked}
-            aria-label={field.label}
+            aria-label={t(field.label)}
             disabled={savingStep || isConditionallyLocked}
             onClick={() => update(field.key, !checked)}
             className={`relative h-5 w-9 shrink-0 rounded-full transition ${checked ? 'bg-fuchsia-600' : 'bg-slate-700'}`}
@@ -933,37 +967,57 @@ export default function BlockSetupDialog(props: Props) {
             onChange={(event) => update(field.key, event.target.value)}
           >
             {field.key === 'league_day' && (
-              <option value="">Select league day</option>
+              <option value="">
+                {t('LEAGUE_SETUP.PLACEHOLDERS.SELECT_LEAGUE_DAY')}
+              </option>
             )}
             {field.key === 'calculation_method' && (
-              <option value="">Select calculation method</option>
+              <option value="">
+                {t('LEAGUE_SETUP.PLACEHOLDERS.SELECT_CALCULATION_METHOD')}
+              </option>
             )}
             {field.key === 'tie_handling' && (
-              <option value="">Select tie handling</option>
+              <option value="">
+                {t('LEAGUE_SETUP.PLACEHOLDERS.SELECT_TIE_HANDLING')}
+              </option>
             )}
             {field.key === 'baker_tie_handling' && (
-              <option value="">Select Baker tie breaker</option>
+              <option value="">
+                {t('LEAGUE_SETUP.PLACEHOLDERS.SELECT_BAKER_TIE_BREAKER')}
+              </option>
             )}
             {field.key === 'baker_winning_basis' && (
-              <option value="">Select winning basis</option>
+              <option value="">
+                {t('LEAGUE_SETUP.PLACEHOLDERS.SELECT_WINNING_BASIS')}
+              </option>
             )}
             {field.key === 'walkover_rule' && (
-              <option value="">Select walkover rule</option>
+              <option value="">
+                {t('LEAGUE_SETUP.PLACEHOLDERS.SELECT_WALKOVER_RULE')}
+              </option>
             )}
             {field.key === 'forfeit_rule' && (
-              <option value="">Select forfeit rule</option>
+              <option value="">
+                {t('LEAGUE_SETUP.PLACEHOLDERS.SELECT_FORFEIT_RULE')}
+              </option>
             )}
             {field.key === 'postponement_notice_day' && (
-              <option value="">Select notice day</option>
+              <option value="">
+                {t('LEAGUE_SETUP.PLACEHOLDERS.SELECT_NOTICE_DAY')}
+              </option>
             )}
             {field.key === 'postponement_notice_channel' && (
-              <option value="">Select notice channel</option>
+              <option value="">
+                {t('LEAGUE_SETUP.PLACEHOLDERS.SELECT_NOTICE_CHANNEL')}
+              </option>
             )}
             {field.key === 'post_bowl_cutoff_day' && (
-              <option value="">Select cutoff day</option>
+              <option value="">
+                {t('LEAGUE_SETUP.PLACEHOLDERS.SELECT_CUTOFF_DAY')}
+              </option>
             )}
             {(field.options ?? []).map((option) => (
-              <option key={option}>{option}</option>
+              <option key={option}>{t(option)}</option>
             ))}
           </select>
         ) : (
@@ -973,7 +1027,7 @@ export default function BlockSetupDialog(props: Props) {
             type={field.type ?? 'text'}
             min={field.type === 'number' ? 0 : undefined}
             value={String(value)}
-            placeholder={field.placeholder}
+            placeholder={field.placeholder ? t(field.placeholder) : undefined}
             disabled={isDisabledField}
             tabIndex={isDisabledField ? -1 : undefined}
             readOnly={isCalculatedField}
@@ -998,7 +1052,9 @@ export default function BlockSetupDialog(props: Props) {
                 }));
                 setRejectedInputErrors((current) => ({
                   ...current,
-                  [field.key]: 'Negative values are not allowed.',
+                  [field.key]: t(
+                    'LEAGUE_SETUP.VALIDATION.NEGATIVE_NOT_ALLOWED',
+                  ),
                 }));
               }
             }}
@@ -1020,11 +1076,14 @@ export default function BlockSetupDialog(props: Props) {
           <p className="text-[10px] text-slate-500">
             {field.key === 'number_of_teams'
               ? Number(values.number_of_teams) % 2 === 1
-                ? 'Odd team count: one Blind team will be included in the schedule.'
+                ? t('LEAGUE_SETUP.HINT.ODD_TEAM_COUNT')
                 : field.hint
+                  ? t(field.hint)
+                  : undefined
               : isStartingLaneLocked
-                ? 'Enter Total Lanes first to enable Starting Lane.'
-                : (conditionalLockHint ?? field.hint)}
+                ? t('LEAGUE_SETUP.HINT.ENTER_TOTAL_LANES_FIRST')
+                : (conditionalLockHint ??
+                  (field.hint ? t(field.hint) : undefined))}
           </p>
         )}
       </div>
@@ -1046,11 +1105,11 @@ export default function BlockSetupDialog(props: Props) {
               : group.fields;
           return (
             <section
-              key={group.title}
+              key={t(group.title)}
               className="min-w-0 rounded-xl border border-white/10 bg-white/[0.025] p-3"
             >
               <h3 className="mb-3 text-xs font-semibold text-white">
-                {group.title}
+                {t(group.title)}
               </h3>
               <div className="grid min-w-0 grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
                 {fields.map(renderField)}
@@ -1065,7 +1124,7 @@ export default function BlockSetupDialog(props: Props) {
   const Icon = leagueSetupSections[step].icon;
   const isReview = step === 8;
   const reviewRows = leagueSetupFields.map((field) => [
-    field.label,
+    t(field.label),
     field.key === 'number_of_weeks'
       ? String(calculatedWeeks ?? '—')
       : String(values[field.key] ?? '—'),
@@ -1104,17 +1163,20 @@ export default function BlockSetupDialog(props: Props) {
             </div>
             <div className="min-w-0">
               <h2 className="truncate text-sm font-bold">
-                League Setup – {props.selectedLeagueName || 'New League'}
+                {t('LEAGUE_SETUP.DIALOG.TITLE').replace(
+                  '{{league}}',
+                  props.selectedLeagueName ||
+                    t('LEAGUE_SETUP.DIALOG.NEW_LEAGUE'),
+                )}
               </h2>
               <p className="truncate text-[11px] text-slate-400">
-                Configure the settings for this league. Complete all required
-                sections to access the league dashboard.
+                {t('LEAGUE_SETUP.DIALOG.DESCRIPTION')}
               </p>
             </div>
           </div>
           <button
             type="button"
-            aria-label="Close setup"
+            aria-label={t('LEAGUE_SETUP.DIALOG.CLOSE_SETUP')}
             disabled={props.creatingBlocks || savingStep}
             onClick={() => props.onOpenChange(false)}
             className="rounded-md p-2 text-slate-400 hover:bg-white/10 hover:text-white"
@@ -1151,19 +1213,21 @@ export default function BlockSetupDialog(props: Props) {
                       )}
                     </span>
                     <StepIcon className="h-3.5 w-3.5" />
-                    <span className="truncate">{item.title}</span>
+                    <span className="truncate">{t(item.title)}</span>
                   </button>
                 );
               })}
             </nav>
             <div className="mt-auto rounded-xl border border-white/10 bg-white/[0.03] p-3">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="font-semibold">Setup Progress</span>
+                <span className="font-semibold">
+                  {t('LEAGUE_SETUP.DIALOG.SETUP_PROGRESS')}
+                </span>
                 <span className="text-fuchsia-300">{progress}%</span>
               </div>
               <div
                 role="progressbar"
-                aria-label="League setup progress"
+                aria-label={t('LEAGUE_SETUP.DIALOG.LEAGUE_SETUP_PROGRESS')}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={progress}
@@ -1182,7 +1246,9 @@ export default function BlockSetupDialog(props: Props) {
                 />
               </div>
               <p className="mt-2 text-[10px] text-slate-500">
-                {completedCount} of 9 sections completed
+                {t('LEAGUE_SETUP.DIALOG.SECTIONS_COMPLETED')
+                  .replace('{{completed}}', String(completedCount))
+                  .replace('{{total}}', '9')}
               </p>
             </div>
           </aside>
@@ -1197,12 +1263,12 @@ export default function BlockSetupDialog(props: Props) {
               <div>
                 <h1 className="text-base font-bold">
                   {step + 1}.{' '}
-                  {leagueSetupSections[step].title === 'Structure'
-                    ? 'League Structure'
-                    : leagueSetupSections[step].title}
+                  {step === 0
+                    ? t('LEAGUE_SETUP.DIALOG.LEAGUE_STRUCTURE')
+                    : t(leagueSetupSections[step].title)}
                 </h1>
                 <p className="mt-1 text-xs text-slate-400">
-                  {leagueSetupSections[step].description}
+                  {t(leagueSetupSections[step].description)}
                 </p>
               </div>
             </div>
@@ -1238,9 +1304,11 @@ export default function BlockSetupDialog(props: Props) {
                           <CircleCheck
                             className={`h-4 w-4 ${completion[index] ? 'text-emerald-400' : 'text-amber-400'}`}
                           />
-                          <span>{section.title}</span>
+                          <span>{t(section.title)}</span>
                           <span className="ml-auto text-slate-500">
-                            {completion[index] ? 'Complete' : 'Review'}
+                            {completion[index]
+                              ? t('LEAGUE_SETUP.REVIEW.COMPLETE')
+                              : t('LEAGUE_SETUP.REVIEW.REVIEW')}
                           </span>
                         </div>
                       ))}
@@ -1253,8 +1321,8 @@ export default function BlockSetupDialog(props: Props) {
                   <div className="flex items-center gap-2 font-semibold">
                     <BadgeCheck className="h-4 w-4" />
                     {completedCount >= 8
-                      ? 'All required sections are complete.'
-                      : 'Review the incomplete sections before activation.'}
+                      ? t('LEAGUE_SETUP.REVIEW.ALL_SECTIONS_COMPLETE')
+                      : t('LEAGUE_SETUP.REVIEW.INCOMPLETE_SECTIONS')}
                   </div>
                   <p className="mt-1 pl-6 text-[11px] opacity-80">
                     You can now activate this league and access the dashboard.
@@ -1266,9 +1334,7 @@ export default function BlockSetupDialog(props: Props) {
             )}
             {step === 0 && !sectionCompletion[0] && (
               <p className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-                Fill in every Structure field with a positive whole number where
-                required. Blocks must be 1–10, and the starting lane cannot be
-                greater than the total lanes.
+                {t('LEAGUE_SETUP.ERROR.STRUCTURE_INCOMPLETE_HELP')}
               </p>
             )}
             {saveError && (
@@ -1281,15 +1347,16 @@ export default function BlockSetupDialog(props: Props) {
             )}
             {previewMode && previewHasChanges && (
               <p className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-                Preview changes are not saved yet. Click Next on this step to
-                save your changes.
+                {t('LEAGUE_SETUP.DIALOG.PREVIEW_UNSAVED')}
               </p>
             )}
           </main>
         </div>
         <footer className="flex shrink-0 items-center justify-between border-t border-white/10 bg-[#151121] px-3 py-3 sm:px-5">
           <div className="flex items-center gap-2 text-[10px] text-slate-400 md:hidden">
-            Step {step + 1} of 9
+            {t('LEAGUE_SETUP.DIALOG.STEP_OF_TOTAL')
+              .replace('{{step}}', String(step + 1))
+              .replace('{{total}}', '9')}
           </div>
           <div className="ml-auto flex items-center gap-2">
             <Button
@@ -1307,7 +1374,7 @@ export default function BlockSetupDialog(props: Props) {
               className="h-9 gap-1 text-xs text-slate-300"
             >
               <ChevronLeft className="h-4 w-4" />
-              {step === 0 ? 'Cancel' : 'Back'}
+              {step === 0 ? t('COMMON.CANCEL') : t('COMMON.BACK')}
             </Button>
             {step < 8 ? (
               <Button
@@ -1321,11 +1388,17 @@ export default function BlockSetupDialog(props: Props) {
                 {savingStep ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Saving Step {step + 1}...
+                    {t('LEAGUE_SETUP.DIALOG.SAVING_STEP').replace(
+                      '{{step}}',
+                      String(step + 1),
+                    )}
                   </>
                 ) : (
                   <>
-                    Next: {leagueSetupSections[step + 1].title}
+                    {t('LEAGUE_SETUP.DIALOG.NEXT_STEP').replace(
+                      '{{title}}',
+                      t(leagueSetupSections[step + 1].title),
+                    )}
                     <ChevronRight className="h-4 w-4" />
                   </>
                 )}
@@ -1340,12 +1413,12 @@ export default function BlockSetupDialog(props: Props) {
                 {props.creatingBlocks ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Activating
+                    {t('LEAGUE_SETUP.DIALOG.ACTIVATING')}
                   </>
                 ) : (
                   <>
                     <Crown className="h-4 w-4" />
-                    Activate League
+                    {t('LEAGUE_SETUP.DIALOG.ACTIVATE_LEAGUE')}
                   </>
                 )}
               </Button>

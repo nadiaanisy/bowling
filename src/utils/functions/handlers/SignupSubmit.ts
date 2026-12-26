@@ -52,7 +52,7 @@ export const handleSignupSubmit = async (
   });
 
   if (nameError || usernameError || passwordError || confirmationError) {
-    toast.error(t('AUTH.VALIDATION.CORRECT_FIELDS'), errorToastStyle);
+    toast.error(t('COMMON.ERROR.CORRECT_FIELDS'), errorToastStyle);
     return;
   }
 
@@ -70,7 +70,7 @@ export const handleSignupSubmit = async (
     onSuccess();
   } catch {
     // Defensive fallback for unexpected failures outside addUser's handled errors.
-    toast.error(t('AUTH.VALIDATION.SIGNUP_ERROR'), errorToastStyle);
+    toast.error(t('COMMON.ERROR.SIGNUP_ERROR'), errorToastStyle);
   } finally {
     isSubmittingRef.current = false;
     setLoading(false);

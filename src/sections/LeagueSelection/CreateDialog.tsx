@@ -1,9 +1,9 @@
-import { Input } from '../../components/input';
-import { Label } from '../../components/label';
-import { handleCreateLeague } from '../../functions/league';
-import { updateLeagueName } from '../../utils/api/update';
-import type { League } from '../../utils/interfaces';
-import { Button } from '../../components/button';
+import {
+  Loader2,
+  Plus,
+  Layers
+} from 'lucide-react';
+import { toast } from 'sonner';
 import {
   Dialog,
   DialogContent,
@@ -12,16 +12,18 @@ import {
   DialogDescription,
   DialogFooter,
 } from '../../components/dialog';
+import { UseHook } from '../../utils/hooks';
 import {
   errorToastStyle,
   successToastStyle,
-} from '../../functions/toast-styles';
-import { toast } from 'sonner';
-import {
-  Loader2,
-  Plus,
-  Layers
-} from 'lucide-react';
+} from '../../utils/constants/toast-styles';
+import { Input } from '../../components/input';
+import { Label } from '../../components/label';
+import { Button } from '../../components/button';
+import type { League } from '../../utils/interfaces';
+import { catchError } from '../../utils/functions/toasts';
+import { handleCreateLeague } from '../../utils/functions/handlers/CreateLeague';
+import { updateLeagueName } from '../../utils/functions/handlers/UpdateLeagueName';
 
 interface CreateDialogProps {
   open: boolean;
@@ -31,7 +33,7 @@ interface CreateDialogProps {
   creatingLeague: boolean;
   setCreatingLeague: (value: boolean) => void;
   userId?: string | number;
-  setListOfLeaguesByUser: React.Dispatch<React.SetStateAction<any[]>>;
+  setListOfLeaguesByUser: React.Dispatch<React.SetStateAction<League[]>>;
   editingLeague?: League | null;
 }
 
@@ -46,12 +48,14 @@ export default function CreateDialog({
   setListOfLeaguesByUser,
   editingLeague = null,
 }: CreateDialogProps) {
+  const { t } = UseHook();
+
   const createLeague = async () => {
     if (creatingLeague) return;
 
     if (editingLeague) {
       if (userId === null || userId === undefined) {
-        toast.error('Unable to identify the current user.', errorToastStyle);
+        toast.error(t('COMMON.ERROR.USER_NOT_IDENTIFIED'), errorToastStyle);
         return;
       }
 
@@ -62,6 +66,7 @@ export default function CreateDialog({
           editingLeague.id,
           userId,
           newLeagueName,
+          t,
         );
 
         if (!updatedLeague) return;
@@ -75,9 +80,9 @@ export default function CreateDialog({
         setNewLeagueName(updatedLeague.name);
         onOpenChange(false);
 
-        toast.success('League name updated successfully.', successToastStyle);
+        toast.success(t('COMMON.SUCCESS.LEAGUE_UPDATED'), successToastStyle);
       } catch (err) {
-        console.error('Error updating league name:', err);
+        catchError(t('COMMON.ERROR.UPDATE_LEAGUE'), err, t);
       } finally {
         setCreatingLeague(false);
       }
@@ -93,6 +98,7 @@ export default function CreateDialog({
       setListOfLeaguesByUser,
       setNewLeagueName,
       onOpenChange,
+      t,
     );
   };
 
@@ -106,20 +112,24 @@ export default function CreateDialog({
           <DialogTitle className="flex items-center gap-2">
             <Layers className="h-5 w-5 text-primary" />
             <span className="gradient-text">
-              {editingLeague ? 'Edit League' : 'Create a New League'}
+              {editingLeague
+                ? t('COMMON.LEAGUE_DIALOG.EDIT_TITLE')
+                : t('COMMON.LEAGUE_DIALOG.CREATE_TITLE')}
             </span>
           </DialogTitle>
 
           <DialogDescription>
             {editingLeague
-              ? 'Update the name of your league.'
-              : 'Give your league a name. You will configure the league setup next.'}
+              ? t('COMMON.LEAGUE_DIALOG.EDIT_DESCRIPTION')
+              : t('COMMON.LEAGUE_DIALOG.CREATE_DESCRIPTION')}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
           <div className="space-y-2">
-            <Label htmlFor="leagueName">League Name</Label>
+            <Label htmlFor="leagueName">
+              {t('COMMON.LEAGUE_DIALOG.LEAGUE_NAME')}
+            </Label>
 
             <Input
               id="leagueName"
@@ -130,7 +140,7 @@ export default function CreateDialog({
                   void createLeague();
                 }
               }}
-              placeholder="e.g. Sunray League"
+              placeholder={t('COMMON.LEAGUE_DIALOG.NAME_PLACEHOLDER')}
               className="bg-input border-border/50"
               autoFocus
             />
@@ -146,7 +156,7 @@ export default function CreateDialog({
             }}
             disabled={creatingLeague}
           >
-            Cancel
+            {t('COMMON.CANCEL')}
           </Button>
 
           <Button
@@ -157,17 +167,17 @@ export default function CreateDialog({
             {creatingLeague ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                {editingLeague ? 'Saving...' : 'Creating...'}
+                {editingLeague ? t('COMMON.SAVING') : t('COMMON.CREATING')}
               </>
             ) : editingLeague ? (
               <>
                 <Layers className="h-4 w-4" />
-                Save Changes
+                {t('COMMON.SAVE_CHANGES')}
               </>
             ) : (
               <>
                 <Plus className="h-4 w-4" />
-                Create League
+                {t('COMMON.CREATE_LEAGUE')}
               </>
             )}
           </Button>

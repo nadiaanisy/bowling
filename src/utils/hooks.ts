@@ -18,6 +18,7 @@ import { loginUser } from './api/loginUser';
 import { BlockSetupDialogFormValues } from './type';
 import { getLeaguesByUser } from './api/getLeaguesByUser';
 import { initialLeagueSetupValues } from './constants/league';
+import { checkIfLeagueHasBlocks } from './api/checkIfLeagueHasBlocks';
 
 const BOWLING_SESSION_STORAGE_KEYS = [
   'bowling-auth',
@@ -80,7 +81,6 @@ export const useInitialHook = () => {
   const [isLoadingLeagues, setIsLoadingLeagues] = useState(false);
   const [leagueLoadError, setLeagueLoadError] = useState<string | null>(null);
   const [listOfLeaguesByUser, setListOfLeaguesByUser] = useState<League[]>([]);
-
   const [hasBlock, setHasBlock] = useState<boolean>(false);
   const [showBlockDialog, setShowBlockDialog] = useState(false);
   const [blockCount, setBlockCount] = useState('2');
@@ -302,6 +302,27 @@ export const useInitialHook = () => {
     () => i18n.resolvedLanguage || i18n.language,
   );
 
+  /* Selects a league and checks whether it has blocks. */
+  const selectLeague = async (league: {
+    id: string | number;
+    hasBlocks?: boolean;
+  }) => {
+    const hasBlock =
+      league.hasBlocks ?? (await checkIfLeagueHasBlocks(league.id));
+    const leagueId = String(league.id);
+
+    setHasBlock(hasBlock);
+
+    if (hasBlock) {
+      setDashboardData(null);
+      setIsLoadingSkeleton(true);
+      setSelectedLeague(leagueId);
+      sessionStorage.setItem('bowling-previously-selected-league', leagueId);
+    }
+
+    return hasBlock;
+  };
+
   return {
     t,
     currentLanguage,
@@ -346,12 +367,84 @@ export const useInitialHook = () => {
     setSignupNameError,
     confirmPasswordError,
     setConfirmPasswordError,
-
     selectedLeague,
     setSelectedLeague,
     selectedLeagueName,
     setSelectedLeagueName,
+    hasBlock,
+    setHasBlock,
+    showBlockDialog,
+    setShowBlockDialog,
+    blockCount,
+    setBlockCount,
+    gamesPerWeek,
+    setGamesPerWeek,
+    startingLane,
+    setStartingLane,
+    totalLanes,
+    setTotalLanes,
+    newLeagueName,
+    setNewLeagueName,
+    isLoadingLeagueDetails,
+    setIsLoadingLeagueDetails,
+    showCreateLeagueDialog,
+    setShowCreateLeagueDialog,
+    leagueBlockStatus,
+    setLeagueBlockStatus,
+    teamCounts,
+    setTeamCounts,
+    selectedLeagueId,
+    setSelectedLeagueId,
+    confirmOpen,
+    setConfirmOpen,
+    confirmMessage,
+    setConfirmMessage,
+    confirmAction,
+    setConfirmAction,
+    creatingBlocks,
+    setCreatingBlocks,
+    creatingLeague,
+    setCreatingLeague,
+    deletingLeague,
+    setDeletingLeague,
+    playersPerGame,
+    setPlayersPerGame,
+    searchQuery,
+    setSearchQuery,
+    sortOrder,
+    setSortOrder,
+    editingLeague,
+    setEditingLeague,
+    step,
+    setStep,
+    values,
+    setValues,
+    saveError,
+    setSaveError,
+    savingStep,
+    setSavingStep,
+    savedSteps,
+    setSavedSteps,
+    previewMode,
+    setPreviewMode,
+    previewHasChanges,
+    setPreviewHasChanges,
+    resumePending,
+    setResumePending,
+    touchedFields,
+    setTouchedFields,
+    rejectedInputErrors,
+    setRejectedInputErrors,
+    listOfLeaguesByUser,
+    setListOfLeaguesByUser,
+    isLoadingLeagues,
+    setIsLoadingLeagues,
+    leagueLoadError,
+    setLeagueLoadError,
 
+    mainRef,
+    retryLoadLeagues,
+    selectLeague,
     changeLeague,
     logout,
     login,

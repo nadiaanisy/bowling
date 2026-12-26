@@ -1,90 +1,161 @@
 {
   "AUTH": {
-    "LOGOUT": "Logout",
     "LOGIN": {
-      "BACK_TO_HOME": "Back to Home",
-      "SESSION_EXPIRED": "Your session expired. Please sign in again.",
-      "SIGNUP_DESCRIPTION": "Create an account to manage your league",
-      "LOGIN_DESCRIPTION": "Enter your credentials to access the system",
-      "NAME": "Name",
-      "ENTER_NAME": "Enter your name",
-      "USERNAME": "Username",
-      "ENTER_USERNAME": "Enter username",
-      "PASSWORD": "Password",
-      "ENTER_PASSWORD": "Enter password",
-      "SHOW_PASSWORD": "Show password",
-      "HIDE_PASSWORD": "Hide password",
-      "PASSWORD_STRENGTH": "Password strength",
-      "CONFIRM_PASSWORD": "Confirm password",
-      "ENTER_CONFIRM_PASSWORD": "Confirm password",
-      "CREATING_ACCOUNT": "Creating account...",
-      "LOGGING_IN": "Logging in...",
-      "CREATE_ACCOUNT": "Create account",
-      "LOGIN_BUTTON": "Login",
       "ALREADY_HAVE_ACCOUNT": "Already have an account? Log in",
-      "NEED_ACCOUNT": "Need an account? Sign up"
+      "CONFIRM_PASSWORD": "Confirm password",
+      "CREATE_ACCOUNT": "Create account",
+      "CREATING_ACCOUNT": "Creating account...",
+      "ENTER_CONFIRM_PASSWORD": "Confirm password",
+      "ENTER_NAME": "Enter your name",
+      "ENTER_PASSWORD": "Enter password",
+      "ENTER_USERNAME": "Enter username",
+      "HIDE_PASSWORD": "Hide password",
+      "LOGIN_BUTTON": "Login",
+      "LOGIN_DESCRIPTION": "Enter your credentials to access the system",
+      "LOGGING_IN": "Logging in...",
+      "NAME": "Name",
+      "NEED_ACCOUNT": "Need an account? Sign up",
+      "PASSWORD": "Password",
+      "PASSWORD_STRENGTH": "Password strength",
+      "SESSION_EXPIRED": "Your session expired. Please sign in again.",
+      "SHOW_PASSWORD": "Show password",
+      "SIGNUP_DESCRIPTION": "Create an account to manage your league",
+      "USERNAME": "Username"
     },
+    "LOGOUT": "Logout",
     "VALIDATION": {
-      "NAME_MIN_LENGTH": "Enter a name with at least 2 characters.",
-      "USERNAME_MIN_LENGTH": "Enter a username with at least 3 characters.",
-      "PASSWORD_MIN_LENGTH": "Enter a password with at least 6 characters.",
-      "PASSWORD_MISMATCH": "Passwords do not match.",
-      "CORRECT_FIELDS": "Please correct the highlighted fields.",
-      "LOGIN_FAILED": "Login failed. Check your username and password.",
-      "LOGIN_ERROR": "Unable to sign in right now. Please try again.",
-      "SIGNUP_ERROR": "Unable to create account right now. Please try again.",
       "ACCOUNT_CREATED": "Account created. You can now log in.",
+      "NAME_MIN_LENGTH": "Enter a name with at least 2 characters.",
+      "PASSWORD_MISMATCH": "Passwords do not match.",
+      "PASSWORD_MIN_LENGTH": "Enter a password with at least 6 characters.",
       "STRENGTH": {
-        "WEAK": "Weak",
         "GOOD": "Good",
-        "STRONG": "Strong"
-      }
+        "STRONG": "Strong",
+        "WEAK": "Weak"
+      },
+      "USERNAME_MIN_LENGTH": "Enter a username with at least 3 characters."
     }
   },
   "COMMON": {
     "BACK": "Back",
+    "BACK_TO_HOME": "Go to Strike Manager home page",
+    "CANCEL": "Cancel",
+    "CONFIRM": {
+      "DELETE_LEAGUE": "Delete this league and all of its data"
+    },
+    "CREATE_LEAGUE": "Create League",
+    "CREATING": "Creating...",
+    "DELETE_DIALOG": {
+      "TITLE": "Delete league?",
+      "DELETE": "Delete",
+      "DELETING": "Deleting..."
+    },
+    "ERROR": {
+      "CHECK_LEAGUE_BLOCKS": "Error checking league blocks",
+      "CORRECT_FIELDS": "Please correct the highlighted fields.",
+      "CREATE_LEAGUE": "Error creating league: ",
+      "DELETE_LEAGUE": "Error deleting league: ",
+      "FETCH_LEAGUE_SUMMARIES": "Error fetching league summaries",
+      "LEAGUE_CREATE_NOT_CONFIRMED": "League creation was not confirmed.",
+      "LEAGUE_DELETE_NOT_CONFIRMED": "League deletion was not confirmed.",
+      "LEAGUE_NAME_REQUIRED": "Please enter a league name.",
+      "LOGIN_ERROR": "Unable to sign in right now. Please try again.",
+      "LOGIN_FAILED": "Login failed. Check your username and password.",
+      "SELECT_LEAGUE": "Unable to select league. Please try again.",
+      "SELECT_LEAGUE_FIRST": "Please select a league first.",
+      "SIGNUP_ERROR": "Unable to create account right now. Please try again.",
+      "UPDATE_LEAGUE": "Error updating league: ",
+      "USER_NOT_IDENTIFIED": "Unable to identify the current user."
+    },
+    "LEAGUE_DIALOG": {
+      "CREATE_DESCRIPTION": "Give your league a name. You will configure the league setup next.",
+      "CREATE_TITLE": "Create a New League",
+      "EDIT_DESCRIPTION": "Update the name of your league.",
+      "EDIT_TITLE": "Edit League",
+      "LEAGUE_NAME": "League Name",
+      "NAME_PLACEHOLDER": "e.g. Sunray League"
+    },
+    "LEAGUE_LIST": {
+      "ADD_ANOTHER": "Add Another League",
+      "CHOOSE_LEAGUE": "Choose which bowling league you want to manage",
+      "CREATE_FIRST": "Create Your First League",
+      "EMPTY_DESCRIPTION": "You don't have any leagues set up yet. Create your first league to start managing teams, players, and scores.",
+      "EMPTY_TITLE": "No leagues created",
+      "FETCHING": "Fetching your bowling leagues",
+      "LOADING": "Loading leagues...",
+      "NO_LEAGUES": "No Leagues Yet",
+      "NO_MATCH": "No leagues match your search.",
+      "SELECT": "Select a League",
+      "SWITCH_INFO": "You can switch between leagues at any time from the dashboard header.",
+      "UNABLE_TO_LOAD": "Unable to load leagues",
+      "UNABLE_TO_LOAD_DESCRIPTION": "Your leagues could not be loaded. Please retry or sign in again."
+    },
+    "RETRY": "Retry",
+    "SAVING": "Saving...",
+    "SAVE_CHANGES": "Save Changes",
+    "SIGN_OUT": "Sign out",
     "STATUS": {
       "COMING_SOON": "Coming Soon"
+    },
+    "SUCCESS": {
+      "LEAGUE_CREATED": "League created. Please complete the league setup.",
+      "LEAGUE_DELETED": "League and its data deleted successfully.",
+      "LEAGUE_UPDATED": "League name updated successfully."
     }
   },
   "LANDING": {
+    "CAPABILITIES": {
+      "BADGE": "By the Numbers",
+      "HEADING_PREFIX": "Built for Scale,",
+      "HEADING_SUFFIX": " Designed for Simplicity"
+    },
+    "CTA": {
+      "DESCRIPTION": "Take your bowling league management to the next level. Start organizing, tracking, and improving your league today.",
+      "HEADING_PREFIX": "Ready to Make Your",
+      "HEADING_SUFFIX": "?",
+      "LAUNCH_BUTTON": "Launch Your Dashboard",
+      "STRIKE": "STRIKE"
+    },
+    "FAQ": {
+      "HEADING_PREFIX": "Common",
+      "HEADING_SUFFIX": " Questions"
+    },
+    "FEATURES": {
+      "BADGE": "Powerful Features",
+      "DESCRIPTION": "From amateur leagues to professional tournaments, our comprehensive suite of tools helps you manage every aspect of your bowling league.",
+      "EXPLORE_BUTTON": "Explore All Features in Detail",
+      "HEADING_PREFIX": "Everything You Need to",
+      "HEADING_SUFFIX": " Dominate the Lanes"
+    },
+    "FOOTER": {
+      "COPYRIGHT": "© 2026 Strike Manager. Perfect game, perfect management."
+    },
     "HEADER": {
       "DESCRIPTION": "Professional Bowling League System",
       "GET_STARTED": "Get Started"
     },
     "HERO": {
       "BADGE": "AI-Powered League Management",
+      "DESCRIPTION": "The ultimate management system for bowling leagues. Track players, analyze performance, and forecast matches with intelligent AI recommendations.",
       "HEADING_PREFIX": "Master Your",
       "HEADING_SUFFIX": "Bowling League",
-      "DESCRIPTION": "The ultimate management system for bowling leagues. Track players, analyze performance, and forecast matches with intelligent AI recommendations.",
+      "IMAGE_ALT": "Modern bowling alley",
       "LAUNCH_BUTTON": "Launch Dashboard",
-      "LEARN_MORE": "Learn More",
-      "IMAGE_ALT": "Modern bowling alley"
+      "LEARN_MORE": "Learn More"
     },
-    "CTA": {
-      "HEADING_PREFIX": "Ready to Make Your",
-      "STRIKE": "STRIKE",
+    "HOW_IT_WORKS": {
+      "BADGE": "How It Works",
+      "DESCRIPTION": "From first login to full league management — the workflow is designed to get out of your way.",
+      "HEADING_PREFIX": "Up and Running in",
+      "STEP": "Step",
+      "STEPS": "Steps"
+    },
+    "LEARN_MORE_CTA": {
+      "DESCRIPTION": "You now know what Strike Manager can do. Log in and take control of your league today.",
+      "HEADING_PREFIX": "Ready to",
       "HEADING_SUFFIX": "?",
-      "DESCRIPTION": "Take your bowling league management to the next level. Start organizing, tracking, and improving your league today.",
-      "LAUNCH_BUTTON": "Launch Your Dashboard"
-    },
-    "FEATURES": {
-      "BADGE": "Powerful Features",
-      "HEADING_PREFIX": "Everything You Need to",
-      "HEADING_SUFFIX": " Dominate the Lanes",
-      "DESCRIPTION": "From amateur leagues to professional tournaments, our comprehensive suite of tools helps you manage every aspect of your bowling league.",
-      "EXPLORE_BUTTON": "Explore All Features in Detail"
-    },
-    "WHY_CHOOSE_US": {
-      "BADGE": "Why Choose Us",
-      "HEADING_PREFIX": "Built for Bowlers,",
-      "HEADING_SUFFIX": "By Bowling Enthusiasts",
-      "DESCRIPTION": "We understand the unique challenges of managing a bowling league. That's why we've created a system that's both powerful and intuitive.",
-      "CTA": "Start Managing Your League",
-      "IMAGE_ALT": "Bowling team celebration"
-    },
-    "FOOTER": {
-      "COPYRIGHT": "© 2026 Strike Manager. Perfect game, perfect management."
+      "LAUNCH_BUTTON": "Launch Dashboard",
+      "STRIKE": "Strike"
     },
     "LEARN_MORE_HEADER": {
       "BADGE": "Learn More",
@@ -92,44 +163,347 @@
     },
     "LEARN_MORE_HERO": {
       "BADGE": "Complete Feature Guide",
+      "DESCRIPTION": "A deep dive into every feature — from score entry to AI-powered forecasting. Built for league secretaries who want less spreadsheet work and more time bowling.",
       "HEADING_PREFIX": "Everything",
-      "HEADING_SUFFIX": "Can Do for You",
-      "DESCRIPTION": "A deep dive into every feature — from score entry to AI-powered forecasting. Built for league secretaries who want less spreadsheet work and more time bowling."
+      "HEADING_SUFFIX": "Can Do for You"
     },
-    "HOW_IT_WORKS": {
-      "BADGE": "How It Works",
-      "HEADING_PREFIX": "Up and Running in",
-      "STEP": "Step",
-      "STEPS": "Steps",
-      "DESCRIPTION": "From first login to full league management — the workflow is designed to get out of your way."
-    },
-    "CAPABILITIES": {
-      "BADGE": "By the Numbers",
-      "HEADING_PREFIX": "Built for Scale,",
-      "HEADING_SUFFIX": " Designed for Simplicity"
-    },
-    "FAQ": {
-      "HEADING_PREFIX": "Common",
-      "HEADING_SUFFIX": " Questions"
-    },
-    "LEARN_MORE_CTA": {
-      "HEADING_PREFIX": "Ready to",
-      "STRIKE": "Strike",
-      "HEADING_SUFFIX": "?",
-      "DESCRIPTION": "You now know what Strike Manager can do. Log in and take control of your league today.",
-      "LAUNCH_BUTTON": "Launch Dashboard",
-      "BACK_BUTTON": "Back to Home"
+    "WHY_CHOOSE_US": {
+      "BADGE": "Why Choose Us",
+      "CTA": "Start Managing Your League",
+      "DESCRIPTION": "We understand the unique challenges of managing a bowling league. That's why we've created a system that's both powerful and intuitive.",
+      "HEADING_PREFIX": "Built for Bowlers,",
+      "HEADING_SUFFIX": "By Bowling Enthusiasts",
+      "IMAGE_ALT": "Bowling team celebration"
     }
   },
   "LANGUAGE": {
     "SELECT_LANGUAGE": "Select language",
-    "SWITCH_TO_ENGLISH": "Switch to English",
-    "SWITCH_TO_BAHASA_MELAYU": "Switch to Bahasa Melayu"
+    "SWITCH_TO_BAHASA_MELAYU": "Switch to Bahasa Melayu",
+    "SWITCH_TO_ENGLISH": "Switch to English"
   },
   "LEAGUE": {
+    "CARD": {
+      "ACTIVE": "Active",
+      "NO_DATA": "No data",
+      "TEAM": "team",
+      "TEAMS": "teams",
+      "CLICK_TO_CONTINUE": "Click to continue",
+      "NO_BLOCKS_DESCRIPTION": "No blocks set up yet — create to get started",
+      "LAST_UPDATED": "Last updated on {{date}}",
+      "CREATED_ON": "Created on {{date}}",
+      "OPEN": "Open",
+      "SETUP_FOR": "Set up for {{name}}",
+      "EDIT": "Edit {{name}}",
+      "DELETE": "Delete {{name}}"
+    },
     "CHANGE_LEAGUE": "Change League",
     "CURRENT_LEAGUE": "Current League",
     "WORKSPACE": "League workspace"
+  },
+  "LEAGUE_SETUP": {
+    "DIALOG": {
+      "HELP_FOR_FIELD": "Help for {{field}}",
+      "NEW_LEAGUE": "New League",
+      "CLOSE_SETUP": "Close setup",
+      "TITLE": "League Setup – {{league}}",
+      "DESCRIPTION": "Configure the settings for this league. Complete all required sections to access the league dashboard.",
+      "SETUP_PROGRESS": "Setup Progress",
+      "LEAGUE_SETUP_PROGRESS": "League setup progress",
+      "SECTIONS_COMPLETED": "{{completed}} of {{total}} sections completed",
+      "LEAGUE_STRUCTURE": "League Structure",
+      "INCLUDING_BLIND_TEAM": "including the Blind team",
+      "STEP_SAVED": "Step {{step}} saved.",
+      "STEP_OF_TOTAL": "Step {{step}} of {{total}}",
+      "SAVING_STEP": "Saving Step {{step}}...",
+      "NEXT_STEP": "Next: {{title}}",
+      "PREVIEW_UNSAVED": "Preview changes are not saved yet. Click Next on this step to save your changes.",
+      "ACTIVATING": "Activating",
+      "ACTIVATE_LEAGUE": "Activate League"
+    },
+    "GROUPS": {
+      "LEAGUE_INFORMATION": "League Information",
+      "COMPETITION_SETUP": "Competition Setup",
+      "MATCH_BOWLING_SETUP": "Match / Bowling Setup"
+    },
+    "FIELD_PLACEHOLDERS": {
+      "SEASON_NAME": "e.g. 2026/27"
+    },
+    "PLACEHOLDERS": {
+      "SELECT_LEAGUE_DAY": "Select league day",
+      "SELECT_CALCULATION_METHOD": "Select calculation method",
+      "SELECT_TIE_HANDLING": "Select tie handling",
+      "SELECT_BAKER_TIE_BREAKER": "Select Baker tie breaker",
+      "SELECT_WINNING_BASIS": "Select winning basis",
+      "SELECT_WALKOVER_RULE": "Select walkover rule",
+      "SELECT_FORFEIT_RULE": "Select forfeit rule",
+      "SELECT_NOTICE_DAY": "Select notice day",
+      "SELECT_NOTICE_CHANNEL": "Select notice channel",
+      "SELECT_CUTOFF_DAY": "Select cutoff day"
+    },
+    "HINT": {
+      "ODD_TEAM_COUNT": "Odd team count: one Blind team will be included in the schedule.",
+      "ENTER_TOTAL_LANES_FIRST": "Enter Total Lanes first to enable Starting Lane."
+    },
+    "REVIEW": {
+      "SETUP_SUMMARY": "Setup Summary",
+      "SECTION_CHECKLIST": "Section Checklist",
+      "COMPLETE": "Complete",
+      "REVIEW": "Review",
+      "ALL_SECTIONS_COMPLETE": "All required sections are complete.",
+      "INCOMPLETE_SECTIONS": "Review the incomplete sections before activation.",
+      "ACTIVATE_DESCRIPTION": "You can now activate this league and access the dashboard."
+    },
+    "ERROR": {
+      "BLOCK_COUNT": "Number of blocks must be an integer between 1 and 10.",
+      "GAMES_PER_WEEK": "Games per week must be a positive integer.",
+      "NO_TIMESTAMP": "League setup did not return a timestamp.",
+      "PLAYERS_PER_GAME": "Players per game must be a positive integer.",
+      "SAVE_FAILED": "Unable to save league settings. Please try again.",
+      "SETUP_FAILED": "Error setting up league: ",
+      "STARTING_LANE": "Starting lane must be a positive integer.",
+      "STARTING_LANE_EXCEEDS_TOTAL": "Starting lane cannot exceed total lanes.",
+      "STRUCTURE_NOT_UPDATED": "League setup could not be saved because the league record was not updated.",
+      "TOTAL_LANES": "Total lanes must be a positive integer.",
+      "SELECT_LEAGUE_BEFORE_SAVING": "Select a league before saving setup.",
+      "NO_LEAGUE_SELECTED": "Unable to save setup: no league is selected.",
+      "COMPLETE_ALL_SECTIONS": "Complete the required fields in each section before activation.",
+      "COMPLETE_STEP": "Complete every required field in Step {{step}} before continuing.",
+      "SAVE_STEP_FAILED": "Unable to save Step {{step}}. Please try again.",
+      "SAVE_STEP_FAILED_SHORT": "Unable to save Step {{step}}.",
+      "SAVE_STEP_CONSOLE": "Unable to save setup step {{step}}:",
+      "COMPLETE_STRUCTURE": "Complete the required League Structure fields before activation.",
+      "INVALID_BOWLING_SETUP": "Check the bowling setup values. Blocks must be 1–10 and starting lane cannot exceed total lanes.",
+      "STRUCTURE_INCOMPLETE_HELP": "Fill in every Structure field with a positive whole number where required. Blocks must be 1–10, and the starting lane cannot be greater than the total lanes."
+    },
+    "FIELD_LOCK_HINTS": {
+      "OPEN_BOWLERS": "Enable Allow Open Bowlers to edit this field.",
+      "NEW_PLAYER_HANDICAP": "Enable Addition Allowed in 2nd Round to edit this field.",
+      "PETERSON": "Enable Peterson Points to edit this field.",
+      "PERFECT_GAME": "Enable Perfect Game to edit this field.",
+      "WEEKLY_AWARDS": "Enable Weekly Awards to edit this field.",
+      "FINAL_AWARD": "Enable the matching Final Award to edit this field.",
+      "TEAM_BAKERS": "Enable Team Bakers to edit this field.",
+      "JACKPOT": "Enable Jackpot to edit this field.",
+      "SCOTCH_DOUBLES": "Enable Scotch Doubles to edit this field.",
+      "HANDICAP": "Enable Handicap to edit this field."
+    },
+    "FIELD_HELP": {
+      "ADDITION_ROUND": "Allow new players to be added during the second round.",
+      "ALLOW_NATIONAL_ELITE": "The league rules prohibit National Elite category bowlers from participating in the league.",
+      "ALLOW_OPEN_BOWLERS": "Allow bowlers whose averages meet or exceed the Open Bowler threshold.",
+      "ALLOW_POST_BOWL": "Allow teams to play their matches after the scheduled league day.",
+      "ALLOW_PRE_BOWL": "Allow teams to play their matches before the scheduled league day.",
+      "ALLOW_PRE_BOWL_RESTRICTED_WEEK": "Allow teams to arrange Pre-Bowl matches during weeks when Post-Bowl and walkovers are prohibited.",
+      "ALLOW_SUBSTITUTES": "The league rules do not allow substitute players throughout the game series.",
+      "AWARD_DOUBLE_PERFECT": "Offer an award for achieving two perfect games.",
+      "AWARD_FINAL": "Give awards based on the final season or tournament results.",
+      "AWARD_HIGH_GAME": "Offer an award for the highest individual scratch game score.",
+      "AWARD_HIGH_HANDICAP": "Offer an award for the highest individual game score, including handicap pins.",
+      "AWARD_HIGH_SERIES": "Offer an award for the highest individual scratch series total.",
+      "AWARD_INDIVIDUAL_HIGH_SERIES_HANDICAP": "Offer an award for the highest individual series total, including handicap pins.",
+      "AWARD_MINIMUM_GAMES": "The number of games a bowler must complete to qualify for an award.",
+      "AWARD_PERFECT_GAME": "Offer an award for achieving a perfect game with a score of 300.",
+      "AWARD_TEAM_HIGH_GAME_HANDICAP": "Offer an award for the highest team game score, including handicap pins.",
+      "AWARD_TEAM_SERIES": "Offer an award for the highest team series total.",
+      "AWARD_WEEKLY": "Give awards based on results achieved during each league week.",
+      "BAKER_11_TO_31_PRIZE": "Baker event prize for teams finishing in 11th to 31st place.",
+      "BAKER_7_TO_10_PRIZE": "Baker event prize for teams finishing in 7th to 10th place.",
+      "BAKER_BOWLERS": "The number of bowlers taking turns in each Baker game. The document specifies that the total handicap of these bowlers is divided by this number for each game.",
+      "BAKER_CHANGE_BOWLER_EACH_GAME": "Allow teams to change bowlers after each Baker game.",
+      "BAKER_CHAMPION_PRIZE": "Baker event prize for the champion team.",
+      "BAKER_ENTRY_FEE": "The entry fee charged to each team for the Baker event.",
+      "BAKER_FIFTH_PLACE_PRIZE": "Baker event prize for fifth place.",
+      "BAKER_FOURTH_PLACE_PRIZE": "Baker event prize for fourth place.",
+      "BAKER_GAMES": "The number of Baker-format games in this event.",
+      "BAKER_KEEP_REMAINING_ORDER": "Maintain the original playing order of the remaining bowlers when a bowler is replaced.",
+      "BAKER_SECOND_PLACE_PRIZE": "Baker event prize for second place.",
+      "BAKER_SIXTH_PLACE_PRIZE": "Baker event prize for sixth place.",
+      "BAKER_START_TIME": "The scheduled start time of the Baker event.",
+      "BAKER_THIRD_PLACE_PRIZE": "Baker event prize for third place.",
+      "BAKER_TIE_HANDLING": "The document specifies that ties are decided based on the last Baker game.",
+      "BAKER_WINNING_BASIS": "The winner of the Baker event is determined by the highest total pinfall.",
+      "BASE_AVERAGE": "The reference average used as the basis for calculating the handicap formula.",
+      "BLIND_FEES_FORFEITED": "Game fees for Blind scores will be forfeited according to league rules.",
+      "BLIND_SCORE": "The scratch score used for a Blind player or an absent player.",
+      "BLOCK_POST_BOWL_FINAL": "Prohibit Post-Bowl games during the final week of the league season.",
+      "CALCULATION_METHOD": "Select the formula used to calculate each bowler's handicap.",
+      "COMMENCEMENT_DATE": "The date of the first scheduled league session.",
+      "DEFAULT": "Information about {{field}}.",
+      "DONG_CODE": "An optional code that can only be used by administrators for league operations.",
+      "ELIGIBILITY_DEADLINE_WEEK": "The final week by which every registered player must complete the required number of series.",
+      "ENABLE_HANDICAP": "Apply handicap pins to scores when calculating league results.",
+      "ENABLE_PETERSON": "Use Peterson points, a bonus-point system based on team performance.",
+      "END_DATE": "Calculated based on the commencement date and the total number of weekly sessions.",
+      "FASTING_MONTH_RULE": "During Ramadan, Pre-Bowl and Post-Bowl games involving Muslim players are not counted; both teams must arrange to play together on another date.",
+      "FINAL_10_TO_20_PRIZE": "Final league prize for teams finishing in 10th to 20th place.",
+      "FINAL_21_TO_31_PRIZE": "Final league prize for teams finishing in 21st to 31st place.",
+      "FINAL_CHAMPION_PRIZE": "Final league prize for the champion team.",
+      "FINAL_EIGHTH_PLACE_PRIZE": "Final league prize for the team finishing in eighth place.",
+      "FINAL_FIFTH_PLACE_PRIZE": "Final league prize for the team finishing in fifth place.",
+      "FINAL_FOURTH_PLACE_PRIZE": "Final league prize for the team finishing in fourth place.",
+      "FINAL_INDIVIDUAL_HIGH_GAME_HCP_PRIZE": "Prize for the highest individual handicap game.",
+      "FINAL_INDIVIDUAL_HIGH_SERIES_HCP_PRIZE": "Prize for the highest individual handicap series.",
+      "FINAL_NINTH_PLACE_PRIZE": "Final league prize for the team finishing in ninth place.",
+      "FINAL_SECOND_PLACE_PRIZE": "Final league prize for the team finishing in second place.",
+      "FINAL_SEVENTH_PLACE_PRIZE": "Final league prize for the team finishing in seventh place.",
+      "FINAL_SIXTH_PLACE_PRIZE": "Final league prize for the team finishing in sixth place.",
+      "FINAL_TEAM_HIGH_GAME_HCP_PRIZE": "Prize for the highest team handicap game.",
+      "FINAL_TEAM_HIGH_SERIES_HCP_PRIZE": "Prize for the highest team handicap series.",
+      "FINAL_THIRD_PLACE_PRIZE": "Final league prize for the team finishing in third place.",
+      "FORFEIT_RULE": "Select the result to be recorded when a team forfeits a match.",
+      "GAME_START_TIME": "The scheduled start time of the first game.",
+      "GAMES_FOR_AVERAGE": "The number of games a bowler must complete before their league average is applied.",
+      "GAMES_PER_WEEK": "The number of games each team must play during one weekly session.",
+      "GRADED_BOWLERS_MIN": "The minimum number of Graded category bowlers required in a team.",
+      "HANDICAP_PERCENTAGE": "The percentage of the difference from the base average that is awarded as handicap.",
+      "HIGH_SERIES_PRIORITY": "Prioritise the High Series prize when a participant qualifies for both the High Series and High Handicap Game prizes.",
+      "INDIVIDUAL_HIGH_GAME": "Award additional points to the bowler who achieves the highest score in a single game.",
+      "INDIVIDUAL_HIGH_SERIES": "Award additional points to the bowler who achieves the highest series total.",
+      "JACKPOT": "Enable weekly jackpot contributions and the prize pool.",
+      "JACKPOT_CARRY_FORWARD": "Add any unclaimed jackpot to the next prize pool.",
+      "JACKPOT_CARRY_FORWARD_AMOUNT": "The jackpot amount carried over from the previous season into this league.",
+      "JACKPOT_CONTRIBUTION": "The jackpot contribution amount from each team per week.",
+      "JUNIOR_POSTPONEMENT_LIMIT": "The special postponement limit for Megalanes Junior teams.",
+      "LADIES_MAXIMUM": "The maximum handicap value allowed for female bowlers.",
+      "LATE_CUTOFF": "The latest permitted arrival time before late-arrival rules apply.",
+      "LEAGUE_DAY": "The regular day of the week on which league sessions are held.",
+      "LEAGUE_FORMAT": "Select how teams or players compete and earn points in each match.",
+      "MAX_ROSTER_SIZE": "The maximum number of bowlers allowed on a team's roster.",
+      "MEN_MAXIMUM": "The maximum handicap value allowed for male bowlers.",
+      "MINIMUM_GAMES_QUALIFY": "The number of games a bowler must complete to qualify for league standings or awards.",
+      "MINIMUM_PLAYERS_START": "The minimum number of eligible players required for a team to start a game.",
+      "MINIMUM_SERIES_BY_DEADLINE": "The minimum number of series each registered player must complete before the eligibility deadline.",
+      "MULTIPLE_AWARDS": "Allow a bowler to win more than one award in the same category.",
+      "NEW_PLAYER_HANDICAP": "The handicap assigned to a new player until their playing average is established.",
+      "NO_JOINING_AFTER_FRAME": "Do not allow late players to join a game after the specified frame.",
+      "NO_POSTPONEMENTS_WEEK": "The week during which no postponements are allowed.",
+      "NO_POST_BOWL_WALKOVER_WEEK": "The week during which Post-Bowl games and walkovers are prohibited.",
+      "NUMBER_OF_BLOCKS": "The number of rounds in the league. This value also determines the total number of blocks, so it only needs to be entered here.",
+      "NUMBER_OF_TEAMS": "The total number of teams participating in the league.",
+      "NUMBER_OF_WEEKS": "Calculated based on the number of rounds and teams. If the number of teams is odd, one Blind team will be added for scheduling purposes.",
+      "OPEN_AVERAGE_THRESHOLD": "The minimum average that determines whether a bowler is classified as Open.",
+      "OPEN_BOWLERS_MAX": "The maximum number of Open category bowlers allowed in a team.",
+      "OPEN_BOWLERS_PER_WEEK": "The maximum number of Open category bowlers from one team who can play in a week.",
+      "PERFECT_GAME_CARRY_FORWARD": "Carry forward any unclaimed perfect game prize to the next round or season.",
+      "PERFECT_GAME_ROUND1_PRIZE": "Prize for achieving a perfect game in Round 1.",
+      "PERFECT_GAME_ROUND2_PRIZE": "Prize for achieving a perfect game in Round 2.",
+      "PERFECT_GAME_SHARE_WINNERS": "Split the round's prize equally when more than one bowler achieves a perfect game.",
+      "PLAYERS_PER_GAME": "The number of bowlers from each team allowed to play in one game.",
+      "POSTPONEMENT_LIMIT": "The maximum number of sessions each team is allowed to postpone.",
+      "POSTPONEMENT_NOTICE_CHANNEL": "The communication channel to be used for postponement notices.",
+      "POSTPONEMENT_NOTICE_DAY": "The designated day of the week for submitting postponement notices.",
+      "POSTPONEMENT_NOTICE_PARTIES": "The parties who must be notified about a postponement.",
+      "POSTPONEMENT_NOTICE_TIME": "The latest time to notify the centre supervisor and opposing team.",
+      "POST_BOWL_CUTOFF_DAY": "The final day each week for completing Post-Bowl games before the next league match.",
+      "PRACTICE_TIME": "The time at which bowlers are allowed to begin their warm-up practice.",
+      "PRIZE_LIST_DEADLINE_WEEKS": "The number of weeks from the commencement date by which the prize list must be displayed.",
+      "PROMOTE_HANDICAP": "Set the handicap to zero when a promoted bowler reaches the specified level.",
+      "PUBLIC_HOLIDAY": "Cancel league sessions that fall on a public holiday.",
+      "REVIEW_HANDICAP": "Review or reset a bowler's handicap following a category promotion.",
+      "ROUND_HANDICAP": "Round the calculated handicap value to the nearest whole number.",
+      "SCHEDULE_WEEKS": "Refers to No. of Weeks in Structure and is calculated based on the number of rounds and total number of teams.",
+      "SCOTCH_DOUBLES": "Enable the Scotch Doubles event, where pairs of bowlers take turns making deliveries.",
+      "SCOTCH_ENTRY_FEE": "The entry fee charged for each Scotch Doubles pair.",
+      "SCOTCH_GAMES": "The number of games each Scotch Doubles pair must play.",
+      "SCOTCH_MAX_PAIRS": "The maximum number of pairs that one team can register for Scotch Doubles.",
+      "SCOTCH_QUALIFICATION": "The minimum number of league games required to participate in Scotch Doubles.",
+      "SEASON_NAME": "The name or label for this league season, such as 2026/27. It will appear in league information and reports.",
+      "STARTING_LANE": "The number of the first lane used when assigning teams to lanes.",
+      "TEAM_ABOVE_AVERAGE": "Award additional points when a team's score exceeds its team average.",
+      "TEAM_BAKERS": "Enable Baker-format team games, where players take turns bowling each frame.",
+      "TEAM_HIGH_SERIES": "Award additional points to the team that achieves the highest series total.",
+      "TEAM_LOSS_POINTS": "The points awarded to a team when it loses a match.",
+      "TEAM_TIE_POINTS": "The points awarded to each team when a match ends in a tie.",
+      "TEAM_WIN_POINTS": "The points awarded to a team when it wins a match.",
+      "TIE_HANDLING": "Select how prizes are handled when bowlers or teams finish with a tied result.",
+      "TOTAL_LANES": "The total number of lanes available for this league.",
+      "WALKOVER_DEDUCTION": "The number of pins deducted when a team is awarded a walkover result.",
+      "WALKOVER_RULE": "Select how scores or points are calculated for a walkover result.",
+      "WALKOVER_TARGET_REQUIRED": "The opposing team must achieve its team aggregate average minus the walkover deduction to receive the winning points.",
+      "WALKOVER_TEAM_PETERSON_ONLY": "The team receiving a walkover is awarded Peterson Points only.",
+      "WALKOVER_UNMET_TARGET_PETERSON_COUNTS": "If the opposing team fails to reach the target, no winning points are awarded, but its pinfall still counts towards Peterson Points.",
+      "WEEKLY_INDIVIDUAL_HIGH_GAME_HCP_GAMES": "The number of free games awarded for the weekly Individual High Handicap Game award.",
+      "WEEKLY_INDIVIDUAL_HIGH_SERIES_HCP_GAMES": "The number of free games awarded for the weekly Individual High Handicap Series award.",
+      "WEEKLY_TEAM_HIGH_GAME_HCP_GAMES": "The number of free games awarded for the weekly Team High Handicap Game award.",
+      "WEEKLY_TEAM_HIGH_SERIES_HCP_GAMES": "The number of free games awarded for the weekly Team High Handicap Series award."
+    },
+    "FIELD_HINTS": {
+      "NUMBER_OF_TEAMS": "Enter the actual number of teams. One Blind team is added for scheduling when this count is odd.",
+      "NUMBER_OF_WEEKS": "Calculated automatically from rounds and teams, including a Blind team when the team count is odd.",
+      "STARTING_LANE": "Leave enough lanes after this lane for every scheduled team, including a Blind team when the team count is odd."
+    },
+    "FIELD_LABELS": {
+      "SEASON_NAME": "Season Name / Label",
+      "LEAGUE_FORMAT": "League Format",
+      "NUMBER_OF_WEEKS": "No. of Weeks",
+      "NUMBER_OF_TEAMS": "No. of Teams",
+      "NUMBER_OF_BLOCKS": "No. of Rounds",
+      "GAMES_PER_WEEK": "Games per Week",
+      "PLAYERS_PER_GAME": "Players per Game",
+      "TOTAL_LANES": "Total Lanes",
+      "STARTING_LANE": "Starting Lane"
+    },
+    "FIELD_OPTIONS": {
+      "LEAGUE_FORMAT": {
+        "HEAD_TO_HEAD": "Head to Head",
+        "BAKER": "Baker",
+        "INDIVIDUAL": "Individual"
+      }
+    },
+    "SECTIONS": {
+      "STRUCTURE": {
+        "TITLE": "Structure",
+        "DESCRIPTION": "Basic competition details for this league season."
+      },
+      "SCHEDULE_TIMING": {
+        "TITLE": "Schedule & Timing",
+        "DESCRIPTION": "Set the league schedule, bowling times, and related timing rules."
+      },
+      "ROSTER_ELIGIBILITY": {
+        "TITLE": "Roster & Eligibility",
+        "DESCRIPTION": "Define team roster limits and player eligibility rules."
+      },
+      "SCORING_POINTS": {
+        "TITLE": "Scoring & Points",
+        "DESCRIPTION": "Set how points are awarded for games, series, and team results."
+      },
+      "HANDICAP": {
+        "TITLE": "Handicap",
+        "DESCRIPTION": "Configure handicap calculation and limits for bowlers."
+      },
+      "AWARDS_PRIZES": {
+        "TITLE": "Awards & Prizes",
+        "DESCRIPTION": "Set the awards, qualifications, and prize details for the league."
+      },
+      "SPECIAL_EVENTS": {
+        "TITLE": "Special Events",
+        "DESCRIPTION": "Configure additional events such as Scotch Doubles, Team Bakers, and Jackpot."
+      },
+      "RULES_OPERATIONS": {
+        "TITLE": "Rules & Operations",
+        "DESCRIPTION": "Set operational rules such as walkover, forfeiture, and other league policies."
+      },
+      "REVIEW_ACTIVATE": {
+        "TITLE": "Review & Activate",
+        "DESCRIPTION": "Review your league setup before activating the league."
+      }
+    },    
+    "SUCCESS": {
+      "COMPLETED": "League setup completed successfully."
+    },
+    "VALIDATION": {
+      "COMMENCEMENT_DATE_REQUIRED": "Choose a commencement date to calculate the end date.",
+      "INVALID_ROUNDS_TEAMS": "Enter valid rounds and team count to calculate weeks.",
+      "FIELD_REQUIRED": "This field is required.",
+      "WHOLE_NUMBER": "Enter a whole number.",
+      "ZERO_OR_POSITIVE": "Enter zero or a positive whole number.",
+      "GREATER_THAN_ZERO": "Enter a number greater than zero.",
+      "MAX_ROUNDS": "The number of rounds cannot be greater than 10.",
+      "STARTING_LANE_EXCEEDS_TOTAL": "Starting lane cannot exceed total lanes.",
+      "TOTAL_LANES_BELOW_STARTING": "Total lanes must be at least the starting lane.",
+      "STARTING_LANE_CAPACITY": "Starting at lane {{lane}} leaves {{available}} lanes for {{teams}} scheduled teams {{blind}}.",
+      "NEGATIVE_NOT_ALLOWED": "Negative values are not allowed."
+    }
   },
   "NAVIGATION": {
     "GROUPS": {

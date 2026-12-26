@@ -1,12 +1,12 @@
-import { useEffect } from 'react';
 import List from './List';
 import Header from './Header';
+import { useEffect } from 'react';
 import CreateDialog from './CreateDialog';
 import DeleteDialog from './DeleteDialog';
 import { UseHook } from '../../utils/hooks';
-import BlockSetupDialog from './BlockSetupDialog';
-import { getMyLeagueSummaries } from '../../utils/api/get';
 import { League } from '../../utils/interfaces';
+import BlockSetupDialog from './BlockSetupDialog';
+import { getMyLeagueSummaries } from '../../utils/api/getMyLeagueSummaries';
 
 interface LeagueSelectionProps {
   onBackToLanding?: () => void;
@@ -69,6 +69,8 @@ export default function LeagueSelection({
     editingLeague,
     setEditingLeague,
   } = UseHook();
+
+  const handleLogout = onLogout ?? logout;
 
   const leagueIds = leagues
     .map((league: League) => String(league.id))
@@ -149,10 +151,7 @@ export default function LeagueSelection({
           />
         </div>
 
-        <Header
-          onBackToLanding={onBackToLanding}
-          onLogout={onLogout ?? logout}
-        />
+        <Header onBackToLanding={onBackToLanding} onLogout={handleLogout} />
 
         <main className="relative z-10 container mx-auto px-4 py-16">
           <List
@@ -164,7 +163,7 @@ export default function LeagueSelection({
             teamCounts={teamCounts}
             selectLeague={selectLeague}
             retryLoadLeagues={retryLoadLeagues}
-            logout={onLogout ?? logout}
+            logout={handleLogout}
             onLeagueOpened={onLeagueOpened}
             setShowCreateLeagueDialog={setShowCreateLeagueDialog}
             setSelectedLeagueId={setSelectedLeagueId}

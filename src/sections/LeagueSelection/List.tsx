@@ -1,27 +1,25 @@
-import type React from 'react';
-import { useMemo } from 'react';
-import { LeagueCard } from './LeagueCard';
-import SearchSort from './SearchSort';
-import { useCustomHook } from '../../utils/hooks';
-import {
-  Card,
-  CardContent
-} from '../../components/card';
-import {
-  handleDeleteLeague,
-  handleLeagueBlockSetup,
-  handleLeagueSelect,
-} from '../../functions/league';
-import { League } from '../../utils/interfaces';
-import { Button } from '../../components/button';
-import { Skeleton } from '../../components/skeleton';
 import {
   Trophy,
   Plus,
   FolderOpen,
   Loader2
 } from 'lucide-react';
+import {
+  Card,
+  CardContent
+} from '../../components/card';
+import type React from 'react';
+import { useMemo } from 'react';
+import SearchSort from './SearchSort';
 import { motion } from 'motion/react';
+import { LeagueCard } from './LeagueCard';
+import { UseHook } from '../../utils/hooks';
+import { League } from '../../utils/interfaces';
+import { Button } from '../../components/button';
+import { Skeleton } from '../../components/skeleton';
+import { handleLeagueSelect } from '../../utils/functions/handlers/LeagueSelect';
+import { handleDeleteLeague } from '../../utils/functions/handlers/DeleteLeague';
+import { handleLeagueBlockSetup } from '../../utils/functions/handlers/LeagueBlockSetup';
 
 interface ListProps {
   leagues: League[];
@@ -81,8 +79,7 @@ export default function List({
   setEditingLeague,
   setNewLeagueName,
 }: ListProps) {
-  const { searchQuery, setSearchQuery, sortOrder, setSortOrder } =
-    useCustomHook();
+  const { t, searchQuery, setSearchQuery, sortOrder, setSortOrder } = UseHook();
 
   const filteredLeagues = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase();
@@ -132,22 +129,22 @@ export default function List({
 
         <h2 className="text-3xl font-bold gradient-text">
           {leagueLoadError
-            ? 'Unable to load leagues'
+            ? t('COMMON.LEAGUE_LIST.UNABLE_TO_LOAD')
             : isLoadingLeagues
-              ? 'Loading leagues...'
+              ? t('COMMON.LEAGUE_LIST.LOADING')
               : leagues.length === 0
-                ? 'No Leagues Yet'
-                : 'Select a League'}
+                ? t('COMMON.LEAGUE_LIST.NO_LEAGUES')
+                : t('COMMON.LEAGUE_LIST.SELECT')}
         </h2>
 
         <p className="text-muted-foreground">
           {leagueLoadError
-            ? 'Your leagues could not be loaded. Please retry or sign in again.'
+            ? t('COMMON.LEAGUE_LIST.UNABLE_TO_LOAD_DESCRIPTION')
             : isLoadingLeagues
-              ? 'Fetching your bowling leagues'
+              ? t('COMMON.LEAGUE_LIST.FETCHING')
               : leagues.length === 0
-                ? 'Create your first league to get started'
-                : 'Choose which bowling league you want to manage'}
+                ? t('COMMON.LEAGUE_LIST.EMPTY_DESCRIPTION')
+                : t('COMMON.LEAGUE_LIST.CHOOSE_LEAGUE')}
         </p>
       </div>
 
@@ -167,15 +164,15 @@ export default function List({
                 {isLoadingLeagues ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Retrying...
+                    {t('COMMON.LEAGUE_LIST.LOADING')}
                   </>
                 ) : (
-                  'Retry'
+                  t('COMMON.RETRY')
                 )}
               </Button>
 
               <Button variant="outline" onClick={logout}>
-                Sign out
+                {t('COMMON.SIGN_OUT')}
               </Button>
             </div>
           </CardContent>
@@ -200,11 +197,12 @@ export default function List({
               </div>
 
               <div className="space-y-2">
-                <p className="font-semibold text-lg">No leagues created</p>
+                <p className="font-semibold text-lg">
+                  {t('COMMON.LEAGUE_LIST.EMPTY_TITLE')}
+                </p>
 
                 <p className="text-sm text-muted-foreground max-w-xs">
-                  You don't have any leagues set up yet. Create your first
-                  league to start managing teams, players, and scores.
+                  {t('COMMON.LEAGUE_LIST.EMPTY_DESCRIPTION')}
                 </p>
               </div>
 
@@ -218,7 +216,7 @@ export default function List({
                 className="gap-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white border-0 shadow-lg shadow-purple-500/30"
               >
                 <Plus className="h-5 w-5" />
-                Create Your First League
+                {t('COMMON.LEAGUE_LIST.CREATE_FIRST')}
               </Button>
             </CardContent>
           </Card>
@@ -239,7 +237,7 @@ export default function List({
 
               {filteredLeagues.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">
-                  No leagues match your search.
+                  {t('COMMON.LEAGUE_LIST.NO_MATCH')}
                 </p>
               ) : (
                 <div
@@ -277,6 +275,7 @@ export default function List({
                           setSelectedLeagueId,
                           setSelectedLeagueName,
                           setShowBlockDialog,
+                          t,
                         )
                       }
                       onDelete={() =>
@@ -289,6 +288,7 @@ export default function List({
                           setConfirmMessage,
                           setConfirmAction,
                           setConfirmOpen,
+                          t,
                         )
                       }
                       onEdit={() => {
@@ -319,7 +319,7 @@ export default function List({
               }}
             >
               <Plus className="h-4 w-4" />
-              Add Another League
+              {t('COMMON.LEAGUE_LIST.ADD_ANOTHER')}
             </Button>
           </motion.div>
         </>
@@ -331,8 +331,7 @@ export default function List({
         transition={{ delay: 0.7 }}
         className="text-center text-xs text-muted-foreground mt-8"
       >
-        {leagues.length > 0 &&
-          'You can switch between leagues at any time from the dashboard header.'}
+        {leagues.length > 0 && t('COMMON.LEAGUE_LIST.SWITCH_INFO')}
       </motion.p>
     </motion.div>
   );
