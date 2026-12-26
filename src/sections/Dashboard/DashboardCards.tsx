@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import {
   Card,
   CardContent,
@@ -6,10 +5,12 @@ import {
   CardHeader,
   CardTitle,
 } from '../../components/card';
-import type { DashboardData } from '../../utils/interfaces';
-import { Skeleton } from '../../components/skeleton';
 import { Trophy } from 'lucide-react';
 import { motion } from 'motion/react';
+import type { ReactNode } from 'react';
+import { UseHook } from '../../utils/hooks';
+import { Skeleton } from '../../components/skeleton';
+import { DashboardData } from '../../utils/interfaces';
 
 interface SummaryCardProps {
   label: string;
@@ -80,6 +81,8 @@ export function DashboardBlockProgress({
   isLoading,
   loadingBlockCount,
 }: BlockCardsProps) {
+  const { t } = UseHook();
+
   if (isLoading) {
     return (
       <>
@@ -107,9 +110,11 @@ export function DashboardBlockProgress({
     return (
       <Card className="border-violet-300/10 bg-[#15121c] xl:col-span-2">
         <CardContent className="py-8 text-center">
-          <p className="font-medium text-slate-200">No blocks configured yet</p>
+          <p className="font-medium text-slate-200">
+            {t('DASHBOARD.BLOCK_PROGRESS.NO_BLOCKS')}
+          </p>
           <p className="mt-1 text-sm text-slate-400">
-            League blocks will appear here when setup is complete.
+            {t('DASHBOARD.BLOCK_PROGRESS.NO_BLOCKS_DESCRIPTION')}
           </p>
         </CardContent>
       </Card>
@@ -126,9 +131,11 @@ export function DashboardBlockProgress({
           'from-amber-500 to-orange-400',
           'from-rose-500 to-pink-400',
         ];
+
         const block = dashboardData?.blocks?.[String(index + 1)];
         const total = block?.total ?? 0;
         const completed = block?.completed ?? 0;
+
         const scheduledWeeks =
           total > 0 && matchesPerWeek > 0
             ? Math.min(
@@ -136,10 +143,24 @@ export function DashboardBlockProgress({
               Math.ceil(total / matchesPerWeek),
             )
             : 0;
+
         const progress =
           weeksPerBlock > 0
             ? Math.round((scheduledWeeks / weeksPerBlock) * 100)
             : 0;
+
+        const blockNumber = String(index + 1);
+
+        const weeksLabel = t('DASHBOARD.BLOCK_PROGRESS.WEEKS_PROGRESS')
+          .replace('{{scheduled}}', String(scheduledWeeks))
+          .replace(
+            '{{total}}',
+            weeksPerBlock > 0 ? String(weeksPerBlock) : '—',
+          );
+
+        const matchesLabel = t('DASHBOARD.BLOCK_PROGRESS.MATCHES_COMPLETED')
+          .replace('{{completed}}', String(completed))
+          .replace('{{total}}', String(total));
 
         return (
           <motion.div
@@ -153,23 +174,33 @@ export function DashboardBlockProgress({
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
                   <Trophy className="h-5 w-5" />
                 </div>
+
                 <div className="min-w-0 flex-1">
                   <CardDescription className="text-xs text-slate-400">
-                    Block {index + 1} Progress
+                    {t('DASHBOARD.BLOCK_PROGRESS.TITLE').replace(
+                      '{{number}}',
+                      blockNumber,
+                    )}
                   </CardDescription>
+
                   <CardTitle className="mt-1 text-xl font-semibold text-white">
-                    {scheduledWeeks}/{weeksPerBlock || '—'} weeks
+                    {weeksLabel}
                     {weeksPerBlock > 0 && total > 0 ? ` (${progress}%)` : ''}
                   </CardTitle>
+
                   <p className="mt-1 text-xs text-slate-400">
                     {total > 0
-                      ? `${completed} of ${total} scheduled matches completed`
-                      : 'Schedule not generated yet'}
+                      ? matchesLabel
+                      : t('DASHBOARD.BLOCK_PROGRESS.SCHEDULE_NOT_GENERATED')}
                   </p>
                 </div>
+
                 <div
                   role="progressbar"
-                  aria-label={`Block ${index + 1} schedule progress`}
+                  aria-label={t('DASHBOARD.BLOCK_PROGRESS.ARIA_LABEL').replace(
+                    '{{number}}',
+                    blockNumber,
+                  )}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={progress}

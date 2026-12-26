@@ -10,30 +10,30 @@
       "ENTER_PASSWORD": "Masukkan kata laluan",
       "ENTER_USERNAME": "Masukkan nama pengguna",
       "HIDE_PASSWORD": "Sembunyikan kata laluan",
-      "LOGIN_BUTTON": "Log masuk",
-      "LOGIN_DESCRIPTION": "Masukkan maklumat log masuk anda untuk mengakses sistem",
       "LOGGING_IN": "Sedang log masuk...",
+      "LOGIN_BUTTON": "Log Masuk",
+      "LOGIN_DESCRIPTION": "Masukkan maklumat log masuk anda untuk mengakses sistem",
       "NAME": "Nama",
       "NEED_ACCOUNT": "Belum mempunyai akaun? Daftar",
       "PASSWORD": "Kata laluan",
       "PASSWORD_STRENGTH": "Tahap keselamatan kata laluan",
       "SESSION_EXPIRED": "Sesi anda telah tamat. Sila log masuk semula.",
-      "SHOW_PASSWORD": "Tunjukkan kata laluan",
+      "SHOW_PASSWORD": "Paparkan kata laluan",
       "SIGNUP_DESCRIPTION": "Cipta akaun untuk menguruskan liga anda",
       "USERNAME": "Nama pengguna"
     },
-    "LOGOUT": "Log keluar",
+    "LOGOUT": "Log Keluar",
     "VALIDATION": {
       "ACCOUNT_CREATED": "Akaun berjaya dicipta. Anda kini boleh log masuk.",
-      "NAME_MIN_LENGTH": "Masukkan nama yang mempunyai sekurang-kurangnya 2 aksara.",
+      "NAME_MIN_LENGTH": "Masukkan nama yang mengandungi sekurang-kurangnya 2 aksara.",
+      "PASSWORD_MIN_LENGTH": "Masukkan kata laluan yang mengandungi sekurang-kurangnya 6 aksara.",
       "PASSWORD_MISMATCH": "Kata laluan tidak sepadan.",
-      "PASSWORD_MIN_LENGTH": "Masukkan kata laluan yang mempunyai sekurang-kurangnya 6 aksara.",
       "STRENGTH": {
         "GOOD": "Baik",
         "STRONG": "Kuat",
         "WEAK": "Lemah"
       },
-      "USERNAME_MIN_LENGTH": "Masukkan nama pengguna yang mempunyai sekurang-kurangnya 3 aksara."
+      "USERNAME_MIN_LENGTH": "Masukkan nama pengguna yang mengandungi sekurang-kurangnya 3 aksara."
     }
   },
   "COMMON": {
@@ -41,14 +41,14 @@
     "BACK_TO_HOME": "Pergi ke halaman utama Strike Manager",
     "CANCEL": "Batal",
     "CONFIRM": {
-      "DELETE_LEAGUE": "Padam liga ini berserta semua datanya"
+      "DELETE_LEAGUE": "Padam liga ini bersama-sama semua datanya"
     },
     "CREATE_LEAGUE": "Cipta Liga",
     "CREATING": "Sedang mencipta...",
     "DELETE_DIALOG": {
-      "TITLE": "Padam liga?",
       "DELETE": "Padam",
-      "DELETING": "Sedang memadam..."
+      "DELETING": "Sedang memadam...",
+      "TITLE": "Padam liga?"
     },
     "ERROR": {
       "CHECK_LEAGUE_BLOCKS": "Ralat semasa menyemak blok liga",
@@ -68,18 +68,18 @@
       "USER_NOT_IDENTIFIED": "Tidak dapat mengenal pasti pengguna semasa."
     },
     "LEAGUE_DIALOG": {
-      "CREATE_DESCRIPTION": "Berikan nama kepada liga anda. Anda akan menetapkan konfigurasi liga selepas ini.",
+      "CREATE_DESCRIPTION": "Berikan nama kepada liga anda. Anda akan mengkonfigurasi tetapan liga selepas ini.",
       "CREATE_TITLE": "Cipta Liga Baharu",
       "EDIT_DESCRIPTION": "Kemas kini nama liga anda.",
       "EDIT_TITLE": "Edit Liga",
       "LEAGUE_NAME": "Nama Liga",
-      "NAME_PLACEHOLDER": "Contoh: Liga Sunray"
+      "NAME_PLACEHOLDER": "cth. Liga Sunray"
     },
     "LEAGUE_LIST": {
       "ADD_ANOTHER": "Tambah Liga Lain",
       "CHOOSE_LEAGUE": "Pilih liga boling yang ingin anda uruskan",
       "CREATE_FIRST": "Cipta Liga Pertama Anda",
-      "EMPTY_DESCRIPTION": "Anda belum mempunyai sebarang liga. Cipta liga pertama anda untuk mula menguruskan pasukan, pemain dan skor.",
+      "EMPTY_DESCRIPTION": "Anda belum menyediakan sebarang liga. Cipta liga pertama anda untuk mula menguruskan pasukan, pemain dan skor.",
       "EMPTY_TITLE": "Tiada Liga Dicipta",
       "FETCHING": "Sedang mendapatkan senarai liga boling anda",
       "LOADING": "Sedang memuatkan liga...",
@@ -90,10 +90,11 @@
       "UNABLE_TO_LOAD": "Tidak dapat memuatkan liga",
       "UNABLE_TO_LOAD_DESCRIPTION": "Liga anda tidak dapat dimuatkan. Sila cuba lagi atau log masuk semula."
     },
+    "NOT_SET": "Belum ditetapkan",
     "RETRY": "Cuba Lagi",
-    "SAVING": "Sedang menyimpan...",
     "SAVE_CHANGES": "Simpan Perubahan",
-    "SIGN_OUT": "Log keluar",
+    "SAVING": "Sedang menyimpan...",
+    "SIGN_OUT": "Log Keluar",
     "STATUS": {
       "COMING_SOON": "Akan Datang"
     },
@@ -103,11 +104,71 @@
       "LEAGUE_UPDATED": "Nama liga berjaya dikemas kini."
     }
   },
+  "DASHBOARD": {
+    "BLOCK_PROGRESS": {
+      "ARIA_LABEL": "Kemajuan jadual Block {{number}}",
+      "MATCHES_COMPLETED": "{{completed}} daripada {{total}} perlawanan yang dijadualkan telah selesai",
+      "NO_BLOCKS": "Tiada block dikonfigurasikan lagi",
+      "NO_BLOCKS_DESCRIPTION": "Block liga akan dipaparkan di sini setelah persediaan selesai.",
+      "SCHEDULE_NOT_GENERATED": "Jadual belum dijana",
+      "TITLE": "Kemajuan Block {{number}}",
+      "WEEKS_PROGRESS": "{{scheduled}}/{{total}} minggu"
+    },
+    "DESCRIPTION": "Gambaran keseluruhan {{league}}",
+    "ERRORS": {
+      "ERROR_PREFIX": "Ralat papan pemuka:",
+      "UNABLE_TO_LOAD": "Tidak dapat memuatkan data papan pemuka."
+    },
+    "QUICK_ACTIONS": {
+      "ADD_TEAMS": "Tambah Pasukan",
+      "ADD_TEAMS_DESCRIPTION": "Sediakan pasukan dan bina senarai pemain anda.",
+      "DESCRIPTION": "Alat pengurusan liga untuk membantu anda bermula.",
+      "GENERATE_SCHEDULE": "Jana Jadual",
+      "GENERATE_SCHEDULE_DESCRIPTION": "Cipta perlawanan mingguan untuk liga anda.",
+      "OPEN_TIMETABLE": "Buka Jadual",
+      "TITLE": "Tindakan Pantas"
+    },
+    "REFRESH": "Muat Semula",
+    "SNAPSHOT": {
+      "COMPLETED": "{{count}} selesai",
+      "DESCRIPTION": "Maklumat utama tetapan",
+      "FORMAT": "Format",
+      "GAMES_PER_WEEK": "Permainan Seminggu",
+      "LEAGUE_BLOCKS": "Blok Liga",
+      "LEAGUE_DAY": "Hari Liga",
+      "MATCH_RESULTS": "Keputusan Perlawanan",
+      "SEASON": "Musim",
+      "TITLE": "Ringkasan Liga"
+    },
+    "SUMMARY": {
+      "AVERAGE_PLAYERS": "Purata {{average}} pemain bagi setiap pasukan",
+      "COMPLETED_MATCHES": "{{completed}} daripada {{scheduled}} perlawanan yang dijadualkan",
+      "MATCH_COMPLETION": "Kemajuan Perlawanan",
+      "NO_PLAYERS": "Pemain akan dipaparkan di sini selepas didaftarkan.",
+      "NO_TEAMS": "Pasukan akan dipaparkan di sini selepas ditambah.",
+      "REGISTERED_TEAMS": "Pasukan liga yang berdaftar",
+      "TOTAL_PLAYERS": "Jumlah Pemain",
+      "TOTAL_TEAMS": "Jumlah Pasukan"
+    },
+    "TITLE": "Papan Pemuka",
+    "UPCOMING_MATCHES": {
+      "ARIA_LABEL": "Senarai perlawanan yang dijadualkan",
+      "BLOCK": "Blok",
+      "COUNT": "{{count}} perlawanan akan datang",
+      "EMPTY_DESCRIPTION": "Perlawanan akan dipaparkan di sini selepas jadual dijana.",
+      "EMPTY_TITLE": "Belum ada perlawanan akan datang",
+      "LANE": "Lorong",
+      "SCROLL_HINT": "skrol untuk melihat semua",
+      "TITLE": "Perlawanan Akan Datang",
+      "WEEK": "Minggu"
+    },
+    "YOUR_LEAGUE": "liga boling anda"
+  },
   "LANDING": {
     "CAPABILITIES": {
-      "BADGE": "Berdasarkan Data",
+      "BADGE": "Fakta dalam Angka",
       "HEADING_PREFIX": "Dibina untuk Skala,",
-      "HEADING_SUFFIX": " Direka untuk Kemudahan"
+      "HEADING_SUFFIX": " Direka untuk Kesederhanaan"
     },
     "CTA": {
       "DESCRIPTION": "Tingkatkan pengurusan liga boling anda ke tahap seterusnya. Mula menyusun, menjejak dan menambah baik liga anda hari ini.",
@@ -117,12 +178,12 @@
       "STRIKE": "STRIKE"
     },
     "FAQ": {
-      "HEADING_PREFIX": "Umum",
+      "HEADING_PREFIX": "Lazim",
       "HEADING_SUFFIX": " Soalan"
     },
     "FEATURES": {
       "BADGE": "Ciri-ciri Hebat",
-      "DESCRIPTION": "Daripada liga amatur hingga kejohanan profesional, rangkaian alatan lengkap kami membantu anda menguruskan setiap aspek liga boling.",
+      "DESCRIPTION": "Daripada liga amatur hingga kejohanan profesional, rangkaian alat kami yang menyeluruh membantu anda mengurus setiap aspek liga boling anda.",
       "EXPLORE_BUTTON": "Terokai Semua Ciri dengan Lebih Terperinci",
       "HEADING_PREFIX": "Semua yang Anda Perlukan untuk",
       "HEADING_SUFFIX": " Menguasai Lorong Boling"
@@ -132,11 +193,11 @@
     },
     "HEADER": {
       "DESCRIPTION": "Sistem Pengurusan Liga Boling Profesional",
-      "GET_STARTED": "Mulakan"
+      "GET_STARTED": "Mula Sekarang"
     },
     "HERO": {
       "BADGE": "Pengurusan Liga Berkuasa AI",
-      "DESCRIPTION": "Sistem pengurusan terbaik untuk liga boling. Jejak pemain, analisis prestasi dan ramalkan perlawanan dengan cadangan AI pintar.",
+      "DESCRIPTION": "Sistem pengurusan menyeluruh untuk liga boling. Jejak pemain, analisis prestasi dan ramal perlawanan dengan cadangan pintar berasaskan AI.",
       "HEADING_PREFIX": "Kuasai",
       "HEADING_SUFFIX": "Liga Boling Anda",
       "IMAGE_ALT": "Pusat boling moden",
@@ -145,13 +206,13 @@
     },
     "HOW_IT_WORKS": {
       "BADGE": "Cara Ia Berfungsi",
-      "DESCRIPTION": "Daripada log masuk pertama hingga pengurusan liga sepenuhnya — aliran kerja direka supaya mudah digunakan.",
-      "HEADING_PREFIX": "Bersedia dan Mula Beroperasi dalam",
+      "DESCRIPTION": "Daripada log masuk pertama hingga pengurusan liga sepenuhnya — aliran kerja direka supaya urusan anda menjadi lebih mudah.",
+      "HEADING_PREFIX": "Bersedia dan Bermula dalam",
       "STEP": "Langkah",
       "STEPS": "Langkah"
     },
     "LEARN_MORE_CTA": {
-      "DESCRIPTION": "Kini anda tahu keupayaan Strike Manager. Log masuk dan mula menguruskan liga anda hari ini.",
+      "DESCRIPTION": "Kini anda telah mengetahui keupayaan Strike Manager. Log masuk dan mula menguruskan liga anda hari ini.",
       "HEADING_PREFIX": "Bersedia untuk",
       "HEADING_SUFFIX": "?",
       "LAUNCH_BUTTON": "Buka Papan Pemuka",
@@ -159,21 +220,21 @@
     },
     "LEARN_MORE_HEADER": {
       "BADGE": "Ketahui Lebih Lanjut",
-      "GET_STARTED": "Mulakan"
+      "GET_STARTED": "Mula Sekarang"
     },
     "LEARN_MORE_HERO": {
-      "BADGE": "Panduan Ciri Lengkap",
-      "DESCRIPTION": "Penerangan terperinci tentang setiap ciri — daripada kemasukan skor hingga ramalan berkuasa AI. Dibina untuk setiausaha liga yang ingin mengurangkan kerja hamparan dan meluangkan lebih banyak masa bermain boling.",
+      "BADGE": "Panduan Lengkap Ciri-ciri",
+      "DESCRIPTION": "Penerangan mendalam tentang setiap ciri — daripada kemasukan skor hingga ramalan berasaskan AI. Dibina untuk setiausaha liga yang mahu mengurangkan kerja hamparan dan meluangkan lebih banyak masa bermain boling.",
       "HEADING_PREFIX": "Segala-galanya",
       "HEADING_SUFFIX": "Yang Boleh Dilakukan untuk Anda"
     },
     "WHY_CHOOSE_US": {
       "BADGE": "Mengapa Pilih Kami",
-      "CTA": "Mula Menguruskan Liga Anda",
+      "CTA": "Mula Uruskan Liga Anda",
       "DESCRIPTION": "Kami memahami cabaran unik dalam menguruskan liga boling. Sebab itulah kami membangunkan sistem yang berkuasa dan mudah digunakan.",
       "HEADING_PREFIX": "Dibina untuk Pemain Boling,",
-      "HEADING_SUFFIX": "Oleh Peminat Boling",
-      "IMAGE_ALT": "Sambutan kegembiraan pasukan boling"
+      "HEADING_SUFFIX": "Oleh Peminat Sukan Boling",
+      "IMAGE_ALT": "Sambutan kemenangan pasukan boling"
     }
   },
   "LANGUAGE": {
@@ -184,308 +245,308 @@
   "LEAGUE": {
     "CARD": {
       "ACTIVE": "Aktif",
-      "NO_DATA": "Tiada data",
-      "TEAM": "pasukan",
-      "TEAMS": "pasukan",
-      "CLICK_TO_CONTINUE": "Klik untuk teruskan",
-      "NO_BLOCKS_DESCRIPTION": "Tiada block disediakan lagi — cipta block untuk bermula",
-      "LAST_UPDATED": "Terakhir dikemas kini pada {{date}}",
+      "CLICK_TO_CONTINUE": "Klik untuk meneruskan",
       "CREATED_ON": "Dicipta pada {{date}}",
+      "DELETE": "Padam {{name}}",
+      "EDIT": "Edit {{name}}",
+      "LAST_UPDATED": "Kali terakhir dikemas kini pada {{date}}",
+      "NO_BLOCKS_DESCRIPTION": "Belum ada blok disediakan — cipta blok untuk bermula",
+      "NO_DATA": "Tiada data",
       "OPEN": "Buka",
       "SETUP_FOR": "Sediakan untuk {{name}}",
-      "EDIT": "Edit {{name}}",
-      "DELETE": "Padam {{name}}"
+      "TEAM": "pasukan",
+      "TEAMS": "pasukan"
     },
     "CHANGE_LEAGUE": "Tukar Liga",
     "CURRENT_LEAGUE": "Liga Semasa",
-    "WORKSPACE": "Ruang kerja liga"
+    "WORKSPACE": "Ruang Kerja Liga"
   },
   "LEAGUE_SETUP": {
     "DIALOG": {
-      "HELP_FOR_FIELD": "Bantuan untuk {{field}}",
-      "NEW_LEAGUE": "Liga Baharu",
+      "ACTIVATE_LEAGUE": "Aktifkan Liga",
+      "ACTIVATING": "Sedang mengaktifkan",
       "CLOSE_SETUP": "Tutup tetapan",
-      "TITLE": "Tetapan Liga – {{league}}",
-      "DESCRIPTION": "Konfigurasikan tetapan untuk liga ini. Lengkapkan semua bahagian yang diwajibkan untuk mengakses papan pemuka liga.",
-      "SETUP_PROGRESS": "Kemajuan Tetapan",
-      "LEAGUE_SETUP_PROGRESS": "Kemajuan tetapan liga",
-      "SECTIONS_COMPLETED": "{{completed}} daripada {{total}} bahagian telah dilengkapkan",
-      "LEAGUE_STRUCTURE": "Struktur Liga",
+      "DESCRIPTION": "Konfigurasikan tetapan liga ini. Lengkapkan semua bahagian yang diwajibkan untuk mengakses papan pemuka liga.",
+      "HELP_FOR_FIELD": "Bantuan untuk {{field}}",
       "INCLUDING_BLIND_TEAM": "termasuk pasukan Blind",
-      "STEP_SAVED": "Langkah {{step}} berjaya disimpan.",
-      "STEP_OF_TOTAL": "Langkah {{step}} daripada {{total}}",
-      "SAVING_STEP": "Sedang menyimpan Langkah {{step}}...",
+      "LEAGUE_SETUP_PROGRESS": "Kemajuan tetapan liga",
+      "LEAGUE_STRUCTURE": "Struktur Liga",
+      "NEW_LEAGUE": "Liga Baharu",
       "NEXT_STEP": "Seterusnya: {{title}}",
       "PREVIEW_UNSAVED": "Perubahan pratonton belum disimpan. Klik Seterusnya pada langkah ini untuk menyimpan perubahan anda.",
-      "ACTIVATING": "Sedang mengaktifkan",
-      "ACTIVATE_LEAGUE": "Aktifkan Liga"
-    },
-    "GROUPS": {
-      "LEAGUE_INFORMATION": "Maklumat Liga",
-      "COMPETITION_SETUP": "Tetapan Pertandingan",
-      "MATCH_BOWLING_SETUP": "Tetapan Perlawanan / Boling"
-    },
-    "FIELD_PLACEHOLDERS": {
-      "SEASON_NAME": "Contoh: 2026/27"
-    },
-    "PLACEHOLDERS": {
-      "SELECT_LEAGUE_DAY": "Pilih hari liga",
-      "SELECT_CALCULATION_METHOD": "Pilih kaedah pengiraan",
-      "SELECT_TIE_HANDLING": "Pilih kaedah penyelesaian seri",
-      "SELECT_BAKER_TIE_BREAKER": "Pilih kaedah pemecah seri Baker",
-      "SELECT_WINNING_BASIS": "Pilih asas penentuan pemenang",
-      "SELECT_WALKOVER_RULE": "Pilih peraturan walkover",
-      "SELECT_FORFEIT_RULE": "Pilih peraturan pelucuthakan",
-      "SELECT_NOTICE_DAY": "Pilih hari notis",
-      "SELECT_NOTICE_CHANNEL": "Pilih saluran notis",
-      "SELECT_CUTOFF_DAY": "Pilih hari terakhir"
-    },
-    "HINT": {
-      "ODD_TEAM_COUNT": "Bilangan pasukan ganjil: satu pasukan Blind akan dimasukkan dalam jadual.",
-      "ENTER_TOTAL_LANES_FIRST": "Masukkan Jumlah Lorong terlebih dahulu untuk mengaktifkan Lorong Permulaan."
-    },
-    "REVIEW": {
-      "SETUP_SUMMARY": "Ringkasan Tetapan",
-      "SECTION_CHECKLIST": "Senarai Semak Bahagian",
-      "COMPLETE": "Lengkap",
-      "REVIEW": "Semak",
-      "ALL_SECTIONS_COMPLETE": "Semua bahagian yang diwajibkan telah lengkap.",
-      "INCOMPLETE_SECTIONS": "Semak bahagian yang belum lengkap sebelum pengaktifan.",
-      "ACTIVATE_DESCRIPTION": "Anda kini boleh mengaktifkan liga ini dan mengakses papan pemuka."
+      "SAVING_STEP": "Sedang menyimpan Langkah {{step}}...",
+      "SECTIONS_COMPLETED": "{{completed}} daripada {{total}} bahagian selesai",
+      "SETUP_PROGRESS": "Kemajuan Tetapan",
+      "STEP_OF_TOTAL": "Langkah {{step}} daripada {{total}}",
+      "STEP_SAVED": "Langkah {{step}} berjaya disimpan.",
+      "TITLE": "Tetapan Liga – {{league}}"
     },
     "ERROR": {
       "BLOCK_COUNT": "Bilangan blok mestilah nombor bulat antara 1 hingga 10.",
-      "GAMES_PER_WEEK": "Bilangan permainan setiap minggu mestilah nombor bulat positif.",
+      "COMPLETE_ALL_SECTIONS": "Lengkapkan medan yang diwajibkan dalam setiap bahagian sebelum pengaktifan.",
+      "COMPLETE_STEP": "Lengkapkan semua medan yang diwajibkan dalam Langkah {{step}} sebelum meneruskan.",
+      "COMPLETE_STRUCTURE": "Lengkapkan medan Struktur Liga yang diwajibkan sebelum pengaktifan.",
+      "GAMES_PER_WEEK": "Bilangan permainan seminggu mestilah nombor bulat positif.",
+      "INVALID_BOWLING_SETUP": "Semak nilai tetapan boling. Bilangan blok mestilah antara 1 hingga 10 dan lorong permulaan tidak boleh melebihi jumlah lorong.",
+      "NO_LEAGUE_SELECTED": "Tidak dapat menyimpan tetapan: tiada liga dipilih.",
       "NO_TIMESTAMP": "Tetapan liga tidak memulangkan cap masa.",
       "PLAYERS_PER_GAME": "Bilangan pemain bagi setiap permainan mestilah nombor bulat positif.",
       "SAVE_FAILED": "Tidak dapat menyimpan tetapan liga. Sila cuba lagi.",
-      "SETUP_FAILED": "Ralat semasa menetapkan liga: ",
-      "STARTING_LANE": "Lorong permulaan mestilah nombor bulat positif.",
-      "STARTING_LANE_EXCEEDS_TOTAL": "Lorong permulaan tidak boleh melebihi jumlah lorong.",
-      "STRUCTURE_NOT_UPDATED": "Tetapan liga tidak dapat disimpan kerana rekod liga tidak berjaya dikemas kini.",
-      "TOTAL_LANES": "Jumlah lorong mestilah nombor bulat positif.",
-      "SELECT_LEAGUE_BEFORE_SAVING": "Pilih liga sebelum menyimpan tetapan.",
-      "NO_LEAGUE_SELECTED": "Tidak dapat menyimpan tetapan: tiada liga dipilih.",
-      "COMPLETE_ALL_SECTIONS": "Lengkapkan medan yang diwajibkan dalam setiap bahagian sebelum pengaktifan.",
-      "COMPLETE_STEP": "Lengkapkan semua medan yang diwajibkan dalam Langkah {{step}} sebelum meneruskan.",
+      "SAVE_STEP_CONSOLE": "Tidak dapat menyimpan langkah tetapan {{step}}:",
       "SAVE_STEP_FAILED": "Tidak dapat menyimpan Langkah {{step}}. Sila cuba lagi.",
       "SAVE_STEP_FAILED_SHORT": "Tidak dapat menyimpan Langkah {{step}}.",
-      "SAVE_STEP_CONSOLE": "Tidak dapat menyimpan langkah tetapan {{step}}:",
-      "COMPLETE_STRUCTURE": "Lengkapkan medan Struktur Liga yang diwajibkan sebelum pengaktifan.",
-      "INVALID_BOWLING_SETUP": "Semak nilai tetapan boling. Bilangan blok mestilah antara 1 hingga 10 dan lorong permulaan tidak boleh melebihi jumlah lorong.",
-      "STRUCTURE_INCOMPLETE_HELP": "Isi setiap medan Struktur dengan nombor bulat positif jika diwajibkan. Bilangan blok mestilah antara 1 hingga 10 dan lorong permulaan tidak boleh melebihi jumlah lorong."
-    },
-    "FIELD_LOCK_HINTS": {
-      "OPEN_BOWLERS": "Aktifkan Benarkan Pemain Boling Open untuk mengedit medan ini.",
-      "NEW_PLAYER_HANDICAP": "Aktifkan Penambahan Pemain pada Pusingan Kedua untuk mengedit medan ini.",
-      "PETERSON": "Aktifkan Mata Peterson untuk mengedit medan ini.",
-      "PERFECT_GAME": "Aktifkan Permainan Sempurna untuk mengedit medan ini.",
-      "WEEKLY_AWARDS": "Aktifkan Anugerah Mingguan untuk mengedit medan ini.",
-      "FINAL_AWARD": "Aktifkan Anugerah Akhir yang berkaitan untuk mengedit medan ini.",
-      "TEAM_BAKERS": "Aktifkan Team Bakers untuk mengedit medan ini.",
-      "JACKPOT": "Aktifkan Jackpot untuk mengedit medan ini.",
-      "SCOTCH_DOUBLES": "Aktifkan Scotch Doubles untuk mengedit medan ini.",
-      "HANDICAP": "Aktifkan Handicap untuk mengedit medan ini."
+      "SELECT_LEAGUE_BEFORE_SAVING": "Pilih liga sebelum menyimpan tetapan.",
+      "SETUP_FAILED": "Ralat semasa menyediakan liga: ",
+      "STARTING_LANE": "Lorong permulaan mestilah nombor bulat positif.",
+      "STARTING_LANE_EXCEEDS_TOTAL": "Lorong permulaan tidak boleh melebihi jumlah lorong.",
+      "STRUCTURE_INCOMPLETE_HELP": "Isi setiap medan dalam bahagian Struktur dengan nombor bulat positif jika diperlukan. Bilangan blok mestilah antara 1 hingga 10 dan lorong permulaan tidak boleh melebihi jumlah lorong.",
+      "STRUCTURE_NOT_UPDATED": "Tetapan liga tidak dapat disimpan kerana rekod liga tidak berjaya dikemas kini.",
+      "TOTAL_LANES": "Jumlah lorong mestilah nombor bulat positif."
     },
     "FIELD_HELP": {
       "ADDITION_ROUND": "Benarkan pemain baharu ditambah semasa pusingan kedua.",
       "ALLOW_NATIONAL_ELITE": "Peraturan liga melarang pemain boling kategori National Elite daripada menyertai liga.",
-      "ALLOW_OPEN_BOWLERS": "Benarkan pemain boling yang mempunyai purata sama atau melebihi had Open Bowler.",
+      "ALLOW_OPEN_BOWLERS": "Benarkan pemain boling yang puratanya mencapai atau melebihi had kategori Open Bowler.",
       "ALLOW_POST_BOWL": "Benarkan pasukan bermain perlawanan selepas hari liga yang dijadualkan.",
-      "ALLOW_PRE_BOWL": "Benarkan pasukan bermain perlawanan lebih awal daripada hari liga yang dijadualkan.",
+      "ALLOW_PRE_BOWL": "Benarkan pasukan bermain perlawanan sebelum hari liga yang dijadualkan.",
       "ALLOW_PRE_BOWL_RESTRICTED_WEEK": "Benarkan pasukan mengatur perlawanan Pre-Bowl pada minggu yang melarang Post-Bowl dan walkover.",
       "ALLOW_SUBSTITUTES": "Peraturan liga tidak membenarkan pemain gantian sepanjang siri permainan.",
-      "AWARD_DOUBLE_PERFECT": "Tawarkan anugerah untuk pencapaian dua permainan sempurna.",
+      "AWARD_DOUBLE_PERFECT": "Berikan anugerah kepada pemain yang mencapai dua permainan sempurna.",
       "AWARD_FINAL": "Berikan anugerah berdasarkan keputusan akhir musim atau kejohanan.",
-      "AWARD_HIGH_GAME": "Tawarkan anugerah untuk skor scratch permainan individu tertinggi.",
-      "AWARD_HIGH_HANDICAP": "Tawarkan anugerah untuk skor permainan individu tertinggi termasuk mata handicap.",
-      "AWARD_HIGH_SERIES": "Tawarkan anugerah untuk jumlah siri scratch individu tertinggi.",
-      "AWARD_INDIVIDUAL_HIGH_SERIES_HANDICAP": "Tawarkan anugerah untuk jumlah siri individu tertinggi termasuk mata handicap.",
-      "AWARD_MINIMUM_GAMES": "Jumlah permainan yang perlu diselesaikan oleh pemain boling untuk layak menerima anugerah.",
-      "AWARD_PERFECT_GAME": "Tawarkan anugerah untuk pencapaian permainan sempurna dengan skor 300.",
-      "AWARD_TEAM_HIGH_GAME_HANDICAP": "Tawarkan anugerah untuk skor permainan pasukan tertinggi termasuk mata handicap.",
-      "AWARD_TEAM_SERIES": "Tawarkan anugerah untuk jumlah siri pasukan tertinggi.",
+      "AWARD_HIGH_GAME": "Berikan anugerah untuk skor scratch permainan individu tertinggi.",
+      "AWARD_HIGH_HANDICAP": "Berikan anugerah untuk skor permainan individu tertinggi termasuk pin handicap.",
+      "AWARD_HIGH_SERIES": "Berikan anugerah untuk jumlah siri scratch individu tertinggi.",
+      "AWARD_INDIVIDUAL_HIGH_SERIES_HANDICAP": "Berikan anugerah untuk jumlah siri individu tertinggi termasuk pin handicap.",
+      "AWARD_MINIMUM_GAMES": "Bilangan permainan yang perlu diselesaikan oleh pemain boling untuk layak menerima anugerah.",
+      "AWARD_PERFECT_GAME": "Berikan anugerah kepada pemain yang mencapai permainan sempurna dengan skor 300.",
+      "AWARD_TEAM_HIGH_GAME_HANDICAP": "Berikan anugerah untuk skor permainan pasukan tertinggi termasuk pin handicap.",
+      "AWARD_TEAM_SERIES": "Berikan anugerah untuk jumlah siri pasukan tertinggi.",
       "AWARD_WEEKLY": "Berikan anugerah berdasarkan keputusan yang dicapai pada setiap minggu liga.",
-      "BAKER_11_TO_31_PRIZE": "Hadiah acara Baker untuk pasukan yang menduduki tempat ke-11 hingga ke-31.",
-      "BAKER_7_TO_10_PRIZE": "Hadiah acara Baker untuk pasukan yang menduduki tempat ketujuh hingga kesepuluh.",
-      "BAKER_BOWLERS": "Jumlah pemain boling yang mengambil giliran dalam setiap permainan Baker. Dokumen menetapkan jumlah handicap keseluruhan pemain ini dibahagikan dengan bilangan tersebut bagi setiap permainan.",
-      "BAKER_CHANGE_BOWLER_EACH_GAME": "Benarkan pasukan menukar pemain boling selepas setiap permainan Baker.",
+      "BAKER_11_TO_31_PRIZE": "Hadiah acara Baker untuk pasukan yang mendapat tempat ke-11 hingga ke-31.",
+      "BAKER_7_TO_10_PRIZE": "Hadiah acara Baker untuk pasukan yang mendapat tempat ke-7 hingga ke-10.",
+      "BAKER_BOWLERS": "Bilangan pemain boling yang bergilir-gilir dalam setiap permainan Baker. Jumlah handicap pemain ini dibahagikan dengan bilangan tersebut bagi setiap permainan.",
       "BAKER_CHAMPION_PRIZE": "Hadiah acara Baker untuk pasukan juara.",
+      "BAKER_CHANGE_BOWLER_EACH_GAME": "Benarkan pasukan menukar pemain boling selepas setiap permainan Baker.",
       "BAKER_ENTRY_FEE": "Yuran penyertaan yang dikenakan kepada setiap pasukan untuk acara Baker.",
       "BAKER_FIFTH_PLACE_PRIZE": "Hadiah acara Baker untuk tempat kelima.",
       "BAKER_FOURTH_PLACE_PRIZE": "Hadiah acara Baker untuk tempat keempat.",
-      "BAKER_GAMES": "Jumlah permainan format Baker dalam acara ini.",
-      "BAKER_KEEP_REMAINING_ORDER": "Kekalkan susunan asal pemain boling yang lain apabila seorang pemain ditukar.",
+      "BAKER_GAMES": "Bilangan permainan berformat Baker dalam acara ini.",
+      "BAKER_KEEP_REMAINING_ORDER": "Kekalkan susunan permainan asal pemain boling yang masih tinggal apabila seseorang pemain digantikan.",
       "BAKER_SECOND_PLACE_PRIZE": "Hadiah acara Baker untuk tempat kedua.",
       "BAKER_SIXTH_PLACE_PRIZE": "Hadiah acara Baker untuk tempat keenam.",
-      "BAKER_START_TIME": "Masa bermulanya acara Baker.",
+      "BAKER_START_TIME": "Masa mula acara Baker yang dijadualkan.",
       "BAKER_THIRD_PLACE_PRIZE": "Hadiah acara Baker untuk tempat ketiga.",
-      "BAKER_TIE_HANDLING": "Dokumen menetapkan keputusan seri berdasarkan permainan Baker terakhir.",
-      "BAKER_WINNING_BASIS": "Pemenang acara Baker ditentukan berdasarkan jumlah pin jatuhan tertinggi.",
-      "BASE_AVERAGE": "Nilai purata rujukan yang digunakan sebagai asas pengiraan formula handicap.",
-      "BLIND_FEES_FORFEITED": "Yuran permainan untuk skor Blind akan dilucutkan mengikut peraturan liga.",
+      "BAKER_TIE_HANDLING": "Dokumen menetapkan bahawa keputusan seri ditentukan berdasarkan permainan Baker terakhir.",
+      "BAKER_WINNING_BASIS": "Pemenang acara Baker ditentukan berdasarkan jumlah jatuhan pin tertinggi.",
+      "BASE_AVERAGE": "Purata rujukan yang digunakan sebagai asas pengiraan formula handicap.",
+      "BLIND_FEES_FORFEITED": "Yuran permainan bagi skor Blind akan dilucutkan mengikut peraturan liga.",
       "BLIND_SCORE": "Skor scratch yang digunakan untuk pemain Blind atau pemain yang tidak hadir.",
-      "BLOCK_POST_BOWL_FINAL": "Halang permainan Post-Bowl sepanjang minggu terakhir musim liga.",
+      "BLOCK_POST_BOWL_FINAL": "Larangkan permainan Post-Bowl pada minggu terakhir musim liga.",
       "CALCULATION_METHOD": "Pilih formula yang digunakan untuk mengira handicap setiap pemain boling.",
       "COMMENCEMENT_DATE": "Tarikh sesi liga pertama yang dijadualkan.",
       "DEFAULT": "Maklumat tentang {{field}}.",
       "DONG_CODE": "Kod pilihan yang hanya boleh digunakan oleh pentadbir untuk urusan operasi liga.",
-      "ELIGIBILITY_DEADLINE_WEEK": "Minggu terakhir untuk setiap pemain berdaftar melengkapkan jumlah siri permainan yang diperlukan.",
-      "ENABLE_HANDICAP": "Gunakan mata handicap pada skor semasa pengiraan keputusan liga.",
+      "ELIGIBILITY_DEADLINE_WEEK": "Minggu terakhir sebelum setiap pemain berdaftar perlu melengkapkan bilangan siri yang diwajibkan.",
+      "ENABLE_HANDICAP": "Gunakan pin handicap pada skor semasa mengira keputusan liga.",
       "ENABLE_PETERSON": "Gunakan mata Peterson, iaitu sistem mata bonus berdasarkan prestasi pasukan.",
       "END_DATE": "Dikira berdasarkan tarikh mula dan jumlah keseluruhan sesi mingguan.",
-      "FASTING_MONTH_RULE": "Sepanjang Ramadan, permainan Pre-Bowl dan Post-Bowl yang melibatkan pemain Muslim tidak dikira; kedua-dua pasukan perlu mengatur permainan bersama pada tarikh lain.",
-      "FINAL_10_TO_20_PRIZE": "Hadiah akhir liga untuk pasukan yang menduduki tempat ke-10 hingga ke-20.",
-      "FINAL_21_TO_31_PRIZE": "Hadiah akhir liga untuk pasukan yang menduduki tempat ke-21 hingga ke-31.",
+      "FASTING_MONTH_RULE": "Semasa Ramadan, permainan Pre-Bowl dan Post-Bowl yang melibatkan pemain Muslim tidak akan dikira; kedua-dua pasukan perlu mengatur perlawanan bersama pada tarikh lain.",
+      "FINAL_10_TO_20_PRIZE": "Hadiah akhir liga untuk pasukan yang mendapat tempat ke-10 hingga ke-20.",
+      "FINAL_21_TO_31_PRIZE": "Hadiah akhir liga untuk pasukan yang mendapat tempat ke-21 hingga ke-31.",
       "FINAL_CHAMPION_PRIZE": "Hadiah akhir liga untuk pasukan juara.",
-      "FINAL_EIGHTH_PLACE_PRIZE": "Hadiah akhir liga untuk pasukan tempat kelapan.",
-      "FINAL_FIFTH_PLACE_PRIZE": "Hadiah akhir liga untuk pasukan tempat kelima.",
-      "FINAL_FOURTH_PLACE_PRIZE": "Hadiah akhir liga untuk pasukan tempat keempat.",
-      "FINAL_INDIVIDUAL_HIGH_GAME_HCP_PRIZE": "Hadiah untuk handicap permainan individu tertinggi.",
-      "FINAL_INDIVIDUAL_HIGH_SERIES_HCP_PRIZE": "Hadiah untuk handicap siri individu tertinggi.",
-      "FINAL_NINTH_PLACE_PRIZE": "Hadiah akhir liga untuk pasukan tempat kesembilan.",
-      "FINAL_SECOND_PLACE_PRIZE": "Hadiah akhir liga untuk pasukan tempat kedua.",
-      "FINAL_SEVENTH_PLACE_PRIZE": "Hadiah akhir liga untuk pasukan tempat ketujuh.",
-      "FINAL_SIXTH_PLACE_PRIZE": "Hadiah akhir liga untuk pasukan tempat keenam.",
-      "FINAL_TEAM_HIGH_GAME_HCP_PRIZE": "Hadiah untuk handicap permainan pasukan tertinggi.",
-      "FINAL_TEAM_HIGH_SERIES_HCP_PRIZE": "Hadiah untuk handicap siri pasukan tertinggi.",
-      "FINAL_THIRD_PLACE_PRIZE": "Hadiah akhir liga untuk pasukan tempat ketiga.",
+      "FINAL_EIGHTH_PLACE_PRIZE": "Hadiah akhir liga untuk pasukan yang mendapat tempat kelapan.",
+      "FINAL_FIFTH_PLACE_PRIZE": "Hadiah akhir liga untuk pasukan yang mendapat tempat kelima.",
+      "FINAL_FOURTH_PLACE_PRIZE": "Hadiah akhir liga untuk pasukan yang mendapat tempat keempat.",
+      "FINAL_INDIVIDUAL_HIGH_GAME_HCP_PRIZE": "Hadiah untuk skor permainan handicap individu tertinggi.",
+      "FINAL_INDIVIDUAL_HIGH_SERIES_HCP_PRIZE": "Hadiah untuk jumlah siri handicap individu tertinggi.",
+      "FINAL_NINTH_PLACE_PRIZE": "Hadiah akhir liga untuk pasukan yang mendapat tempat kesembilan.",
+      "FINAL_SECOND_PLACE_PRIZE": "Hadiah akhir liga untuk pasukan yang mendapat tempat kedua.",
+      "FINAL_SEVENTH_PLACE_PRIZE": "Hadiah akhir liga untuk pasukan yang mendapat tempat ketujuh.",
+      "FINAL_SIXTH_PLACE_PRIZE": "Hadiah akhir liga untuk pasukan yang mendapat tempat keenam.",
+      "FINAL_TEAM_HIGH_GAME_HCP_PRIZE": "Hadiah untuk skor permainan handicap pasukan tertinggi.",
+      "FINAL_TEAM_HIGH_SERIES_HCP_PRIZE": "Hadiah untuk jumlah siri handicap pasukan tertinggi.",
+      "FINAL_THIRD_PLACE_PRIZE": "Hadiah akhir liga untuk pasukan yang mendapat tempat ketiga.",
       "FORFEIT_RULE": "Pilih keputusan yang akan direkodkan apabila pasukan menarik diri daripada perlawanan.",
-      "GAME_START_TIME": "Masa yang dijadualkan untuk permainan pertama bermula.",
-      "GAMES_FOR_AVERAGE": "Jumlah permainan yang perlu diselesaikan oleh pemain boling sebelum purata liga digunakan.",
-      "GAMES_PER_WEEK": "Jumlah permainan yang perlu dimainkan oleh setiap pasukan dalam satu sesi mingguan.",
-      "GRADED_BOWLERS_MIN": "Jumlah minimum pemain boling kategori Graded yang diperlukan dalam sesebuah pasukan.",
-      "HANDICAP_PERCENTAGE": "Peratusan perbezaan daripada purata asas yang diberikan sebagai handicap.",
+      "GAMES_FOR_AVERAGE": "Bilangan permainan yang perlu diselesaikan oleh pemain boling sebelum purata liga mereka digunakan.",
+      "GAMES_PER_WEEK": "Bilangan permainan yang perlu dimainkan oleh setiap pasukan dalam satu sesi mingguan.",
+      "GAME_START_TIME": "Masa mula permainan pertama yang dijadualkan.",
+      "GRADED_BOWLERS_MIN": "Bilangan minimum pemain boling kategori Graded yang diperlukan dalam satu pasukan.",
+      "HANDICAP_PERCENTAGE": "Peratus perbezaan daripada purata asas yang diberikan sebagai handicap.",
       "HIGH_SERIES_PRIORITY": "Utamakan hadiah High Series apabila peserta layak menerima kedua-dua hadiah High Series dan High Handicap Game.",
       "INDIVIDUAL_HIGH_GAME": "Berikan mata tambahan kepada pemain boling yang memperoleh skor tertinggi dalam satu permainan.",
       "INDIVIDUAL_HIGH_SERIES": "Berikan mata tambahan kepada pemain boling yang memperoleh jumlah siri tertinggi.",
-      "JACKPOT": "Aktifkan kutipan jackpot mingguan dan kumpulan hadiah.",
-      "JACKPOT_CARRY_FORWARD": "Masukkan jackpot yang tidak dituntut ke dalam kumpulan hadiah seterusnya.",
-      "JACKPOT_CARRY_FORWARD_AMOUNT": "Jumlah jackpot daripada musim sebelumnya yang dibawa masuk ke liga ini.",
-      "JACKPOT_CONTRIBUTION": "Jumlah sumbangan jackpot daripada setiap pasukan pada setiap minggu.",
+      "JACKPOT": "Aktifkan sumbangan jackpot mingguan dan kumpulan hadiah.",
+      "JACKPOT_CARRY_FORWARD": "Tambahkan jackpot yang tidak dituntut ke dalam kumpulan hadiah seterusnya.",
+      "JACKPOT_CARRY_FORWARD_AMOUNT": "Jumlah jackpot yang dibawa daripada musim sebelumnya ke liga ini.",
+      "JACKPOT_CONTRIBUTION": "Jumlah sumbangan jackpot daripada setiap pasukan bagi setiap minggu.",
       "JUNIOR_POSTPONEMENT_LIMIT": "Had penangguhan khas untuk pasukan Megalanes Junior.",
       "LADIES_MAXIMUM": "Nilai handicap maksimum yang dibenarkan untuk pemain boling wanita.",
-      "LATE_CUTOFF": "Masa ketibaan terakhir yang dibenarkan sebelum peraturan kelewatan dikenakan.",
-      "LEAGUE_DAY": "Hari biasa dalam seminggu untuk sesi liga dijalankan.",
+      "LATE_CUTOFF": "Waktu ketibaan paling lewat yang dibenarkan sebelum peraturan kelewatan dikenakan.",
+      "LEAGUE_DAY": "Hari tetap dalam seminggu untuk sesi liga dijalankan.",
       "LEAGUE_FORMAT": "Pilih cara pasukan atau pemain bertanding dan memperoleh mata dalam setiap perlawanan.",
-      "MAX_ROSTER_SIZE": "Jumlah maksimum pemain boling yang dibenarkan dalam senarai ahli sesebuah pasukan.",
+      "MAX_ROSTER_SIZE": "Bilangan maksimum pemain boling yang dibenarkan dalam senarai pemain pasukan.",
       "MEN_MAXIMUM": "Nilai handicap maksimum yang dibenarkan untuk pemain boling lelaki.",
-      "MINIMUM_GAMES_QUALIFY": "Jumlah permainan yang perlu diselesaikan oleh pemain boling untuk layak dalam kedudukan liga atau menerima anugerah.",
-      "MINIMUM_PLAYERS_START": "Jumlah minimum pemain yang layak diperlukan untuk sesebuah pasukan memulakan permainan.",
-      "MINIMUM_SERIES_BY_DEADLINE": "Jumlah minimum siri permainan yang perlu diselesaikan oleh setiap pemain berdaftar sebelum tarikh akhir kelayakan.",
-      "MULTIPLE_AWARDS": "Benarkan seorang pemain boling memenangi lebih daripada satu anugerah dalam kategori yang sama.",
-      "NEW_PLAYER_HANDICAP": "Nilai handicap yang diberikan kepada pemain baharu sehingga purata permainan ditetapkan.",
-      "NO_JOINING_AFTER_FRAME": "Jangan benarkan pemain yang lewat menyertai permainan selepas frame yang ditetapkan.",
-      "NO_POSTPONEMENTS_WEEK": "Minggu yang tidak membenarkan sebarang penangguhan.",
+      "MINIMUM_GAMES_QUALIFY": "Bilangan permainan yang perlu diselesaikan oleh pemain boling untuk layak disenaraikan dalam kedudukan liga atau menerima anugerah.",
+      "MINIMUM_PLAYERS_START": "Bilangan minimum pemain yang layak dan diperlukan untuk sesebuah pasukan memulakan permainan.",
+      "MINIMUM_SERIES_BY_DEADLINE": "Bilangan minimum siri yang perlu diselesaikan oleh setiap pemain berdaftar sebelum tarikh akhir kelayakan.",
+      "MULTIPLE_AWARDS": "Benarkan pemain boling memenangi lebih daripada satu anugerah dalam kategori yang sama.",
+      "NEW_PLAYER_HANDICAP": "Handicap yang diberikan kepada pemain baharu sehingga purata permainan mereka ditetapkan.",
+      "NO_JOINING_AFTER_FRAME": "Jangan benarkan pemain lewat menyertai permainan selepas frame yang ditetapkan.",
+      "NO_POSTPONEMENTS_WEEK": "Minggu yang tidak membenarkan sebarang penangguhan perlawanan.",
       "NO_POST_BOWL_WALKOVER_WEEK": "Minggu yang melarang permainan Post-Bowl dan walkover.",
-      "NUMBER_OF_BLOCKS": "Jumlah pusingan dalam liga. Nilai ini turut menentukan jumlah blok, jadi masukkan sekali sahaja di sini.",
-      "NUMBER_OF_TEAMS": "Jumlah pasukan yang menyertai liga.",
-      "NUMBER_OF_WEEKS": "Dikira berdasarkan jumlah pusingan dan pasukan. Jika jumlah pasukan ganjil, satu pasukan Blind akan ditambah untuk tujuan penjadualan.",
-      "OPEN_AVERAGE_THRESHOLD": "Nilai purata minimum yang menentukan seseorang pemain boling dikategorikan sebagai Open.",
-      "OPEN_BOWLERS_MAX": "Jumlah maksimum pemain boling kategori Open yang dibenarkan dalam sesebuah pasukan.",
-      "OPEN_BOWLERS_PER_WEEK": "Jumlah maksimum pemain boling kategori Open daripada satu pasukan yang boleh bermain dalam seminggu.",
-      "PERFECT_GAME_CARRY_FORWARD": "Bawa hadiah permainan sempurna yang tidak dituntut ke pusingan atau musim seterusnya.",
-      "PERFECT_GAME_ROUND1_PRIZE": "Hadiah untuk pencapaian permainan sempurna dalam Pusingan 1.",
-      "PERFECT_GAME_ROUND2_PRIZE": "Hadiah untuk pencapaian permainan sempurna dalam Pusingan 2.",
-      "PERFECT_GAME_SHARE_WINNERS": "Bahagikan hadiah pusingan sama rata apabila lebih daripada seorang pemain mencapai permainan sempurna.",
-      "PLAYERS_PER_GAME": "Jumlah pemain boling daripada setiap pasukan yang dibenarkan bermain dalam satu permainan.",
-      "POSTPONEMENT_LIMIT": "Jumlah maksimum sesi yang boleh ditangguhkan oleh setiap pasukan.",
-      "POSTPONEMENT_NOTICE_CHANNEL": "Saluran komunikasi yang perlu digunakan untuk notis penangguhan.",
-      "POSTPONEMENT_NOTICE_DAY": "Hari dalam minggu yang ditetapkan untuk menghantar notis penangguhan.",
-      "POSTPONEMENT_NOTICE_PARTIES": "Pihak yang perlu dimaklumkan tentang penangguhan.",
-      "POSTPONEMENT_NOTICE_TIME": "Masa terakhir untuk memaklumkan penyelia pusat boling dan pasukan lawan.",
-      "POST_BOWL_CUTOFF_DAY": "Hari terakhir setiap minggu untuk permainan Post-Bowl sebelum perlawanan liga seterusnya.",
-      "PRACTICE_TIME": "Masa pemain boling dibenarkan memulakan latihan pemanasan.",
-      "PRIZE_LIST_DEADLINE_WEEKS": "Bilangan minggu selepas tarikh mula yang ditetapkan untuk memaparkan senarai hadiah.",
+      "NUMBER_OF_BLOCKS": "Bilangan pusingan dalam liga. Nilai ini turut menentukan jumlah blok keseluruhan, jadi ia hanya perlu dimasukkan di sini.",
+      "NUMBER_OF_TEAMS": "Jumlah keseluruhan pasukan yang menyertai liga.",
+      "NUMBER_OF_WEEKS": "Dikira berdasarkan bilangan pusingan dan pasukan. Jika bilangan pasukan ganjil, satu pasukan Blind akan ditambah untuk tujuan penjadualan.",
+      "OPEN_AVERAGE_THRESHOLD": "Purata minimum yang menentukan sama ada pemain boling dikategorikan sebagai Open.",
+      "OPEN_BOWLERS_MAX": "Bilangan maksimum pemain boling kategori Open yang dibenarkan dalam satu pasukan.",
+      "OPEN_BOWLERS_PER_WEEK": "Bilangan maksimum pemain boling kategori Open daripada satu pasukan yang boleh bermain dalam seminggu.",
+      "PERFECT_GAME_CARRY_FORWARD": "Bawa ke hadapan hadiah permainan sempurna yang tidak dituntut ke pusingan atau musim seterusnya.",
+      "PERFECT_GAME_ROUND1_PRIZE": "Hadiah untuk mencapai permainan sempurna dalam Pusingan 1.",
+      "PERFECT_GAME_ROUND2_PRIZE": "Hadiah untuk mencapai permainan sempurna dalam Pusingan 2.",
+      "PERFECT_GAME_SHARE_WINNERS": "Bahagikan hadiah pusingan sama rata apabila lebih daripada seorang pemain boling mencapai permainan sempurna.",
+      "PLAYERS_PER_GAME": "Bilangan pemain boling daripada setiap pasukan yang dibenarkan bermain dalam satu permainan.",
+      "POSTPONEMENT_LIMIT": "Bilangan maksimum sesi yang dibenarkan untuk ditangguhkan oleh setiap pasukan.",
+      "POSTPONEMENT_NOTICE_CHANNEL": "Saluran komunikasi yang akan digunakan untuk pemberitahuan penangguhan.",
+      "POSTPONEMENT_NOTICE_DAY": "Hari yang ditetapkan dalam seminggu untuk menghantar pemberitahuan penangguhan.",
+      "POSTPONEMENT_NOTICE_PARTIES": "Pihak-pihak yang perlu dimaklumkan tentang penangguhan.",
+      "POSTPONEMENT_NOTICE_TIME": "Waktu terakhir untuk memaklumkan penyelia pusat boling dan pasukan lawan.",
+      "POST_BOWL_CUTOFF_DAY": "Hari terakhir setiap minggu untuk melengkapkan permainan Post-Bowl sebelum perlawanan liga seterusnya.",
+      "PRACTICE_TIME": "Masa pemain boling dibenarkan memulakan latihan memanaskan badan.",
+      "PRIZE_LIST_DEADLINE_WEEKS": "Bilangan minggu dari tarikh mula yang ditetapkan untuk memaparkan senarai hadiah.",
       "PROMOTE_HANDICAP": "Tetapkan handicap kepada sifar apabila pemain boling yang dinaik taraf mencapai tahap yang ditetapkan.",
       "PUBLIC_HOLIDAY": "Batalkan sesi liga yang jatuh pada cuti umum.",
       "REVIEW_HANDICAP": "Semak atau tetapkan semula handicap pemain boling selepas kenaikan kategori.",
       "ROUND_HANDICAP": "Bundarkan nilai handicap yang dikira kepada nombor bulat terdekat.",
-      "SCHEDULE_WEEKS": "Merujuk kepada Bilangan Minggu dalam Struktur dan dikira berdasarkan jumlah pusingan serta keseluruhan pasukan.",
-      "SCOTCH_DOUBLES": "Aktifkan acara Scotch Doubles, di mana pasangan pemain boling mengambil giliran membuat balingan.",
+      "SCHEDULE_WEEKS": "Merujuk kepada Bilangan Minggu dalam bahagian Struktur dan dikira berdasarkan bilangan pusingan serta jumlah pasukan.",
+      "SCOTCH_DOUBLES": "Aktifkan acara Scotch Doubles, iaitu pasangan pemain boling bergilir-gilir membuat balingan.",
       "SCOTCH_ENTRY_FEE": "Yuran penyertaan yang dikenakan bagi setiap pasangan Scotch Doubles.",
-      "SCOTCH_GAMES": "Jumlah permainan yang perlu dimainkan oleh setiap pasangan Scotch Doubles.",
-      "SCOTCH_MAX_PAIRS": "Jumlah maksimum pasangan yang boleh didaftarkan oleh satu pasukan dalam Scotch Doubles.",
-      "SCOTCH_QUALIFICATION": "Jumlah minimum permainan liga yang diperlukan untuk menyertai Scotch Doubles.",
-      "SEASON_NAME": "Nama atau label untuk musim liga ini, contohnya 2026/27. Nama ini akan dipaparkan dalam maklumat liga dan laporan.",
-      "STARTING_LANE": "Nombor lorong pertama yang digunakan semasa menetapkan pasukan kepada lorong.",
+      "SCOTCH_GAMES": "Bilangan permainan yang perlu dimainkan oleh setiap pasangan Scotch Doubles.",
+      "SCOTCH_MAX_PAIRS": "Bilangan maksimum pasangan yang boleh didaftarkan oleh satu pasukan untuk Scotch Doubles.",
+      "SCOTCH_QUALIFICATION": "Bilangan minimum permainan liga yang diperlukan untuk menyertai Scotch Doubles.",
+      "SEASON_NAME": "Nama atau label bagi musim liga ini, seperti 2026/27. Ia akan dipaparkan dalam maklumat liga dan laporan.",
+      "STARTING_LANE": "Nombor lorong pertama yang digunakan semasa menetapkan lorong kepada pasukan.",
       "TEAM_ABOVE_AVERAGE": "Berikan mata tambahan apabila skor pasukan melebihi purata pasukan tersebut.",
-      "TEAM_BAKERS": "Aktifkan permainan pasukan format Baker, di mana pemain mengambil giliran bagi setiap frame.",
+      "TEAM_BAKERS": "Aktifkan permainan pasukan berformat Baker, di mana pemain bergilir-gilir membuat balingan bagi setiap frame.",
       "TEAM_HIGH_SERIES": "Berikan mata tambahan kepada pasukan yang memperoleh jumlah siri tertinggi.",
       "TEAM_LOSS_POINTS": "Mata yang diberikan kepada pasukan apabila kalah dalam perlawanan.",
       "TEAM_TIE_POINTS": "Mata yang diberikan kepada setiap pasukan apabila perlawanan berakhir seri.",
       "TEAM_WIN_POINTS": "Mata yang diberikan kepada pasukan apabila memenangi perlawanan.",
-      "TIE_HANDLING": "Pilih cara hadiah dikendalikan apabila pemain boling atau pasukan mendapat keputusan seri.",
+      "TIE_HANDLING": "Pilih cara hadiah dikendalikan apabila pemain boling atau pasukan memperoleh keputusan seri.",
       "TOTAL_LANES": "Jumlah keseluruhan lorong yang tersedia untuk liga ini.",
-      "WALKOVER_DEDUCTION": "Jumlah pin yang ditolak apabila pasukan diberikan keputusan walkover.",
+      "WALKOVER_DEDUCTION": "Bilangan pin yang ditolak apabila sesebuah pasukan diberikan keputusan walkover.",
       "WALKOVER_RULE": "Pilih cara skor atau mata dikira bagi keputusan walkover.",
-      "WALKOVER_TARGET_REQUIRED": "Pasukan lawan perlu mencapai purata agregat pasukannya ditolak potongan walkover untuk menerima mata kemenangan.",
-      "WALKOVER_TEAM_PETERSON_ONLY": "Pasukan yang mendapat walkover hanya menerima Mata Peterson.",
-      "WALKOVER_UNMET_TARGET_PETERSON_COUNTS": "Jika pasukan lawan tidak mencapai sasaran, tiada mata kemenangan diberikan tetapi jumlah pin jatuhan tetap dikira untuk Mata Peterson.",
-      "WEEKLY_INDIVIDUAL_HIGH_GAME_HCP_GAMES": "Jumlah permainan percuma yang diberikan untuk anugerah mingguan Handicap Permainan Individu Tertinggi.",
-      "WEEKLY_INDIVIDUAL_HIGH_SERIES_HCP_GAMES": "Jumlah permainan percuma yang diberikan untuk anugerah mingguan Handicap Siri Individu Tertinggi.",
-      "WEEKLY_TEAM_HIGH_GAME_HCP_GAMES": "Jumlah permainan percuma yang diberikan untuk anugerah mingguan Handicap Permainan Pasukan Tertinggi.",
-      "WEEKLY_TEAM_HIGH_SERIES_HCP_GAMES": "Jumlah permainan percuma yang diberikan untuk anugerah mingguan Handicap Siri Pasukan Tertinggi."
+      "WALKOVER_TARGET_REQUIRED": "Pasukan lawan mesti mencapai purata agregat pasukannya selepas ditolak potongan walkover untuk menerima mata kemenangan.",
+      "WALKOVER_TEAM_PETERSON_ONLY": "Pasukan yang menerima keputusan walkover hanya diberikan Mata Peterson.",
+      "WALKOVER_UNMET_TARGET_PETERSON_COUNTS": "Jika pasukan lawan gagal mencapai sasaran, tiada mata kemenangan diberikan, tetapi jumlah pin yang dijatuhkan masih dikira untuk Mata Peterson.",
+      "WEEKLY_INDIVIDUAL_HIGH_GAME_HCP_GAMES": "Bilangan permainan percuma yang diberikan bagi anugerah mingguan Individual High Handicap Game.",
+      "WEEKLY_INDIVIDUAL_HIGH_SERIES_HCP_GAMES": "Bilangan permainan percuma yang diberikan bagi anugerah mingguan Individual High Handicap Series.",
+      "WEEKLY_TEAM_HIGH_GAME_HCP_GAMES": "Bilangan permainan percuma yang diberikan bagi anugerah mingguan Team High Handicap Game.",
+      "WEEKLY_TEAM_HIGH_SERIES_HCP_GAMES": "Bilangan permainan percuma yang diberikan bagi anugerah mingguan Team High Handicap Series."
     },
     "FIELD_HINTS": {
-      "NUMBER_OF_TEAMS": "Masukkan jumlah sebenar pasukan. Satu pasukan Blind akan ditambah untuk tujuan penjadualan jika jumlah ini ganjil.",
-      "NUMBER_OF_WEEKS": "Dikira secara automatik berdasarkan jumlah pusingan dan pasukan, termasuk satu pasukan Blind jika jumlah pasukan ganjil.",
-      "STARTING_LANE": "Pastikan bilangan lorong yang mencukupi tersedia selepas lorong ini untuk semua pasukan yang dijadualkan, termasuk pasukan Blind jika jumlah pasukan ganjil."
+      "NUMBER_OF_TEAMS": "Masukkan bilangan sebenar pasukan. Satu pasukan Blind akan ditambah untuk penjadualan jika bilangan ini ganjil.",
+      "NUMBER_OF_WEEKS": "Dikira secara automatik berdasarkan pusingan dan pasukan, termasuk pasukan Blind jika bilangan pasukan ganjil.",
+      "STARTING_LANE": "Pastikan bilangan lorong selepas lorong ini mencukupi untuk semua pasukan yang dijadualkan, termasuk pasukan Blind jika bilangan pasukan ganjil."
     },
     "FIELD_LABELS": {
-      "SEASON_NAME": "Nama / Label Musim",
+      "GAMES_PER_WEEK": "Permainan Seminggu",
       "LEAGUE_FORMAT": "Format Liga",
-      "NUMBER_OF_WEEKS": "Bilangan Minggu",
-      "NUMBER_OF_TEAMS": "Bilangan Pasukan",
-      "NUMBER_OF_BLOCKS": "Bilangan Pusingan",
-      "GAMES_PER_WEEK": "Permainan Setiap Minggu",
-      "PLAYERS_PER_GAME": "Pemain Bagi Setiap Permainan",
-      "TOTAL_LANES": "Jumlah Lorong",
-      "STARTING_LANE": "Lorong Permulaan"
+      "NUMBER_OF_BLOCKS": "Bil. Pusingan",
+      "NUMBER_OF_TEAMS": "Bil. Pasukan",
+      "NUMBER_OF_WEEKS": "Bil. Minggu",
+      "PLAYERS_PER_GAME": "Pemain bagi Setiap Permainan",
+      "SEASON_NAME": "Nama / Label Musim",
+      "STARTING_LANE": "Lorong Permulaan",
+      "TOTAL_LANES": "Jumlah Lorong"
+    },
+    "FIELD_LOCK_HINTS": {
+      "FINAL_AWARD": "Aktifkan anugerah akhir yang berkaitan untuk mengedit medan ini.",
+      "HANDICAP": "Aktifkan Handicap untuk mengedit medan ini.",
+      "JACKPOT": "Aktifkan Jackpot untuk mengedit medan ini.",
+      "NEW_PLAYER_HANDICAP": "Aktifkan Addition Allowed in 2nd Round untuk mengedit medan ini.",
+      "OPEN_BOWLERS": "Aktifkan Allow Open Bowlers untuk mengedit medan ini.",
+      "PERFECT_GAME": "Aktifkan Perfect Game untuk mengedit medan ini.",
+      "PETERSON": "Aktifkan Peterson Points untuk mengedit medan ini.",
+      "SCOTCH_DOUBLES": "Aktifkan Scotch Doubles untuk mengedit medan ini.",
+      "TEAM_BAKERS": "Aktifkan Team Bakers untuk mengedit medan ini.",
+      "WEEKLY_AWARDS": "Aktifkan Weekly Awards untuk mengedit medan ini."
     },
     "FIELD_OPTIONS": {
       "LEAGUE_FORMAT": {
-        "HEAD_TO_HEAD": "Head to Head",
         "BAKER": "Baker",
+        "HEAD_TO_HEAD": "Head-to-Head",
         "INDIVIDUAL": "Individu"
       }
     },
+    "FIELD_PLACEHOLDERS": {
+      "SEASON_NAME": "cth. 2026/27"
+    },
+    "GROUPS": {
+      "COMPETITION_SETUP": "Tetapan Pertandingan",
+      "LEAGUE_INFORMATION": "Maklumat Liga",
+      "MATCH_BOWLING_SETUP": "Tetapan Perlawanan / Boling"
+    },
+    "HINT": {
+      "ENTER_TOTAL_LANES_FIRST": "Masukkan Jumlah Lorong terlebih dahulu untuk mengaktifkan Lorong Permulaan.",
+      "ODD_TEAM_COUNT": "Bilangan pasukan ganjil: satu pasukan Blind akan dimasukkan dalam jadual."
+    },
+    "PLACEHOLDERS": {
+      "SELECT_BAKER_TIE_BREAKER": "Pilih kaedah pemecah seri Baker",
+      "SELECT_CALCULATION_METHOD": "Pilih kaedah pengiraan",
+      "SELECT_CUTOFF_DAY": "Pilih hari akhir",
+      "SELECT_FORFEIT_RULE": "Pilih peraturan kekalahan tanpa bertanding",
+      "SELECT_LEAGUE_DAY": "Pilih hari liga",
+      "SELECT_NOTICE_CHANNEL": "Pilih saluran pemberitahuan",
+      "SELECT_NOTICE_DAY": "Pilih hari pemberitahuan",
+      "SELECT_TIE_HANDLING": "Pilih kaedah pengendalian keputusan seri",
+      "SELECT_WALKOVER_RULE": "Pilih peraturan walkover",
+      "SELECT_WINNING_BASIS": "Pilih asas penentuan pemenang"
+    },
+    "REVIEW": {
+      "ACTIVATE_DESCRIPTION": "Anda kini boleh mengaktifkan liga ini dan mengakses papan pemuka.",
+      "ALL_SECTIONS_COMPLETE": "Semua bahagian yang diwajibkan telah lengkap.",
+      "COMPLETE": "Lengkap",
+      "INCOMPLETE_SECTIONS": "Semak bahagian yang belum lengkap sebelum pengaktifan.",
+      "REVIEW": "Semak",
+      "SECTION_CHECKLIST": "Senarai Semak Bahagian",
+      "SETUP_SUMMARY": "Ringkasan Tetapan"
+    },
     "SECTIONS": {
-      "STRUCTURE": {
-        "TITLE": "Struktur",
-        "DESCRIPTION": "Maklumat asas pertandingan untuk musim liga ini."
-      },
-      "SCHEDULE_TIMING": {
-        "TITLE": "Jadual & Masa",
-        "DESCRIPTION": "Tetapkan jadual liga, masa permainan boling dan peraturan masa yang berkaitan."
-      },
-      "ROSTER_ELIGIBILITY": {
-        "TITLE": "Senarai Pemain & Kelayakan",
-        "DESCRIPTION": "Tetapkan had senarai pemain pasukan dan peraturan kelayakan pemain."
-      },
-      "SCORING_POINTS": {
-        "TITLE": "Pengiraan Skor & Mata",
-        "DESCRIPTION": "Tetapkan cara mata diberikan untuk permainan, siri dan keputusan pasukan."
+      "AWARDS_PRIZES": {
+        "DESCRIPTION": "Tetapkan anugerah, kelayakan dan butiran hadiah untuk liga.",
+        "TITLE": "Anugerah & Hadiah"
       },
       "HANDICAP": {
-        "TITLE": "Handicap",
-        "DESCRIPTION": "Konfigurasikan pengiraan handicap dan had handicap untuk pemain boling."
-      },
-      "AWARDS_PRIZES": {
-        "TITLE": "Anugerah & Hadiah",
-        "DESCRIPTION": "Tetapkan anugerah, syarat kelayakan dan butiran hadiah untuk liga."
-      },
-      "SPECIAL_EVENTS": {
-        "TITLE": "Acara Khas",
-        "DESCRIPTION": "Konfigurasikan acara tambahan seperti Scotch Doubles, Team Bakers dan Jackpot."
-      },
-      "RULES_OPERATIONS": {
-        "TITLE": "Peraturan & Operasi",
-        "DESCRIPTION": "Tetapkan peraturan operasi seperti walkover, pelucuthakan dan polisi liga yang lain."
+        "DESCRIPTION": "Konfigurasikan pengiraan dan had handicap untuk pemain boling.",
+        "TITLE": "Handicap"
       },
       "REVIEW_ACTIVATE": {
-        "TITLE": "Semakan & Pengaktifan",
-        "DESCRIPTION": "Semak tetapan liga anda sebelum mengaktifkan liga."
+        "DESCRIPTION": "Semak tetapan liga anda sebelum mengaktifkan liga.",
+        "TITLE": "Semak & Aktifkan"
+      },
+      "ROSTER_ELIGIBILITY": {
+        "DESCRIPTION": "Tetapkan had senarai pemain pasukan dan peraturan kelayakan pemain.",
+        "TITLE": "Senarai Pemain & Kelayakan"
+      },
+      "RULES_OPERATIONS": {
+        "DESCRIPTION": "Tetapkan peraturan operasi seperti walkover, kekalahan tanpa bertanding dan dasar liga yang lain.",
+        "TITLE": "Peraturan & Operasi"
+      },
+      "SCHEDULE_TIMING": {
+        "DESCRIPTION": "Tetapkan jadual liga, waktu boling dan peraturan masa yang berkaitan.",
+        "TITLE": "Jadual & Masa"
+      },
+      "SCORING_POINTS": {
+        "DESCRIPTION": "Tetapkan cara mata diberikan untuk permainan, siri dan keputusan pasukan.",
+        "TITLE": "Pengiraan Skor & Mata"
+      },
+      "SPECIAL_EVENTS": {
+        "DESCRIPTION": "Konfigurasikan acara tambahan seperti Scotch Doubles, Team Bakers dan Jackpot.",
+        "TITLE": "Acara Khas"
+      },
+      "STRUCTURE": {
+        "DESCRIPTION": "Maklumat asas pertandingan bagi musim liga ini.",
+        "TITLE": "Struktur"
       }
     },
     "SUCCESS": {
@@ -493,21 +554,21 @@
     },
     "VALIDATION": {
       "COMMENCEMENT_DATE_REQUIRED": "Pilih tarikh mula untuk mengira tarikh tamat.",
-      "INVALID_ROUNDS_TEAMS": "Masukkan jumlah pusingan dan pasukan yang sah untuk mengira bilangan minggu.",
       "FIELD_REQUIRED": "Medan ini wajib diisi.",
-      "WHOLE_NUMBER": "Masukkan nombor bulat.",
-      "ZERO_OR_POSITIVE": "Masukkan sifar atau nombor bulat positif.",
       "GREATER_THAN_ZERO": "Masukkan nombor yang lebih besar daripada sifar.",
+      "INVALID_ROUNDS_TEAMS": "Masukkan bilangan pusingan dan pasukan yang sah untuk mengira jumlah minggu.",
       "MAX_ROUNDS": "Bilangan pusingan tidak boleh melebihi 10.",
+      "NEGATIVE_NOT_ALLOWED": "Nilai negatif tidak dibenarkan.",
+      "STARTING_LANE_CAPACITY": "Bermula dari lorong {{lane}} meninggalkan {{available}} lorong untuk {{teams}} pasukan yang dijadualkan {{blind}}.",
       "STARTING_LANE_EXCEEDS_TOTAL": "Lorong permulaan tidak boleh melebihi jumlah lorong.",
       "TOTAL_LANES_BELOW_STARTING": "Jumlah lorong mestilah sekurang-kurangnya sama dengan nombor lorong permulaan.",
-      "STARTING_LANE_CAPACITY": "Bermula dari lorong {{lane}} meninggalkan {{available}} lorong untuk {{teams}} pasukan yang dijadualkan {{blind}}.",
-      "NEGATIVE_NOT_ALLOWED": "Nilai negatif tidak dibenarkan."
+      "WHOLE_NUMBER": "Masukkan nombor bulat.",
+      "ZERO_OR_POSITIVE": "Masukkan sifar atau nombor bulat positif."
     }
   },
   "NAVIGATION": {
     "GROUPS": {
-      "INSIGHTS": "Analisis",
+      "INSIGHTS": "Analitik",
       "LEAGUE": "Liga",
       "OVERVIEW": "Gambaran Keseluruhan"
     },
@@ -521,7 +582,7 @@
       "SETTINGS": "Tetapan",
       "STATISTICS": "Statistik",
       "TEAMS": "Pasukan",
-      "TIMETABLE": "Jadual Waktu"
+      "TIMETABLE": "Jadual"
     }
   },
   "PROFILE": {
@@ -532,7 +593,7 @@
     "CLOSE_NAVIGATION": "Tutup navigasi",
     "LEAGUE_SETTINGS": "Tetapan Liga",
     "MAIN_NAVIGATION": "Navigasi utama",
-    "SOON": "Akan datang",
+    "SOON": "Akan Datang",
     "SYSTEM_DESCRIPTION": "Sistem Liga Boling",
     "SYSTEM_NAME": "Strike Manager"
   }

@@ -10,9 +10,9 @@
       "ENTER_PASSWORD": "Enter password",
       "ENTER_USERNAME": "Enter username",
       "HIDE_PASSWORD": "Hide password",
+      "LOGGING_IN": "Logging in...",
       "LOGIN_BUTTON": "Login",
       "LOGIN_DESCRIPTION": "Enter your credentials to access the system",
-      "LOGGING_IN": "Logging in...",
       "NAME": "Name",
       "NEED_ACCOUNT": "Need an account? Sign up",
       "PASSWORD": "Password",
@@ -26,8 +26,8 @@
     "VALIDATION": {
       "ACCOUNT_CREATED": "Account created. You can now log in.",
       "NAME_MIN_LENGTH": "Enter a name with at least 2 characters.",
-      "PASSWORD_MISMATCH": "Passwords do not match.",
       "PASSWORD_MIN_LENGTH": "Enter a password with at least 6 characters.",
+      "PASSWORD_MISMATCH": "Passwords do not match.",
       "STRENGTH": {
         "GOOD": "Good",
         "STRONG": "Strong",
@@ -46,9 +46,9 @@
     "CREATE_LEAGUE": "Create League",
     "CREATING": "Creating...",
     "DELETE_DIALOG": {
-      "TITLE": "Delete league?",
       "DELETE": "Delete",
-      "DELETING": "Deleting..."
+      "DELETING": "Deleting...",
+      "TITLE": "Delete league?"
     },
     "ERROR": {
       "CHECK_LEAGUE_BLOCKS": "Error checking league blocks",
@@ -90,9 +90,10 @@
       "UNABLE_TO_LOAD": "Unable to load leagues",
       "UNABLE_TO_LOAD_DESCRIPTION": "Your leagues could not be loaded. Please retry or sign in again."
     },
+    "NOT_SET": "Not set",
     "RETRY": "Retry",
-    "SAVING": "Saving...",
     "SAVE_CHANGES": "Save Changes",
+    "SAVING": "Saving...",
     "SIGN_OUT": "Sign out",
     "STATUS": {
       "COMING_SOON": "Coming Soon"
@@ -102,6 +103,66 @@
       "LEAGUE_DELETED": "League and its data deleted successfully.",
       "LEAGUE_UPDATED": "League name updated successfully."
     }
+  },
+  "DASHBOARD": {
+    "BLOCK_PROGRESS": {
+      "ARIA_LABEL": "Block {{number}} schedule progress",
+      "MATCHES_COMPLETED": "{{completed}} of {{total}} scheduled matches completed",
+      "NO_BLOCKS": "No blocks configured yet",
+      "NO_BLOCKS_DESCRIPTION": "League blocks will appear here when setup is complete.",
+      "SCHEDULE_NOT_GENERATED": "Schedule not generated yet",
+      "TITLE": "Block {{number}} Progress",
+      "WEEKS_PROGRESS": "{{scheduled}}/{{total}} weeks"
+    },
+    "DESCRIPTION": "Overview of {{league}}",
+    "ERRORS": {
+      "ERROR_PREFIX": "Dashboard error:",
+      "UNABLE_TO_LOAD": "Unable to load dashboard data."
+    },
+    "QUICK_ACTIONS": {
+      "ADD_TEAMS": "Add Teams",
+      "ADD_TEAMS_DESCRIPTION": "Set up teams and build your roster.",
+      "DESCRIPTION": "League tools to help you get started.",
+      "GENERATE_SCHEDULE": "Generate Schedule",
+      "GENERATE_SCHEDULE_DESCRIPTION": "Create weekly matchups for your league.",
+      "OPEN_TIMETABLE": "Open timetable",
+      "TITLE": "Quick Actions"
+    },
+    "REFRESH": "Refresh",
+    "SNAPSHOT": {
+      "COMPLETED": "{{count}} completed",
+      "DESCRIPTION": "Key setup details",
+      "FORMAT": "Format",
+      "GAMES_PER_WEEK": "Games per Week",
+      "LEAGUE_BLOCKS": "League Blocks",
+      "LEAGUE_DAY": "League Day",
+      "MATCH_RESULTS": "Match Results",
+      "SEASON": "Season",
+      "TITLE": "League Snapshot"
+    },
+    "SUMMARY": {
+      "AVERAGE_PLAYERS": "Average {{average}} players per team",
+      "COMPLETED_MATCHES": "{{completed}} of {{scheduled}} scheduled matches",
+      "MATCH_COMPLETION": "Match Completion",
+      "NO_PLAYERS": "Players will appear here once registered.",
+      "NO_TEAMS": "Teams will appear here once added.",
+      "REGISTERED_TEAMS": "Registered league teams",
+      "TOTAL_PLAYERS": "Total Players",
+      "TOTAL_TEAMS": "Total Teams"
+    },
+    "TITLE": "Dashboard",
+    "UPCOMING_MATCHES": {
+      "ARIA_LABEL": "Upcoming scheduled matches",
+      "BLOCK": "Block",
+      "COUNT": "{{count}} upcoming matchups",
+      "EMPTY_DESCRIPTION": "Matches will appear here after the schedule is generated.",
+      "EMPTY_TITLE": "No upcoming matches yet",
+      "LANE": "Lane",
+      "SCROLL_HINT": "scroll to see all",
+      "TITLE": "Upcoming Matches",
+      "WEEK": "Week"
+    },
+    "YOUR_LEAGUE": "your bowling league"
   },
   "LANDING": {
     "CAPABILITIES": {
@@ -184,17 +245,17 @@
   "LEAGUE": {
     "CARD": {
       "ACTIVE": "Active",
-      "NO_DATA": "No data",
-      "TEAM": "team",
-      "TEAMS": "teams",
       "CLICK_TO_CONTINUE": "Click to continue",
-      "NO_BLOCKS_DESCRIPTION": "No blocks set up yet — create to get started",
-      "LAST_UPDATED": "Last updated on {{date}}",
       "CREATED_ON": "Created on {{date}}",
+      "DELETE": "Delete {{name}}",
+      "EDIT": "Edit {{name}}",
+      "LAST_UPDATED": "Last updated on {{date}}",
+      "NO_BLOCKS_DESCRIPTION": "No blocks set up yet — create to get started",
+      "NO_DATA": "No data",
       "OPEN": "Open",
       "SETUP_FOR": "Set up for {{name}}",
-      "EDIT": "Edit {{name}}",
-      "DELETE": "Delete {{name}}"
+      "TEAM": "team",
+      "TEAMS": "teams"
     },
     "CHANGE_LEAGUE": "Change League",
     "CURRENT_LEAGUE": "Current League",
@@ -202,90 +263,45 @@
   },
   "LEAGUE_SETUP": {
     "DIALOG": {
-      "HELP_FOR_FIELD": "Help for {{field}}",
-      "NEW_LEAGUE": "New League",
+      "ACTIVATE_LEAGUE": "Activate League",
+      "ACTIVATING": "Activating",
       "CLOSE_SETUP": "Close setup",
-      "TITLE": "League Setup – {{league}}",
       "DESCRIPTION": "Configure the settings for this league. Complete all required sections to access the league dashboard.",
-      "SETUP_PROGRESS": "Setup Progress",
-      "LEAGUE_SETUP_PROGRESS": "League setup progress",
-      "SECTIONS_COMPLETED": "{{completed}} of {{total}} sections completed",
-      "LEAGUE_STRUCTURE": "League Structure",
+      "HELP_FOR_FIELD": "Help for {{field}}",
       "INCLUDING_BLIND_TEAM": "including the Blind team",
-      "STEP_SAVED": "Step {{step}} saved.",
-      "STEP_OF_TOTAL": "Step {{step}} of {{total}}",
-      "SAVING_STEP": "Saving Step {{step}}...",
+      "LEAGUE_SETUP_PROGRESS": "League setup progress",
+      "LEAGUE_STRUCTURE": "League Structure",
+      "NEW_LEAGUE": "New League",
       "NEXT_STEP": "Next: {{title}}",
       "PREVIEW_UNSAVED": "Preview changes are not saved yet. Click Next on this step to save your changes.",
-      "ACTIVATING": "Activating",
-      "ACTIVATE_LEAGUE": "Activate League"
-    },
-    "GROUPS": {
-      "LEAGUE_INFORMATION": "League Information",
-      "COMPETITION_SETUP": "Competition Setup",
-      "MATCH_BOWLING_SETUP": "Match / Bowling Setup"
-    },
-    "FIELD_PLACEHOLDERS": {
-      "SEASON_NAME": "e.g. 2026/27"
-    },
-    "PLACEHOLDERS": {
-      "SELECT_LEAGUE_DAY": "Select league day",
-      "SELECT_CALCULATION_METHOD": "Select calculation method",
-      "SELECT_TIE_HANDLING": "Select tie handling",
-      "SELECT_BAKER_TIE_BREAKER": "Select Baker tie breaker",
-      "SELECT_WINNING_BASIS": "Select winning basis",
-      "SELECT_WALKOVER_RULE": "Select walkover rule",
-      "SELECT_FORFEIT_RULE": "Select forfeit rule",
-      "SELECT_NOTICE_DAY": "Select notice day",
-      "SELECT_NOTICE_CHANNEL": "Select notice channel",
-      "SELECT_CUTOFF_DAY": "Select cutoff day"
-    },
-    "HINT": {
-      "ODD_TEAM_COUNT": "Odd team count: one Blind team will be included in the schedule.",
-      "ENTER_TOTAL_LANES_FIRST": "Enter Total Lanes first to enable Starting Lane."
-    },
-    "REVIEW": {
-      "SETUP_SUMMARY": "Setup Summary",
-      "SECTION_CHECKLIST": "Section Checklist",
-      "COMPLETE": "Complete",
-      "REVIEW": "Review",
-      "ALL_SECTIONS_COMPLETE": "All required sections are complete.",
-      "INCOMPLETE_SECTIONS": "Review the incomplete sections before activation.",
-      "ACTIVATE_DESCRIPTION": "You can now activate this league and access the dashboard."
+      "SAVING_STEP": "Saving Step {{step}}...",
+      "SECTIONS_COMPLETED": "{{completed}} of {{total}} sections completed",
+      "SETUP_PROGRESS": "Setup Progress",
+      "STEP_OF_TOTAL": "Step {{step}} of {{total}}",
+      "STEP_SAVED": "Step {{step}} saved.",
+      "TITLE": "League Setup – {{league}}"
     },
     "ERROR": {
       "BLOCK_COUNT": "Number of blocks must be an integer between 1 and 10.",
+      "COMPLETE_ALL_SECTIONS": "Complete the required fields in each section before activation.",
+      "COMPLETE_STEP": "Complete every required field in Step {{step}} before continuing.",
+      "COMPLETE_STRUCTURE": "Complete the required League Structure fields before activation.",
       "GAMES_PER_WEEK": "Games per week must be a positive integer.",
+      "INVALID_BOWLING_SETUP": "Check the bowling setup values. Blocks must be 1–10 and starting lane cannot exceed total lanes.",
+      "NO_LEAGUE_SELECTED": "Unable to save setup: no league is selected.",
       "NO_TIMESTAMP": "League setup did not return a timestamp.",
       "PLAYERS_PER_GAME": "Players per game must be a positive integer.",
       "SAVE_FAILED": "Unable to save league settings. Please try again.",
+      "SAVE_STEP_CONSOLE": "Unable to save setup step {{step}}:",
+      "SAVE_STEP_FAILED": "Unable to save Step {{step}}. Please try again.",
+      "SAVE_STEP_FAILED_SHORT": "Unable to save Step {{step}}.",
+      "SELECT_LEAGUE_BEFORE_SAVING": "Select a league before saving setup.",
       "SETUP_FAILED": "Error setting up league: ",
       "STARTING_LANE": "Starting lane must be a positive integer.",
       "STARTING_LANE_EXCEEDS_TOTAL": "Starting lane cannot exceed total lanes.",
+      "STRUCTURE_INCOMPLETE_HELP": "Fill in every Structure field with a positive whole number where required. Blocks must be 1–10, and the starting lane cannot be greater than the total lanes.",
       "STRUCTURE_NOT_UPDATED": "League setup could not be saved because the league record was not updated.",
-      "TOTAL_LANES": "Total lanes must be a positive integer.",
-      "SELECT_LEAGUE_BEFORE_SAVING": "Select a league before saving setup.",
-      "NO_LEAGUE_SELECTED": "Unable to save setup: no league is selected.",
-      "COMPLETE_ALL_SECTIONS": "Complete the required fields in each section before activation.",
-      "COMPLETE_STEP": "Complete every required field in Step {{step}} before continuing.",
-      "SAVE_STEP_FAILED": "Unable to save Step {{step}}. Please try again.",
-      "SAVE_STEP_FAILED_SHORT": "Unable to save Step {{step}}.",
-      "SAVE_STEP_CONSOLE": "Unable to save setup step {{step}}:",
-      "COMPLETE_STRUCTURE": "Complete the required League Structure fields before activation.",
-      "INVALID_BOWLING_SETUP": "Check the bowling setup values. Blocks must be 1–10 and starting lane cannot exceed total lanes.",
-      "STRUCTURE_INCOMPLETE_HELP": "Fill in every Structure field with a positive whole number where required. Blocks must be 1–10, and the starting lane cannot be greater than the total lanes."
-    },
-    "FIELD_LOCK_HINTS": {
-      "OPEN_BOWLERS": "Enable Allow Open Bowlers to edit this field.",
-      "NEW_PLAYER_HANDICAP": "Enable Addition Allowed in 2nd Round to edit this field.",
-      "PETERSON": "Enable Peterson Points to edit this field.",
-      "PERFECT_GAME": "Enable Perfect Game to edit this field.",
-      "WEEKLY_AWARDS": "Enable Weekly Awards to edit this field.",
-      "FINAL_AWARD": "Enable the matching Final Award to edit this field.",
-      "TEAM_BAKERS": "Enable Team Bakers to edit this field.",
-      "JACKPOT": "Enable Jackpot to edit this field.",
-      "SCOTCH_DOUBLES": "Enable Scotch Doubles to edit this field.",
-      "HANDICAP": "Enable Handicap to edit this field."
+      "TOTAL_LANES": "Total lanes must be a positive integer."
     },
     "FIELD_HELP": {
       "ADDITION_ROUND": "Allow new players to be added during the second round.",
@@ -309,8 +325,8 @@
       "BAKER_11_TO_31_PRIZE": "Baker event prize for teams finishing in 11th to 31st place.",
       "BAKER_7_TO_10_PRIZE": "Baker event prize for teams finishing in 7th to 10th place.",
       "BAKER_BOWLERS": "The number of bowlers taking turns in each Baker game. The document specifies that the total handicap of these bowlers is divided by this number for each game.",
-      "BAKER_CHANGE_BOWLER_EACH_GAME": "Allow teams to change bowlers after each Baker game.",
       "BAKER_CHAMPION_PRIZE": "Baker event prize for the champion team.",
+      "BAKER_CHANGE_BOWLER_EACH_GAME": "Allow teams to change bowlers after each Baker game.",
       "BAKER_ENTRY_FEE": "The entry fee charged to each team for the Baker event.",
       "BAKER_FIFTH_PLACE_PRIZE": "Baker event prize for fifth place.",
       "BAKER_FOURTH_PLACE_PRIZE": "Baker event prize for fourth place.",
@@ -351,9 +367,9 @@
       "FINAL_TEAM_HIGH_SERIES_HCP_PRIZE": "Prize for the highest team handicap series.",
       "FINAL_THIRD_PLACE_PRIZE": "Final league prize for the team finishing in third place.",
       "FORFEIT_RULE": "Select the result to be recorded when a team forfeits a match.",
-      "GAME_START_TIME": "The scheduled start time of the first game.",
       "GAMES_FOR_AVERAGE": "The number of games a bowler must complete before their league average is applied.",
       "GAMES_PER_WEEK": "The number of games each team must play during one weekly session.",
+      "GAME_START_TIME": "The scheduled start time of the first game.",
       "GRADED_BOWLERS_MIN": "The minimum number of Graded category bowlers required in a team.",
       "HANDICAP_PERCENTAGE": "The percentage of the difference from the base average that is awarded as handicap.",
       "HIGH_SERIES_PRIORITY": "Prioritise the High Series prize when a participant qualifies for both the High Series and High Handicap Game prizes.",
@@ -433,76 +449,121 @@
       "STARTING_LANE": "Leave enough lanes after this lane for every scheduled team, including a Blind team when the team count is odd."
     },
     "FIELD_LABELS": {
-      "SEASON_NAME": "Season Name / Label",
-      "LEAGUE_FORMAT": "League Format",
-      "NUMBER_OF_WEEKS": "No. of Weeks",
-      "NUMBER_OF_TEAMS": "No. of Teams",
-      "NUMBER_OF_BLOCKS": "No. of Rounds",
       "GAMES_PER_WEEK": "Games per Week",
+      "LEAGUE_FORMAT": "League Format",
+      "NUMBER_OF_BLOCKS": "No. of Rounds",
+      "NUMBER_OF_TEAMS": "No. of Teams",
+      "NUMBER_OF_WEEKS": "No. of Weeks",
       "PLAYERS_PER_GAME": "Players per Game",
-      "TOTAL_LANES": "Total Lanes",
-      "STARTING_LANE": "Starting Lane"
+      "SEASON_NAME": "Season Name / Label",
+      "STARTING_LANE": "Starting Lane",
+      "TOTAL_LANES": "Total Lanes"
+    },
+    "FIELD_LOCK_HINTS": {
+      "FINAL_AWARD": "Enable the matching Final Award to edit this field.",
+      "HANDICAP": "Enable Handicap to edit this field.",
+      "JACKPOT": "Enable Jackpot to edit this field.",
+      "NEW_PLAYER_HANDICAP": "Enable Addition Allowed in 2nd Round to edit this field.",
+      "OPEN_BOWLERS": "Enable Allow Open Bowlers to edit this field.",
+      "PERFECT_GAME": "Enable Perfect Game to edit this field.",
+      "PETERSON": "Enable Peterson Points to edit this field.",
+      "SCOTCH_DOUBLES": "Enable Scotch Doubles to edit this field.",
+      "TEAM_BAKERS": "Enable Team Bakers to edit this field.",
+      "WEEKLY_AWARDS": "Enable Weekly Awards to edit this field."
     },
     "FIELD_OPTIONS": {
       "LEAGUE_FORMAT": {
-        "HEAD_TO_HEAD": "Head to Head",
         "BAKER": "Baker",
+        "HEAD_TO_HEAD": "Head to Head",
         "INDIVIDUAL": "Individual"
       }
     },
+    "FIELD_PLACEHOLDERS": {
+      "SEASON_NAME": "e.g. 2026/27"
+    },
+    "GROUPS": {
+      "COMPETITION_SETUP": "Competition Setup",
+      "LEAGUE_INFORMATION": "League Information",
+      "MATCH_BOWLING_SETUP": "Match / Bowling Setup"
+    },
+    "HINT": {
+      "ENTER_TOTAL_LANES_FIRST": "Enter Total Lanes first to enable Starting Lane.",
+      "ODD_TEAM_COUNT": "Odd team count: one Blind team will be included in the schedule."
+    },
+    "PLACEHOLDERS": {
+      "SELECT_BAKER_TIE_BREAKER": "Select Baker tie breaker",
+      "SELECT_CALCULATION_METHOD": "Select calculation method",
+      "SELECT_CUTOFF_DAY": "Select cutoff day",
+      "SELECT_FORFEIT_RULE": "Select forfeit rule",
+      "SELECT_LEAGUE_DAY": "Select league day",
+      "SELECT_NOTICE_CHANNEL": "Select notice channel",
+      "SELECT_NOTICE_DAY": "Select notice day",
+      "SELECT_TIE_HANDLING": "Select tie handling",
+      "SELECT_WALKOVER_RULE": "Select walkover rule",
+      "SELECT_WINNING_BASIS": "Select winning basis"
+    },
+    "REVIEW": {
+      "ACTIVATE_DESCRIPTION": "You can now activate this league and access the dashboard.",
+      "ALL_SECTIONS_COMPLETE": "All required sections are complete.",
+      "COMPLETE": "Complete",
+      "INCOMPLETE_SECTIONS": "Review the incomplete sections before activation.",
+      "REVIEW": "Review",
+      "SECTION_CHECKLIST": "Section Checklist",
+      "SETUP_SUMMARY": "Setup Summary"
+    },
     "SECTIONS": {
-      "STRUCTURE": {
-        "TITLE": "Structure",
-        "DESCRIPTION": "Basic competition details for this league season."
-      },
-      "SCHEDULE_TIMING": {
-        "TITLE": "Schedule & Timing",
-        "DESCRIPTION": "Set the league schedule, bowling times, and related timing rules."
-      },
-      "ROSTER_ELIGIBILITY": {
-        "TITLE": "Roster & Eligibility",
-        "DESCRIPTION": "Define team roster limits and player eligibility rules."
-      },
-      "SCORING_POINTS": {
-        "TITLE": "Scoring & Points",
-        "DESCRIPTION": "Set how points are awarded for games, series, and team results."
+      "AWARDS_PRIZES": {
+        "DESCRIPTION": "Set the awards, qualifications, and prize details for the league.",
+        "TITLE": "Awards & Prizes"
       },
       "HANDICAP": {
-        "TITLE": "Handicap",
-        "DESCRIPTION": "Configure handicap calculation and limits for bowlers."
-      },
-      "AWARDS_PRIZES": {
-        "TITLE": "Awards & Prizes",
-        "DESCRIPTION": "Set the awards, qualifications, and prize details for the league."
-      },
-      "SPECIAL_EVENTS": {
-        "TITLE": "Special Events",
-        "DESCRIPTION": "Configure additional events such as Scotch Doubles, Team Bakers, and Jackpot."
-      },
-      "RULES_OPERATIONS": {
-        "TITLE": "Rules & Operations",
-        "DESCRIPTION": "Set operational rules such as walkover, forfeiture, and other league policies."
+        "DESCRIPTION": "Configure handicap calculation and limits for bowlers.",
+        "TITLE": "Handicap"
       },
       "REVIEW_ACTIVATE": {
-        "TITLE": "Review & Activate",
-        "DESCRIPTION": "Review your league setup before activating the league."
+        "DESCRIPTION": "Review your league setup before activating the league.",
+        "TITLE": "Review & Activate"
+      },
+      "ROSTER_ELIGIBILITY": {
+        "DESCRIPTION": "Define team roster limits and player eligibility rules.",
+        "TITLE": "Roster & Eligibility"
+      },
+      "RULES_OPERATIONS": {
+        "DESCRIPTION": "Set operational rules such as walkover, forfeiture, and other league policies.",
+        "TITLE": "Rules & Operations"
+      },
+      "SCHEDULE_TIMING": {
+        "DESCRIPTION": "Set the league schedule, bowling times, and related timing rules.",
+        "TITLE": "Schedule & Timing"
+      },
+      "SCORING_POINTS": {
+        "DESCRIPTION": "Set how points are awarded for games, series, and team results.",
+        "TITLE": "Scoring & Points"
+      },
+      "SPECIAL_EVENTS": {
+        "DESCRIPTION": "Configure additional events such as Scotch Doubles, Team Bakers, and Jackpot.",
+        "TITLE": "Special Events"
+      },
+      "STRUCTURE": {
+        "DESCRIPTION": "Basic competition details for this league season.",
+        "TITLE": "Structure"
       }
-    },    
+    },
     "SUCCESS": {
       "COMPLETED": "League setup completed successfully."
     },
     "VALIDATION": {
       "COMMENCEMENT_DATE_REQUIRED": "Choose a commencement date to calculate the end date.",
-      "INVALID_ROUNDS_TEAMS": "Enter valid rounds and team count to calculate weeks.",
       "FIELD_REQUIRED": "This field is required.",
-      "WHOLE_NUMBER": "Enter a whole number.",
-      "ZERO_OR_POSITIVE": "Enter zero or a positive whole number.",
       "GREATER_THAN_ZERO": "Enter a number greater than zero.",
+      "INVALID_ROUNDS_TEAMS": "Enter valid rounds and team count to calculate weeks.",
       "MAX_ROUNDS": "The number of rounds cannot be greater than 10.",
+      "NEGATIVE_NOT_ALLOWED": "Negative values are not allowed.",
+      "STARTING_LANE_CAPACITY": "Starting at lane {{lane}} leaves {{available}} lanes for {{teams}} scheduled teams {{blind}}.",
       "STARTING_LANE_EXCEEDS_TOTAL": "Starting lane cannot exceed total lanes.",
       "TOTAL_LANES_BELOW_STARTING": "Total lanes must be at least the starting lane.",
-      "STARTING_LANE_CAPACITY": "Starting at lane {{lane}} leaves {{available}} lanes for {{teams}} scheduled teams {{blind}}.",
-      "NEGATIVE_NOT_ALLOWED": "Negative values are not allowed."
+      "WHOLE_NUMBER": "Enter a whole number.",
+      "ZERO_OR_POSITIVE": "Enter zero or a positive whole number."
     }
   },
   "NAVIGATION": {
