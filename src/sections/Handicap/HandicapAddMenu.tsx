@@ -2,13 +2,13 @@ import {
   useEffect,
   useRef
 } from 'react';
-import { UseHook } from '../../utils/hooks';
-import { Button } from '../../components/button';
 import {
   ChevronDown,
   ListPlus,
   Plus
 } from 'lucide-react';
+import { UseHook } from '../../utils/hooks';
+import { Button } from '../../components/button';
 
 interface HandicapAddMenuProps {
   disabled: boolean;
@@ -22,8 +22,12 @@ export function HandicapAddMenu({
   onAddSingle,
   onBulkAdd,
 }: HandicapAddMenuProps) {
-  const { handicapAddMenuOpen: open, setHandicapAddMenuOpen: setOpen } =
-    UseHook();
+  const {
+    t,
+    handicapAddMenuOpen: open,
+    setHandicapAddMenuOpen: setOpen,
+  } = UseHook();
+
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -36,10 +40,12 @@ export function HandicapAddMenu({
         setOpen(false);
       }
     };
+
     document.addEventListener('pointerdown', handleOutside, true);
+
     return () =>
       document.removeEventListener('pointerdown', handleOutside, true);
-  }, []);
+  }, [setOpen]);
 
   return (
     <div className="relative" ref={menuRef}>
@@ -51,12 +57,14 @@ export function HandicapAddMenu({
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        Add Handicap <ChevronDown className="ml-2 h-4 w-4" />
+        {t('HANDICAP.ADD_MENU.BUTTON')}
+        <ChevronDown className="ml-2 h-4 w-4" />
       </Button>
+
       {open && (
         <div
           role="menu"
-          aria-label="Add handicap options"
+          aria-label={t('HANDICAP.ADD_MENU.ARIA_LABEL')}
           className="absolute right-0 top-full z-50 mt-2 w-64 rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
         >
           <button
@@ -69,13 +77,18 @@ export function HandicapAddMenu({
             className="flex w-full items-start gap-3 rounded-sm px-3 py-2 text-left text-sm hover:bg-accent"
           >
             <Plus className="mt-0.5 h-4 w-4 shrink-0" />
+
             <span>
-              <span className="block font-medium">Add single handicap</span>
+              <span className="block font-medium">
+                {t('HANDICAP.ADD_MENU.SINGLE_TITLE')}
+              </span>
+
               <span className="block text-xs text-muted-foreground">
-                Enter one average and its values
+                {t('HANDICAP.ADD_MENU.SINGLE_DESCRIPTION')}
               </span>
             </span>
           </button>
+
           <button
             type="button"
             role="menuitem"
@@ -86,10 +99,14 @@ export function HandicapAddMenu({
             className="flex w-full items-start gap-3 rounded-sm px-3 py-2 text-left text-sm hover:bg-accent"
           >
             <ListPlus className="mt-0.5 h-4 w-4 shrink-0" />
+
             <span>
-              <span className="block font-medium">Bulk add / import</span>
+              <span className="block font-medium">
+                {t('HANDICAP.ADD_MENU.BULK_TITLE')}
+              </span>
+
               <span className="block text-xs text-muted-foreground">
-                Add multiple rules from pasted data or a file
+                {t('HANDICAP.ADD_MENU.BULK_DESCRIPTION')}
               </span>
             </span>
           </button>

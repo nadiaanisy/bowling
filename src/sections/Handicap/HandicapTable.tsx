@@ -6,13 +6,14 @@ import {
   TableHeader,
   TableRow,
 } from '../../components/table';
-import { HandicapSetting } from '../../utils/interfaces';
-import { Button } from '../../components/button';
-import { formatAverage } from '../../functions/formatAverage';
+import { UseHook } from '../../utils/hooks';
 import {
   Pencil,
   Trash2
 } from 'lucide-react';
+import { Button } from '../../components/button';
+import type { HandicapSetting } from '../../utils/interfaces';
+import { formatAverage } from '../../utils/functions/formatAverage';
 
 interface HandicapTableProps {
   rules: HandicapSetting[];
@@ -35,6 +36,8 @@ export function HandicapTable({
   onEdit,
   onDelete,
 }: HandicapTableProps) {
+  const { t } = UseHook();
+
   const allSelected =
     rules.length > 0 &&
     rules.every((rule) => selectedRuleIds.includes(rule.id));
@@ -51,29 +54,34 @@ export function HandicapTable({
             <col />
             <col className="w-[132px]" />
           </colgroup>
+
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="h-11 border-violet-300/10 !bg-[#251a36] px-4 align-middle text-violet-100">
                 <input
                   type="checkbox"
-                  aria-label="Select all handicap rules"
+                  aria-label={t('HANDICAP.TABLE.SELECT_ALL')}
                   checked={allSelected}
                   onChange={onToggleAll}
                   disabled={isLoading || rules.length === 0 || isSaving}
                   className="h-4 w-4 align-middle"
                 />
               </TableHead>
+
               <TableHead className="h-11 border-violet-300/10 !bg-[#251a36] px-4 text-center align-middle text-violet-100">
-                Average
+                {t('HANDICAP.TABLE.AVERAGE')}
               </TableHead>
+
               <TableHead className="h-11 border-violet-300/10 !bg-[#251a36] px-4 text-center align-middle text-violet-100">
-                Men HDC
+                {t('HANDICAP.TABLE.MEN_HANDICAP')}
               </TableHead>
+
               <TableHead className="h-11 border-violet-300/10 !bg-[#251a36] px-4 text-center align-middle text-violet-100">
-                Women HDC
+                {t('HANDICAP.TABLE.WOMEN_HANDICAP')}
               </TableHead>
+
               <TableHead className="h-11 border-violet-300/10 !bg-[#251a36] px-3 text-center align-middle text-violet-100">
-                Actions
+                {t('HANDICAP.TABLE.ACTIONS')}
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -90,6 +98,7 @@ export function HandicapTable({
             <col />
             <col className="w-[132px]" />
           </colgroup>
+
           <TableBody>
             {isLoading ? (
               <TableRow>
@@ -97,7 +106,7 @@ export function HandicapTable({
                   colSpan={5}
                   className="py-10 text-center text-muted-foreground"
                 >
-                  Loading handicap settings...
+                  {t('HANDICAP.TABLE.LOADING')}
                 </TableCell>
               </TableRow>
             ) : rules.length === 0 ? (
@@ -106,7 +115,7 @@ export function HandicapTable({
                   colSpan={5}
                   className="py-10 text-center text-muted-foreground"
                 >
-                  No handicap rules configured yet.
+                  {t('HANDICAP.TABLE.EMPTY')}
                 </TableCell>
               </TableRow>
             ) : (
@@ -118,22 +127,29 @@ export function HandicapTable({
                   <TableCell className="px-3 py-2 text-center align-middle">
                     <input
                       type="checkbox"
-                      aria-label={`Select handicap ${rule.average}`}
+                      aria-label={t('HANDICAP.TABLE.SELECT_RULE').replace(
+                        '{{average}}',
+                        formatAverage(rule.average),
+                      )}
                       checked={selectedRuleIds.includes(rule.id)}
                       onChange={() => onToggleRule(rule.id)}
                       disabled={isSaving}
                       className="h-4 w-4 align-middle"
                     />
                   </TableCell>
+
                   <TableCell className="px-4 py-2 text-center align-middle font-medium tabular-nums">
                     {formatAverage(rule.average)}
                   </TableCell>
+
                   <TableCell className="px-4 py-2 text-center align-middle tabular-nums">
                     {rule.men_handicap}
                   </TableCell>
+
                   <TableCell className="px-4 py-2 text-center align-middle tabular-nums">
                     {rule.women_handicap ?? '—'}
                   </TableCell>
+
                   <TableCell className="px-3 py-2 align-middle">
                     <div className="flex items-center justify-center gap-2">
                       <Button
@@ -142,17 +158,24 @@ export function HandicapTable({
                         className="h-8 w-9 p-0"
                         disabled={isSaving}
                         onClick={() => onEdit(rule)}
-                        aria-label={`Edit handicap ${rule.average}`}
+                        aria-label={t('HANDICAP.TABLE.EDIT_RULE').replace(
+                          '{{average}}',
+                          formatAverage(rule.average),
+                        )}
                       >
                         <Pencil className="h-4 w-4" />
                       </Button>
+
                       <Button
                         variant="outline"
                         size="sm"
                         className="h-8 w-9 p-0"
                         disabled={isSaving}
                         onClick={() => onDelete(rule)}
-                        aria-label={`Delete handicap ${rule.average}`}
+                        aria-label={t('HANDICAP.TABLE.DELETE_RULE').replace(
+                          '{{average}}',
+                          formatAverage(rule.average),
+                        )}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>

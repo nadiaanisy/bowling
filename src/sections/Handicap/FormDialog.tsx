@@ -1,8 +1,3 @@
-import { FormEvent } from 'react';
-import { Input } from '../../components/input';
-import { Label } from '../../components/label';
-import { HandicapSetting } from '../../utils/interfaces';
-import { Button } from '../../components/button';
 import {
   Dialog,
   DialogContent,
@@ -11,7 +6,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '../../components/dialog';
+import type { FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
+import { Input } from '../../components/input';
+import { Label } from '../../components/label';
+import { Button } from '../../components/button';
+import { UseHook } from '../../utils/hooks';
+import type { HandicapSetting } from '../../utils/interfaces';
 
 interface FormDialogProps {
   open: boolean;
@@ -40,89 +41,134 @@ export function FormDialog({
   isSaving,
   onSubmit,
 }: FormDialogProps) {
+  const { t } = UseHook();
+
+  const isFormValid =
+    average.trim() !== '' &&
+    menHandicap.trim() !== '' &&
+    womenHandicap.trim() !== '' &&
+    Number(average) >= 0 &&
+    Number(menHandicap) >= 0 &&
+    Number(womenHandicap) >= 0;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className="top-[30%] md:top-[30%] left-[4.5%] md:left-[36%]"
+        onEscapeKeyDown={(event) => event.preventDefault()}
         onPointerDownOutside={(event) => event.preventDefault()}
       >
         <DialogHeader>
           <DialogTitle>
-            {editingRule ? 'Edit Handicap' : 'Add Handicap'}
+            {editingRule
+              ? t('HANDICAP.FORM.EDIT_TITLE')
+              : t('HANDICAP.FORM.ADD_TITLE')}
           </DialogTitle>
+
           <DialogDescription>
-            Enter the average and the separate handicap values for men and
-            women.
+            {t('HANDICAP.FORM.DESCRIPTION')}
           </DialogDescription>
         </DialogHeader>
+
         <form onSubmit={onSubmit}>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="handicap-average">Average</Label>
+              <Label htmlFor="handicap-average">
+                {t('HANDICAP.FORM.AVERAGE')}
+              </Label>
+
               <Input
                 id="handicap-average"
                 type="number"
                 min="0"
                 step="0.01"
-                placeholder="e.g. 180"
+                placeholder={t('HANDICAP.FORM.AVERAGE_PLACEHOLDER')}
                 value={average}
-                onChange={(event) => onAverageChange(event.target.value)}
+                onChange={(event) => {
+                  const value = event.target.value;
+
+                  if (value !== '' && Number(value) < 0) return;
+
+                  onAverageChange(value);
+                }}
                 required
                 disabled={isSaving}
               />
             </div>
+
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="men-handicap-value">Men's HDC</Label>
+                <Label htmlFor="men-handicap-value">
+                  {t('HANDICAP.FORM.MEN_HANDICAP')}
+                </Label>
+
                 <Input
                   id="men-handicap-value"
                   type="number"
                   min="0"
                   step="1"
-                  placeholder="e.g. 40"
+                  placeholder={t('HANDICAP.FORM.MEN_PLACEHOLDER')}
                   value={menHandicap}
-                  onChange={(event) => onMenHandicapChange(event.target.value)}
+                  onChange={(event) => {
+                    const value = event.target.value;
+
+                    if (value !== '' && Number(value) < 0) return;
+
+                    onMenHandicapChange(value);
+                  }}
                   required
                   disabled={isSaving}
                 />
               </div>
+
               <div className="space-y-2">
-                <Label htmlFor="women-handicap-value">Women's HDC</Label>
+                <Label htmlFor="women-handicap-value">
+                  {t('HANDICAP.FORM.WOMEN_HANDICAP')}
+                </Label>
+
                 <Input
                   id="women-handicap-value"
                   type="number"
                   min="0"
                   step="1"
-                  placeholder="e.g. 50"
+                  placeholder={t('HANDICAP.FORM.WOMEN_PLACEHOLDER')}
                   value={womenHandicap}
-                  onChange={(event) =>
-                    onWomenHandicapChange(event.target.value)
-                  }
+                  onChange={(event) => {
+                    const value = event.target.value;
+
+                    if (value !== '' && Number(value) < 0) return;
+
+                    onWomenHandicapChange(value);
+                  }}
                   required
                   disabled={isSaving}
                 />
               </div>
             </div>
           </div>
+
           <DialogFooter className="mt-6">
             <Button
               type="button"
               variant="outline"
               disabled={isSaving}
-              onClick={() => onOpenChange(false)}
+              onClick={() => {
+                if (!isSaving) onOpenChange(false);
+              }}
             >
-              Cancel
+              {t('COMMON.CANCEL')}
             </Button>
-            <Button type="submit" disabled={isSaving}>
+
+            <Button type="submit" disabled={isSaving || !isFormValid}>
               {isSaving ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Saving...
+                  {t('HANDICAP.FORM.SAVING')}
                 </>
               ) : editingRule ? (
-                'Save Changes'
+                t('HANDICAP.FORM.SAVE_CHANGES')
               ) : (
-                'Add Handicap'
+                t('HANDICAP.FORM.ADD_HANDICAP')
               )}
             </Button>
           </DialogFooter>

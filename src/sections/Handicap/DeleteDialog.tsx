@@ -1,5 +1,3 @@
-import { HandicapSetting } from '../../utils/interfaces';
-import { Button } from '../../components/button';
 import {
   Dialog,
   DialogContent,
@@ -8,8 +6,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '../../components/dialog';
-import { formatAverage } from '../../functions/formatAverage';
 import { Loader2 } from 'lucide-react';
+import { UseHook } from '../../utils/hooks';
+import { Button } from '../../components/button';
+import type { HandicapSetting } from '../../utils/interfaces';
+import { formatAverage } from '../../utils/functions/formatAverage';
 
 interface DeleteDialogProps {
   singleOpen: boolean;
@@ -34,21 +35,29 @@ export function DeleteDialog({
   onConfirmSingle,
   onConfirmBulk,
 }: DeleteDialogProps) {
+  const { t } = UseHook();
+
   return (
     <>
+      {/* Bulk delete dialog */}
       <Dialog open={bulkOpen} onOpenChange={onBulkOpenChange}>
         <DialogContent
           className="top-[36%] md:top-[40%] left-[4.5%] md:left-[36%]"
           onPointerDownOutside={(event) => event.preventDefault()}
         >
           <DialogHeader>
-            <DialogTitle>Delete Handicap Rules</DialogTitle>
+            <DialogTitle>{t('HANDICAP.DELETE.BULK_TITLE')}</DialogTitle>
+
             <DialogDescription>
-              Are you sure you want to delete {selectedCount} selected handicap
-              rule
-              {selectedCount === 1 ? '' : 's'}? This cannot be undone.
+              {t('HANDICAP.DELETE.BULK_DESCRIPTION')
+                .replace('{{count}}', String(selectedCount))
+                .replace(
+                  '{{plural}}',
+                  selectedCount === 1 ? '' : t('HANDICAP.DELETE.PLURAL_SUFFIX'),
+                )}
             </DialogDescription>
           </DialogHeader>
+
           <DialogFooter className="mt-6">
             <Button
               type="button"
@@ -56,35 +65,40 @@ export function DeleteDialog({
               disabled={isSaving}
               onClick={() => onBulkOpenChange(false)}
             >
-              Cancel
+              {t('COMMON.CANCEL')}
             </Button>
+
             <Button type="button" disabled={isSaving} onClick={onConfirmBulk}>
               {isSaving ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Deleting...
+                  {t('HANDICAP.DELETE.DELETING')}
                 </>
               ) : (
-                'Delete All'
+                t('HANDICAP.DELETE.DELETE_ALL')
               )}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
+      {/* Single delete dialog */}
       <Dialog open={singleOpen} onOpenChange={onSingleOpenChange}>
         <DialogContent
           className="top-[36%] md:top-[40%] left-[4.5%] md:left-[36%]"
           onPointerDownOutside={(event) => event.preventDefault()}
         >
           <DialogHeader>
-            <DialogTitle>Delete Handicap</DialogTitle>
+            <DialogTitle>{t('HANDICAP.DELETE.SINGLE_TITLE')}</DialogTitle>
+
             <DialogDescription>
-              Are you sure you want to delete the handicap rule for average{' '}
-              <strong>{formatAverage(ruleToDelete?.average)}</strong>? This
-              cannot be undone.
+              {t('HANDICAP.DELETE.SINGLE_DESCRIPTION').replace(
+                '{{average}}',
+                formatAverage(ruleToDelete?.average),
+              )}
             </DialogDescription>
           </DialogHeader>
+
           <DialogFooter className="mt-6">
             <Button
               type="button"
@@ -92,16 +106,17 @@ export function DeleteDialog({
               disabled={isSaving}
               onClick={() => onSingleOpenChange(false)}
             >
-              Cancel
+              {t('COMMON.CANCEL')}
             </Button>
+
             <Button type="button" disabled={isSaving} onClick={onConfirmSingle}>
               {isSaving ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Deleting...
+                  {t('HANDICAP.DELETE.DELETING')}
                 </>
               ) : (
-                'Delete'
+                t('HANDICAP.DELETE.DELETE')
               )}
             </Button>
           </DialogFooter>

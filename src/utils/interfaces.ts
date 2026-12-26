@@ -369,3 +369,11 @@ export interface HandicapValues {
   men: number;
   women: number | null;
 }
+
+export interface ExportHandicapJsonBackupParams {
+  leagueId: string | number;
+  rules: HandicapSetting[];
+  menMaxHandicap: string;
+  womenMaxHandicap: string;
+  historyRows: HandicapChangeHistory[];
+}
