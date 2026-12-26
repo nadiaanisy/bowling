@@ -17,6 +17,7 @@ import { Provider } from './utils/provider';
 import { Button } from './components/button';
 import { Toaster } from './components/sooner';
 import Landing from './sections/Landings/MainPage';
+import Handicap from './sections/Handicap/Handicap';
 import { changeLanguage } from './utils/translation';
 import Dashboard from './sections/Dashboard/MainPage';
 import LeagueSelection from './sections/LeagueSelection/MainPage';
@@ -24,7 +25,6 @@ import LeagueSelection from './sections/LeagueSelection/MainPage';
 // import Scores from './sections/Scores/Main';
 // import Teams from './sections/Teams/Teams';
 // import Players from './sections/Players/Players';
-// import Handicap from './sections/Handicap/Handicap';
 // import Analytics from './sections/Analytics/MainPage';
 // import Statistics from './sections/Statistics/MainPage';
 // import Timetable from './sections/Timetable/Timetable';
@@ -99,9 +99,9 @@ function AppContent() {
     //   return <Teams />;
     // case 'players':
     //   return <Players />;
-    // case 'hdc':
-    //   return <Handicap leagueId={selectedLeague} />;
-    // case 'dashboard':
+    case 'hdc':
+      return <Handicap leagueId={selectedLeague} />;
+    case 'dashboard':
     default:
       return <Dashboard />;
     }

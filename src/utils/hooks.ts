@@ -8,10 +8,18 @@ import {
 } from 'react';
 import {
   DashboardData,
+  HandicapChangeHistory,
+  HandicapSetting,
   League,
-  User
+  User,
 } from './interfaces';
 import i18n from './i18n';
+import {
+  emptyRanges,
+  RangeFilters,
+  SortDirection,
+  SortField,
+} from './constants/handicap';
 import { t } from './translation';
 import { Context } from './provider';
 import { loginUser } from './api/loginUser';
@@ -142,6 +150,49 @@ export const useInitialHook = () => {
     null,
   );
   const [dashboardReloadKey, setDashboardReloadKey] = useState(0);
+
+  /* Handicap.tsx */
+  const [rules, setRules] = useState<HandicapSetting[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [bulkDialogOpen, setBulkDialogOpen] = useState(false);
+  const [bulkInput, setBulkInput] = useState('');
+  const [bulkFileName, setBulkFileName] = useState('');
+  const [bulkError, setBulkError] = useState('');
+  const [selectedRuleIds, setSelectedRuleIds] = useState<
+    Array<string | number>
+  >([]);
+  const [editingRule, setEditingRule] = useState<HandicapSetting | null>(null);
+  const [ruleToDelete, setRuleToDelete] = useState<HandicapSetting | null>(
+    null,
+  );
+  const [average, setAverage] = useState('');
+  const [handicap, setHandicap] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const [menHandicap, setMenHandicap] = useState('');
+  const [womenHandicap, setWomenHandicap] = useState('');
+  const [menMaxHandicap, setMenMaxHandicap] = useState('0');
+  const [womenMaxHandicap, setWomenMaxHandicap] = useState('0');
+  const [isSavingConfig, setIsSavingConfig] = useState(false);
+  const [search, setSearch] = useState('');
+  const [sortField, setSortField] = useState<SortField>('average');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  const [ranges, setRanges] = useState<RangeFilters>(emptyRanges);
+  const [historyRows, setHistoryRows] = useState<HandicapChangeHistory[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState('');
+  const [restoringHistoryId, setRestoringHistoryId] = useState<number | null>(
+    null,
+  );
+  const [bulkEditOpen, setBulkEditOpen] = useState(false);
+  const [bulkEditMenValue, setBulkEditMenValue] = useState('');
+  const [bulkEditWomenValue, setBulkEditWomenValue] = useState('');
+  const [bulkEditError, setBulkEditError] = useState('');
+  const [backupMenuOpen, setBackupMenuOpen] = useState(false);
+  const [addMenuOpen, setAddMenuOpen] = useState(false);
+  const [handicapAddMenuOpen, setHandicapAddMenuOpen] = useState(false);
+  const [handicapExportMenuOpen, setHandicapExportMenuOpen] = useState(false);
+  const [scoreImportDialogOpen, setScoreImportDialogOpen] = useState(false);
 
   /* Stores the session expiration timer reference. */
   const sessionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -450,6 +501,70 @@ export const useInitialHook = () => {
     setIsLoadingLeagues,
     leagueLoadError,
     setLeagueLoadError,
+    search,
+    setSearch,
+    sortField,
+    setSortField,
+    sortDirection,
+    setSortDirection,
+    ranges,
+    setRanges,
+    historyRows,
+    setHistoryRows,
+    historyLoading,
+    setHistoryLoading,
+    historyError,
+    setHistoryError,
+    restoringHistoryId,
+    setRestoringHistoryId,
+    rules,
+    setRules,
+    isLoading,
+    setIsLoading,
+    loadError,
+    setLoadError,
+    bulkDialogOpen,
+    setBulkDialogOpen,
+    bulkInput,
+    setBulkInput,
+    bulkError,
+    setBulkError,
+    selectedRuleIds,
+    setSelectedRuleIds,
+    editingRule,
+    setEditingRule,
+    ruleToDelete,
+    setRuleToDelete,
+    average,
+    setAverage,
+    menHandicap,
+    setMenHandicap,
+    womenHandicap,
+    setWomenHandicap,
+    isSaving,
+    setIsSaving,
+    dialogOpen,
+    setDialogOpen,
+    deleteDialogOpen,
+    setDeleteDialogOpen,
+    bulkDeleteDialogOpen,
+    setBulkDeleteDialogOpen,
+    menMaxHandicap,
+    setMenMaxHandicap,
+    womenMaxHandicap,
+    setWomenMaxHandicap,
+    isSavingConfig,
+    setIsSavingConfig,
+    bulkFileName,
+    setBulkFileName,
+    bulkEditOpen,
+    setBulkEditOpen,
+    bulkEditMenValue,
+    setBulkEditMenValue,
+    bulkEditWomenValue,
+    setBulkEditWomenValue,
+    bulkEditError,
+    setBulkEditError,
 
     mainRef,
     retryLoadLeagues,

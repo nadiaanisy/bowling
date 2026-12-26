@@ -363,3 +363,9 @@ export interface TimetableRow {
   team2_id: string | number;
   team2_name: string | null;
 }
+
+export interface HandicapValues {
+  average: number;
+  men: number;
+  women: number | null;
+}
