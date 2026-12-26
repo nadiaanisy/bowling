@@ -42,7 +42,7 @@ export default function Features() {
               </p>
 
               <ul className="space-y-3">
-                {feature.bullets.map((bullet, bulletIndex) => (
+                {feature.bullets.map((bullet: any, bulletIndex: any) => (
                   <motion.li
                     key={`${feature.id}-${bullet}`}
                     initial={{ opacity: 0, x: -10 }}

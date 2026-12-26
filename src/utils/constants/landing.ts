@@ -1,4 +1,9 @@
 import {
+  BookOpen,
+  Shield,
+  Users
+} from 'lucide-react';
+import {
   Capability,
   FAQItem,
   Feature,
@@ -6,11 +11,6 @@ import {
   HowItWorksStep,
   LandingStat,
 } from '../interfaces';
-import {
-  BookOpen,
-  Shield,
-  Users
-} from 'lucide-react';
 
 /* Defines the benefits displayed on the landing page. */
 export const benefits: string[] = [
