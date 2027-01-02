@@ -9,7 +9,7 @@ import {
   errorToastStyle,
   successToastStyle,
 } from '../../constants/toast-styles';
-import { AddUser } from '../../api/userAdd';
+import { AddUser } from '../../api/addUser';
 import { getPasswordValidationError } from '../validation-errors/Password';
 import { getUsernameValidationError } from '../validation-errors/Username';
 import { getSignupNameValidationError } from '../validation-errors/SignupName';
