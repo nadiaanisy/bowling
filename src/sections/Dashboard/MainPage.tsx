@@ -26,6 +26,7 @@ import { Button } from '../../components/button';
 import { formatAverage } from '../../utils/functions/formatAverage';
 import { readSetupValue } from '../../utils/functions/readSetupValue';
 import { DEFAULT_MATCHES_PER_WEEK } from '../../utils/constants/dashboard';
+import { getLeagueDayTranslationKey } from '../../utils/functions/leagueDay';
 import { getDashboardDataByLeagueId } from '../../utils/api/getDashboardDataByLeagueId';
 
 export default function Dashboard() {
@@ -85,6 +86,7 @@ export default function Dashboard() {
     readSetupValue(setup, 'league_format');
 
   const leagueDay = readSetupValue(setup, 'league_day');
+  const leagueDayTranslationKey = getLeagueDayTranslationKey(leagueDay);
 
   const gamesPerWeek =
     selectedLeagueRecord?.games_per_week ??
@@ -456,7 +458,11 @@ export default function Dashboard() {
 
                   <SnapshotRow
                     label={t('DASHBOARD.SNAPSHOT.LEAGUE_DAY')}
-                    value={formatValue(leagueDay)}
+                    value={
+                      leagueDayTranslationKey
+                        ? t(leagueDayTranslationKey)
+                        : formatValue(leagueDay)
+                    }
                   />
 
                   <SnapshotRow

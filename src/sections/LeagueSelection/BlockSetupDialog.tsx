@@ -1,3 +1,7 @@
+import React, {
+  useEffect,
+  useState
+} from 'react';
 import {
   BadgeCheck,
   ChevronLeft,
@@ -17,7 +21,11 @@ import {
 import { toast } from 'sonner';
 import {
   Dialog,
-  DialogContent
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from '../../components/dialog';
 import {
   bakerEventFields,
@@ -34,7 +42,13 @@ import {
   scotchEventFields,
   weeklyPrizeFields,
 } from '../../utils/constants/league';
-import React, { useEffect } from 'react';
+import {
+  getLeagueDayForDate,
+  getLeagueDayTranslationKey,
+  LEAGUE_DAYS,
+  moveDateForwardToLeagueDay,
+  normalizeLeagueDay,
+} from '../../utils/functions/leagueDay';
 import { UseHook } from '../../utils/hooks';
 import {
   errorToastStyle,
@@ -106,6 +120,10 @@ interface Props {
 }
 
 export default function BlockSetupDialog(props: Props) {
+  const [dayMismatchOpen, setDayMismatchOpen] = useState(false);
+  const [pendingDayMismatchTarget, setPendingDayMismatchTarget] = useState<
+    number | null
+  >(null);
   const {
     step,
     setStep,
@@ -155,7 +173,9 @@ export default function BlockSetupDialog(props: Props) {
       const storedSteps = Array.isArray(savedConfig._savedSteps)
         ? savedConfig._savedSteps.filter(
           (savedStep): savedStep is number =>
-            Number.isInteger(savedStep) && savedStep >= 0 && savedStep < 8,
+            Number.isInteger(savedStep) &&
+              savedStep >= 0 &&
+              savedStep < leagueSetupSections.length,
         )
         : [];
       const unsavedToggleDefaults = Object.fromEntries(
@@ -595,7 +615,11 @@ export default function BlockSetupDialog(props: Props) {
     return null;
   };
 
-  const saveStepAndGo = async (targetStep: number, fromSidebar = false) => {
+  const saveStepAndGo = async (
+    targetStep: number,
+    fromSidebar = false,
+    overrides?: Partial<BlockSetupDialogFormValues>,
+  ) => {
     if (savingStep || props.creatingBlocks || targetStep === step) return;
     if (fromSidebar) {
       if (!canOpenStepFromSidebar(targetStep)) return;
@@ -623,16 +647,48 @@ export default function BlockSetupDialog(props: Props) {
       return;
     }
 
+    if (step === 1 && targetStep > step && !overrides) {
+      const selectedDay = normalizeLeagueDay(values.league_day);
+      const dateDay = getLeagueDayForDate(
+        String(values.commencement_date ?? ''),
+      );
+      if (selectedDay && dateDay && selectedDay !== dateDay) {
+        setPendingDayMismatchTarget(targetStep);
+        setDayMismatchOpen(true);
+        return;
+      }
+    }
+
+    const effectiveValues = { ...values, ...overrides };
+    const effectiveEndDate = (() => {
+      if (calculatedWeeks === null) return null;
+      const parts = String(effectiveValues.commencement_date ?? '')
+        .split('-')
+        .map(Number);
+      if (parts.length !== 3 || parts.some((part) => !Number.isInteger(part)))
+        return null;
+      const [year, month, day] = parts;
+      const date = new Date(Date.UTC(year, month - 1, day));
+      if (
+        date.getUTCFullYear() !== year ||
+        date.getUTCMonth() !== month - 1 ||
+        date.getUTCDate() !== day
+      )
+        return null;
+      date.setUTCDate(date.getUTCDate() + (calculatedWeeks - 1) * 7);
+      return date.toISOString().slice(0, 10);
+    })();
+
     setSavingStep(true);
     setSaveError('');
     const nextSavedSteps = sectionCompletion[step]
       ? Array.from(new Set([...savedSteps, step])).sort((a, b) => a - b)
       : savedSteps;
     const setupConfig: Record<string, unknown> = {
-      ...values,
+      ...effectiveValues,
       number_of_weeks: calculatedWeeks ?? '',
       schedule_weeks: calculatedWeeks ?? '',
-      end_date: calculatedEndDate ?? '',
+      end_date: effectiveEndDate ?? '',
       _savedSteps: nextSavedSteps,
     };
 
@@ -729,6 +785,35 @@ export default function BlockSetupDialog(props: Props) {
     } finally {
       setSavingStep(false);
     }
+  };
+
+  const resolveDayMismatch = (keepLeagueDay: boolean) => {
+    const targetStep = pendingDayMismatchTarget;
+    const selectedDay = normalizeLeagueDay(values.league_day);
+    const dateDay = getLeagueDayForDate(String(values.commencement_date ?? ''));
+    if (targetStep === null || !selectedDay || !dateDay) {
+      setDayMismatchOpen(false);
+      setPendingDayMismatchTarget(null);
+      return;
+    }
+
+    const nextDate = keepLeagueDay
+      ? moveDateForwardToLeagueDay(
+        String(values.commencement_date),
+        selectedDay,
+      )
+      : String(values.commencement_date);
+    const nextDay = keepLeagueDay ? selectedDay : dateDay;
+    if (!nextDate) return;
+
+    update('league_day', nextDay);
+    update('commencement_date', nextDate);
+    setDayMismatchOpen(false);
+    setPendingDayMismatchTarget(null);
+    void saveStepAndGo(targetStep, false, {
+      league_day: nextDay,
+      commencement_date: nextDate,
+    });
   };
 
   const save = () => {
@@ -963,7 +1048,11 @@ export default function BlockSetupDialog(props: Props) {
             disabled={savingStep || isConditionallyLocked}
             aria-invalid={Boolean(fieldError)}
             aria-describedby={fieldError ? errorId : undefined}
-            value={String(value)}
+            value={
+              field.key === 'league_day'
+                ? (normalizeLeagueDay(value) ?? '')
+                : String(value)
+            }
             onChange={(event) => update(field.key, event.target.value)}
           >
             {field.key === 'league_day' && (
@@ -1016,9 +1105,15 @@ export default function BlockSetupDialog(props: Props) {
                 {t('LEAGUE_SETUP.PLACEHOLDERS.SELECT_CUTOFF_DAY')}
               </option>
             )}
-            {(field.options ?? []).map((option) => (
-              <option key={option}>{t(option)}</option>
-            ))}
+            {field.key === 'league_day'
+              ? LEAGUE_DAYS.map((day) => (
+                <option key={day.value} value={day.value}>
+                  {t(`LEAGUE_SETUP.DIALOG.DAYS.${day.key}`)}
+                </option>
+              ))
+              : (field.options ?? []).map((option) => (
+                <option key={option}>{t(option)}</option>
+              ))}
           </select>
         ) : (
           <Input
@@ -1193,302 +1288,361 @@ export default function BlockSetupDialog(props: Props) {
       : String(values[field.key] ?? '—'),
   ]);
 
+  const selectedLeagueDay = normalizeLeagueDay(values.league_day);
+  const selectedDateDay = getLeagueDayForDate(
+    String(values.commencement_date ?? ''),
+  );
+  const selectedLeagueDayKey = getLeagueDayTranslationKey(selectedLeagueDay);
+  const selectedDateDayKey = getLeagueDayTranslationKey(selectedDateDay);
+  const selectedLeagueDayLabel = selectedLeagueDayKey
+    ? t(selectedLeagueDayKey)
+    : '';
+  const selectedDateDayLabel = selectedDateDayKey ? t(selectedDateDayKey) : '';
+
   return (
-    <Dialog
-      open={props.open}
-      onOpenChange={(open) => {
-        if (!open && (props.creatingBlocks || savingStep)) return;
-        props.onOpenChange(open);
-      }}
-    >
-      <DialogContent
-        onPointerDownOutside={(event) => event.preventDefault()}
-        className="rounded-2xl border border-fuchsia-500/20 bg-[#100d1b] text-white shadow-[0_28px_100px_rgba(0,0,0,.7)] [&>button]:hidden"
-        style={{
-          left: '50%',
-          top: '50%',
-          transform: 'translate(-50%, -50%)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 0,
-          width: 'min(1180px, calc(100vw - 2rem))',
-          height: 'min(850px, calc(100dvh - 2rem))',
-          maxWidth: 'none',
-          maxHeight: 'none',
-          overflow: 'hidden',
-          padding: 0,
+    <>
+      <Dialog
+        open={props.open}
+        onOpenChange={(open) => {
+          if (!open && (props.creatingBlocks || savingStep)) return;
+          props.onOpenChange(open);
         }}
       >
-        <header className="flex h-[68px] shrink-0 items-center justify-between border-b border-white/10 bg-[#151121] px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-fuchsia-600/20 text-fuchsia-300">
-              <Layers className="h-5 w-5" />
-            </div>
-            <div className="min-w-0">
-              <h2 className="truncate text-sm font-bold">
-                {t('LEAGUE_SETUP.DIALOG.TITLE').replace(
-                  '{{league}}',
-                  props.selectedLeagueName ||
-                    t('LEAGUE_SETUP.DIALOG.NEW_LEAGUE'),
-                )}
-              </h2>
-              <p className="truncate text-[11px] text-slate-400">
-                {t('LEAGUE_SETUP.DIALOG.DESCRIPTION')}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            aria-label={t('LEAGUE_SETUP.DIALOG.CLOSE_SETUP')}
-            disabled={props.creatingBlocks || savingStep}
-            onClick={() => props.onOpenChange(false)}
-            className="rounded-md p-2 text-slate-400 hover:bg-white/10 hover:text-white"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </header>
-        <div className="flex min-h-0 flex-1">
-          <aside className="hidden w-[210px] shrink-0 flex-col border-r border-white/10 bg-[#0c0a14] p-3 md:flex">
-            <nav className="space-y-1">
-              {leagueSetupSections.map((item, index) => {
-                const StepIcon = item.icon;
-                const active = step === index;
-                const complete = completion[index];
-                return (
-                  <button
-                    key={item.title}
-                    type="button"
-                    onClick={() => void saveStepAndGo(index, true)}
-                    disabled={
-                      savingStep ||
-                      props.creatingBlocks ||
-                      !canOpenStepFromSidebar(index)
-                    }
-                    className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[11px] transition ${active ? 'bg-fuchsia-700/50 text-white ring-1 ring-fuchsia-400/30' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
-                  >
-                    <span
-                      className={`flex h-5 w-5 items-center justify-center rounded-full border text-[10px] ${active ? 'border-fuchsia-300 bg-fuchsia-500 text-white' : complete ? 'border-emerald-500 text-emerald-400' : 'border-slate-600'}`}
-                    >
-                      {complete ? (
-                        <CircleCheck className="h-3.5 w-3.5" />
-                      ) : (
-                        index + 1
-                      )}
-                    </span>
-                    <StepIcon className="h-3.5 w-3.5" />
-                    <span className="truncate">{t(item.title)}</span>
-                  </button>
-                );
-              })}
-            </nav>
-            <div className="mt-auto rounded-xl border border-white/10 bg-white/[0.03] p-3">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="font-semibold">
-                  {t('LEAGUE_SETUP.DIALOG.SETUP_PROGRESS')}
-                </span>
-                <span className="text-fuchsia-300">{progress}%</span>
+        <DialogContent
+          onPointerDownOutside={(event) => event.preventDefault()}
+          className="rounded-2xl border border-fuchsia-500/20 bg-[#100d1b] text-white shadow-[0_28px_100px_rgba(0,0,0,.7)] [&>button]:hidden"
+          style={{
+            left: '50%',
+            top: '50%',
+            transform: 'translate(-50%, -50%)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 0,
+            width: 'min(1180px, calc(100vw - 2rem))',
+            height: 'min(850px, calc(100dvh - 2rem))',
+            maxWidth: 'none',
+            maxHeight: 'none',
+            overflow: 'hidden',
+            padding: 0,
+          }}
+        >
+          <header className="flex h-[68px] shrink-0 items-center justify-between border-b border-white/10 bg-[#151121] px-4 sm:px-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-fuchsia-600/20 text-fuchsia-300">
+                <Layers className="h-5 w-5" />
               </div>
-              <div
-                role="progressbar"
-                aria-label={t('LEAGUE_SETUP.DIALOG.LEAGUE_SETUP_PROGRESS')}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={progress}
-                className="mt-2 w-full overflow-hidden rounded-full border border-white/10 bg-[#342b45]"
-                style={{ height: 10 }}
-              >
-                <div
-                  className="h-full rounded-full transition-[width] duration-300"
-                  style={{
-                    width: `${progress}%`,
-                    minWidth: progress > 0 ? 5 : 0,
-                    background:
-                      'linear-gradient(90deg, #e879f9 0%, #a855f7 100%)',
-                    boxShadow: '0 0 8px rgba(217, 70, 239, 0.75)',
-                  }}
-                />
-              </div>
-              <p className="mt-2 text-[10px] text-slate-500">
-                {t('LEAGUE_SETUP.DIALOG.SECTIONS_COMPLETED')
-                  .replace('{{completed}}', String(completedCount))
-                  .replace('{{total}}', '9')}
-              </p>
-            </div>
-          </aside>
-          <main
-            ref={mainRef}
-            className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6"
-          >
-            <div className="mb-4 flex items-start gap-3">
-              <div className="rounded-xl bg-fuchsia-500/15 p-2.5 text-fuchsia-300">
-                <Icon className="h-5 w-5" />
-              </div>
-              <div>
-                <h1 className="text-base font-bold">
-                  {step + 1}.{' '}
-                  {step === 0
-                    ? t('LEAGUE_SETUP.DIALOG.LEAGUE_STRUCTURE')
-                    : t(leagueSetupSections[step].title)}
-                </h1>
-                <p className="mt-1 text-xs text-slate-400">
-                  {t(leagueSetupSections[step].description)}
+              <div className="min-w-0">
+                <h2 className="truncate text-sm font-bold">
+                  {t('LEAGUE_SETUP.DIALOG.TITLE').replace(
+                    '{{league}}',
+                    props.selectedLeagueName ||
+                      t('LEAGUE_SETUP.DIALOG.NEW_LEAGUE'),
+                  )}
+                </h2>
+                <p className="truncate text-[11px] text-slate-400">
+                  {t('LEAGUE_SETUP.DIALOG.DESCRIPTION')}
                 </p>
               </div>
             </div>
-            {isReview ? (
-              <div className="space-y-4">
-                <div className="grid gap-3 lg:grid-cols-[1.3fr_1fr]">
-                  <section className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
-                    <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                      <ClipboardList className="h-4 w-4 text-fuchsia-300" />
-                      Setup Summary
-                    </h3>
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
-                      {reviewRows.map(([label, value]) => (
-                        <React.Fragment key={label}>
-                          <span className="text-slate-400">{label}</span>
-                          <span className="truncate text-slate-100">
-                            {value || '—'}
-                          </span>
-                        </React.Fragment>
-                      ))}
-                    </div>
-                  </section>
-                  <section className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
-                    <h3 className="mb-3 text-sm font-semibold">
-                      Section Checklist
-                    </h3>
-                    <div className="space-y-2">
-                      {leagueSetupSections.slice(0, 8).map((section, index) => (
-                        <div
-                          key={section.title}
-                          className="flex items-center gap-2 text-xs"
-                        >
-                          <CircleCheck
-                            className={`h-4 w-4 ${completion[index] ? 'text-emerald-400' : 'text-amber-400'}`}
-                          />
-                          <span>{t(section.title)}</span>
-                          <span className="ml-auto text-slate-500">
-                            {completion[index]
-                              ? t('LEAGUE_SETUP.REVIEW.COMPLETE')
-                              : t('LEAGUE_SETUP.REVIEW.REVIEW')}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
+            <button
+              type="button"
+              aria-label={t('LEAGUE_SETUP.DIALOG.CLOSE_SETUP')}
+              disabled={props.creatingBlocks || savingStep}
+              onClick={() => props.onOpenChange(false)}
+              className="rounded-md p-2 text-slate-400 hover:bg-white/10 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </header>
+          <div className="flex min-h-0 flex-1">
+            <aside className="hidden w-[210px] shrink-0 flex-col border-r border-white/10 bg-[#0c0a14] p-3 md:flex">
+              <nav className="space-y-1">
+                {leagueSetupSections.map((item, index) => {
+                  const StepIcon = item.icon;
+                  const active = step === index;
+                  const complete = completion[index];
+                  return (
+                    <button
+                      key={item.title}
+                      type="button"
+                      onClick={() => void saveStepAndGo(index, true)}
+                      disabled={
+                        savingStep ||
+                        props.creatingBlocks ||
+                        !canOpenStepFromSidebar(index)
+                      }
+                      className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[11px] transition ${active ? 'bg-fuchsia-700/50 text-white ring-1 ring-fuchsia-400/30' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
+                    >
+                      <span
+                        className={`flex h-5 w-5 items-center justify-center rounded-full border text-[10px] ${active ? 'border-fuchsia-300 bg-fuchsia-500 text-white' : complete ? 'border-emerald-500 text-emerald-400' : 'border-slate-600'}`}
+                      >
+                        {complete ? (
+                          <CircleCheck className="h-3.5 w-3.5" />
+                        ) : (
+                          index + 1
+                        )}
+                      </span>
+                      <StepIcon className="h-3.5 w-3.5" />
+                      <span className="truncate">{t(item.title)}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+              <div className="mt-auto rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-semibold">
+                    {t('LEAGUE_SETUP.DIALOG.SETUP_PROGRESS')}
+                  </span>
+                  <span className="text-fuchsia-300">{progress}%</span>
                 </div>
                 <div
-                  className={`rounded-xl border p-3 text-xs ${completedCount >= 8 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200' : 'border-amber-500/30 bg-amber-500/10 text-amber-200'}`}
+                  role="progressbar"
+                  aria-label={t('LEAGUE_SETUP.DIALOG.LEAGUE_SETUP_PROGRESS')}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={progress}
+                  className="mt-2 w-full overflow-hidden rounded-full border border-white/10 bg-[#342b45]"
+                  style={{ height: 10 }}
                 >
-                  <div className="flex items-center gap-2 font-semibold">
-                    <BadgeCheck className="h-4 w-4" />
-                    {completedCount >= 8
-                      ? t('LEAGUE_SETUP.REVIEW.ALL_SECTIONS_COMPLETE')
-                      : t('LEAGUE_SETUP.REVIEW.INCOMPLETE_SECTIONS')}
-                  </div>
-                  <p className="mt-1 pl-6 text-[11px] opacity-80">
-                    You can now activate this league and access the dashboard.
+                  <div
+                    className="h-full rounded-full transition-[width] duration-300"
+                    style={{
+                      width: `${progress}%`,
+                      minWidth: progress > 0 ? 5 : 0,
+                      background:
+                        'linear-gradient(90deg, #e879f9 0%, #a855f7 100%)',
+                      boxShadow: '0 0 8px rgba(217, 70, 239, 0.75)',
+                    }}
+                  />
+                </div>
+                <p className="mt-2 text-[10px] text-slate-500">
+                  {t('LEAGUE_SETUP.DIALOG.SECTIONS_COMPLETED')
+                    .replace('{{completed}}', String(completedCount))
+                    .replace('{{total}}', '9')}
+                </p>
+              </div>
+            </aside>
+            <main
+              ref={mainRef}
+              className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6"
+            >
+              <div className="mb-4 flex items-start gap-3">
+                <div className="rounded-xl bg-fuchsia-500/15 p-2.5 text-fuchsia-300">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <div>
+                  <h1 className="text-base font-bold">
+                    {step + 1}.{' '}
+                    {step === 0
+                      ? t('LEAGUE_SETUP.DIALOG.LEAGUE_STRUCTURE')
+                      : t(leagueSetupSections[step].title)}
+                  </h1>
+                  <p className="mt-1 text-xs text-slate-400">
+                    {t(leagueSetupSections[step].description)}
                   </p>
                 </div>
               </div>
-            ) : (
-              renderGroups(step)
-            )}
-            {step === 0 && !sectionCompletion[0] && (
-              <p className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-                {t('LEAGUE_SETUP.ERROR.STRUCTURE_INCOMPLETE_HELP')}
-              </p>
-            )}
-            {saveError && (
-              <p
-                role="alert"
-                className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200"
-              >
-                {saveError}
-              </p>
-            )}
-            {previewMode && previewHasChanges && (
-              <p className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-                {t('LEAGUE_SETUP.DIALOG.PREVIEW_UNSAVED')}
-              </p>
-            )}
-          </main>
-        </div>
-        <footer className="flex shrink-0 items-center justify-between border-t border-white/10 bg-[#151121] px-3 py-3 sm:px-5">
-          <div className="flex items-center gap-2 text-[10px] text-slate-400 md:hidden">
-            {t('LEAGUE_SETUP.DIALOG.STEP_OF_TOTAL')
-              .replace('{{step}}', String(step + 1))
-              .replace('{{total}}', '9')}
+              {isReview ? (
+                <div className="space-y-4">
+                  <div className="grid gap-3 lg:grid-cols-[1.3fr_1fr]">
+                    <section className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
+                      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
+                        <ClipboardList className="h-4 w-4 text-fuchsia-300" />
+                        Setup Summary
+                      </h3>
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                        {reviewRows.map(([label, value]) => (
+                          <React.Fragment key={label}>
+                            <span className="text-slate-400">{label}</span>
+                            <span className="truncate text-slate-100">
+                              {value || '—'}
+                            </span>
+                          </React.Fragment>
+                        ))}
+                      </div>
+                    </section>
+                    <section className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
+                      <h3 className="mb-3 text-sm font-semibold">
+                        Section Checklist
+                      </h3>
+                      <div className="space-y-2">
+                        {leagueSetupSections
+                          .slice(0, 8)
+                          .map((section, index) => (
+                            <div
+                              key={section.title}
+                              className="flex items-center gap-2 text-xs"
+                            >
+                              <CircleCheck
+                                className={`h-4 w-4 ${completion[index] ? 'text-emerald-400' : 'text-amber-400'}`}
+                              />
+                              <span>{t(section.title)}</span>
+                              <span className="ml-auto text-slate-500">
+                                {completion[index]
+                                  ? t('LEAGUE_SETUP.REVIEW.COMPLETE')
+                                  : t('LEAGUE_SETUP.REVIEW.REVIEW')}
+                              </span>
+                            </div>
+                          ))}
+                      </div>
+                    </section>
+                  </div>
+                  <div
+                    className={`rounded-xl border p-3 text-xs ${completedCount >= 8 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200' : 'border-amber-500/30 bg-amber-500/10 text-amber-200'}`}
+                  >
+                    <div className="flex items-center gap-2 font-semibold">
+                      <BadgeCheck className="h-4 w-4" />
+                      {completedCount >= 8
+                        ? t('LEAGUE_SETUP.REVIEW.ALL_SECTIONS_COMPLETE')
+                        : t('LEAGUE_SETUP.REVIEW.INCOMPLETE_SECTIONS')}
+                    </div>
+                    <p className="mt-1 pl-6 text-[11px] opacity-80">
+                      You can now activate this league and access the dashboard.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                renderGroups(step)
+              )}
+              {step === 0 && !sectionCompletion[0] && (
+                <p className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                  {t('LEAGUE_SETUP.ERROR.STRUCTURE_INCOMPLETE_HELP')}
+                </p>
+              )}
+              {saveError && (
+                <p
+                  role="alert"
+                  className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200"
+                >
+                  {saveError}
+                </p>
+              )}
+              {previewMode && previewHasChanges && (
+                <p className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                  {t('LEAGUE_SETUP.DIALOG.PREVIEW_UNSAVED')}
+                </p>
+              )}
+            </main>
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <footer className="flex shrink-0 items-center justify-between border-t border-white/10 bg-[#151121] px-3 py-3 sm:px-5">
+            <div className="flex items-center gap-2 text-[10px] text-slate-400 md:hidden">
+              {t('LEAGUE_SETUP.DIALOG.STEP_OF_TOTAL')
+                .replace('{{step}}', String(step + 1))
+                .replace('{{total}}', '9')}
+            </div>
+            <div className="ml-auto flex items-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  if (step === 0) {
+                    props.onOpenChange(false);
+                  } else {
+                    setStep(step - 1);
+                    setPreviewMode(true);
+                  }
+                }}
+                disabled={props.creatingBlocks || savingStep}
+                className="h-9 gap-1 text-xs text-slate-300"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                {step === 0 ? t('COMMON.CANCEL') : t('COMMON.BACK')}
+              </Button>
+              {step < 8 ? (
+                <Button
+                  type="button"
+                  disabled={
+                    props.creatingBlocks ||
+                    savingStep ||
+                    !sectionCompletion[step]
+                  }
+                  onClick={() => void saveStepAndGo(step + 1)}
+                  className="h-9 gap-1 bg-gradient-to-r from-purple-600 to-fuchsia-600 px-4 text-xs text-white hover:from-purple-500 hover:to-fuchsia-500"
+                >
+                  {savingStep ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      {t('LEAGUE_SETUP.DIALOG.SAVING_STEP').replace(
+                        '{{step}}',
+                        String(step + 1),
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {t('LEAGUE_SETUP.DIALOG.NEXT_STEP').replace(
+                        '{{title}}',
+                        t(leagueSetupSections[step + 1].title),
+                      )}
+                      <ChevronRight className="h-4 w-4" />
+                    </>
+                  )}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  onClick={save}
+                  disabled={props.creatingBlocks}
+                  className="h-9 gap-1 bg-gradient-to-r from-emerald-600 to-green-500 px-4 text-xs text-white hover:from-emerald-500 hover:to-green-400"
+                >
+                  {props.creatingBlocks ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      {t('LEAGUE_SETUP.DIALOG.ACTIVATING')}
+                    </>
+                  ) : (
+                    <>
+                      <Crown className="h-4 w-4" />
+                      {t('LEAGUE_SETUP.DIALOG.ACTIVATE_LEAGUE')}
+                    </>
+                  )}
+                </Button>
+              )}
+            </div>
+          </footer>
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={dayMismatchOpen}
+        onOpenChange={(open) => {
+          setDayMismatchOpen(open);
+          if (!open) setPendingDayMismatchTarget(null);
+        }}
+      >
+        <DialogContent className="max-w-md border border-fuchsia-500/20 bg-[#100d1b] text-white">
+          <DialogHeader>
+            <DialogTitle className="text-left">
+              {t('LEAGUE_SETUP.DIALOG.DAY_MISMATCH.TITLE')}
+            </DialogTitle>
+            <DialogDescription className="text-left text-slate-300">
+              {t('LEAGUE_SETUP.DIALOG.DAY_MISMATCH.DESCRIPTION')
+                .replace('{{leagueDay}}', selectedLeagueDayLabel)
+                .replace('{{dateDay}}', selectedDateDayLabel)}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col gap-2 sm:flex-col">
             <Button
               type="button"
-              variant="ghost"
-              onClick={() => {
-                if (step === 0) {
-                  props.onOpenChange(false);
-                } else {
-                  setStep(step - 1);
-                  setPreviewMode(true);
-                }
-              }}
-              disabled={props.creatingBlocks || savingStep}
-              className="h-9 gap-1 text-xs text-slate-300"
+              className="w-full bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white"
+              onClick={() => resolveDayMismatch(true)}
             >
-              <ChevronLeft className="h-4 w-4" />
-              {step === 0 ? t('COMMON.CANCEL') : t('COMMON.BACK')}
+              {t('LEAGUE_SETUP.DIALOG.DAY_MISMATCH.KEEP_LEAGUE_DAY').replace(
+                '{{leagueDay}}',
+                selectedLeagueDayLabel,
+              )}
             </Button>
-            {step < 8 ? (
-              <Button
-                type="button"
-                disabled={
-                  props.creatingBlocks || savingStep || !sectionCompletion[step]
-                }
-                onClick={() => void saveStepAndGo(step + 1)}
-                className="h-9 gap-1 bg-gradient-to-r from-purple-600 to-fuchsia-600 px-4 text-xs text-white hover:from-purple-500 hover:to-fuchsia-500"
-              >
-                {savingStep ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    {t('LEAGUE_SETUP.DIALOG.SAVING_STEP').replace(
-                      '{{step}}',
-                      String(step + 1),
-                    )}
-                  </>
-                ) : (
-                  <>
-                    {t('LEAGUE_SETUP.DIALOG.NEXT_STEP').replace(
-                      '{{title}}',
-                      t(leagueSetupSections[step + 1].title),
-                    )}
-                    <ChevronRight className="h-4 w-4" />
-                  </>
-                )}
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                onClick={save}
-                disabled={props.creatingBlocks}
-                className="h-9 gap-1 bg-gradient-to-r from-emerald-600 to-green-500 px-4 text-xs text-white hover:from-emerald-500 hover:to-green-400"
-              >
-                {props.creatingBlocks ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    {t('LEAGUE_SETUP.DIALOG.ACTIVATING')}
-                  </>
-                ) : (
-                  <>
-                    <Crown className="h-4 w-4" />
-                    {t('LEAGUE_SETUP.DIALOG.ACTIVATE_LEAGUE')}
-                  </>
-                )}
-              </Button>
-            )}
-          </div>
-        </footer>
-      </DialogContent>
-    </Dialog>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full border-white/15 bg-transparent text-slate-200"
+              onClick={() => resolveDayMismatch(false)}
+            >
+              {t(
+                'LEAGUE_SETUP.DIALOG.DAY_MISMATCH.KEEP_COMMENCEMENT_DATE',
+              ).replace('{{dateDay}}', selectedDateDayLabel)}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

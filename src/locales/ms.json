@@ -267,6 +267,21 @@
   },
   "LEAGUE_SETUP": {
     "DIALOG": {
+      "DAY_MISMATCH": {
+        "TITLE": "Hari liga dan tarikh mula tidak sepadan",
+        "DESCRIPTION": "Anda memilih {{leagueDay}}, tetapi tarikh mula jatuh pada hari {{dateDay}}. Yang mana satu hendak digunakan?",
+        "KEEP_LEAGUE_DAY": "Kekalkan {{leagueDay}} dan anjak tarikh ke hadapan",
+        "KEEP_COMMENCEMENT_DATE": "Kekalkan tarikh mula dan gunakan {{dateDay}}"
+      },
+      "DAYS": {
+        "MONDAY": "Isnin",
+        "TUESDAY": "Selasa",
+        "WEDNESDAY": "Rabu",
+        "THURSDAY": "Khamis",
+        "FRIDAY": "Jumaat",
+        "SATURDAY": "Sabtu",
+        "SUNDAY": "Ahad"
+      },
       "ACTIVATE_LEAGUE": "Aktifkan Liga",
       "ACTIVATING": "Sedang mengaktifkan",
       "CLOSE_SETUP": "Tutup tetapan",

@@ -267,6 +267,21 @@
   },
   "LEAGUE_SETUP": {
     "DIALOG": {
+      "DAY_MISMATCH": {
+        "TITLE": "League day and commencement date do not match",
+        "DESCRIPTION": "You selected {{leagueDay}}, but the commencement date falls on {{dateDay}}. Which should be used?",
+        "KEEP_LEAGUE_DAY": "Keep {{leagueDay}} and move the date forward",
+        "KEEP_COMMENCEMENT_DATE": "Keep the commencement date and use {{dateDay}}"
+      },
+      "DAYS": {
+        "MONDAY": "Monday",
+        "TUESDAY": "Tuesday",
+        "WEDNESDAY": "Wednesday",
+        "THURSDAY": "Thursday",
+        "FRIDAY": "Friday",
+        "SATURDAY": "Saturday",
+        "SUNDAY": "Sunday"
+      },
       "ACTIVATE_LEAGUE": "Activate League",
       "ACTIVATING": "Activating",
       "CLOSE_SETUP": "Close setup",

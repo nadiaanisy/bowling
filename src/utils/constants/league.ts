@@ -475,6 +475,7 @@ export const leagueSetupGroups: BlockSetupDialogGroup[][] = [
         {
           key: 'league_day',
           label: 'LEAGUE_SETUP.FIELD_LABELS.LEAGUE_DAY',
+          type: 'select',
           placeholder: 'LEAGUE_SETUP.FIELD_PLACEHOLDERS.LEAGUE_DAY',
           required: true,
         },
