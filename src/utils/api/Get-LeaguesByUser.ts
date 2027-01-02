@@ -6,7 +6,7 @@ import { League } from '../interfaces';
 import { getHelper } from '../supabase/supabaseHelper';
 
 /* Fetches leagues associated with the specified user. */
-export const getLeaguesByUser = async (
+export const GetLeaguesByUser = async (
   userId: string | number,
 ): Promise<League[]> => {
   const { data, error } = await getHelper(table.leagues, sql_query.all)

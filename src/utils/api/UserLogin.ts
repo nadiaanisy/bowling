@@ -1,9 +1,9 @@
 import { User } from '../interfaces';
-import { catchError } from '../functions/toasts';
+import { catchError } from '../functions/Toasts';
 import { supabase } from '../supabase/supabaseClient';
 
 /* Authenticates the user and returns their data if successful. */
-export const loginUser = async (
+export const UserLogin = async (
   username: string,
   password: string,
 ): Promise<User | null> => {

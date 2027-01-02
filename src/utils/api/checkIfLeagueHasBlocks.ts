@@ -3,7 +3,7 @@ import { table } from '../constants/db';
 import { getHelper } from '../supabase/supabaseHelper';
 
 /* Checks whether a league has any blocks. */
-export const checkIfLeagueHasBlocks = async (
+export const CheckIfLeagueHasBlocks = async (
   leagueId: string | number,
 ): Promise<boolean> => {
   const { data, error } = await getHelper(table.blocks, 'id')
