@@ -22,7 +22,7 @@ import {
 } from './constants/handicap';
 import { t } from './translation';
 import { Context } from './provider';
-import { UserLogin } from './api/UserLogin';
+import { UserLogin } from './api/userLogin';
 import { BlockSetupDialogFormValues } from './type';
 import { GetLeaguesByUser } from './api/getLeaguesByUser';
 import { initialLeagueSetupValues } from './constants/league';
