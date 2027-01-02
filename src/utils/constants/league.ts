@@ -711,6 +711,29 @@ export const leagueSetupGroups: BlockSetupDialogGroup[][] = [
         {
           key: 'calculation_method',
           label: 'LEAGUE_SETUP.FIELD_LABELS.CALCULATION_METHOD',
+          type: 'select',
+          placeholder: 'LEAGUE_SETUP.PLACEHOLDERS.SELECT_CALCULATION_METHOD',
+          required: true,
+          options: [
+            'LEAGUE_SETUP.FIELD_OPTIONS.CALCULATION_METHOD.SUBTRACT_AVERAGE',
+            'LEAGUE_SETUP.FIELD_OPTIONS.CALCULATION_METHOD.PERCENTAGE',
+          ],
+        },
+        {
+          key: 'base_average',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BASE_AVERAGE',
+          type: 'number',
+          required: true,
+        },
+        {
+          key: 'handicap_percentage',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.HANDICAP_PERCENTAGE',
+          type: 'number',
+          required: true,
+        },
+        {
+          key: 'games_for_average',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.GAMES_FOR_AVERAGE',
           placeholder: 'LEAGUE_SETUP.PLACEHOLDERS.SELECT_CALCULATION_METHOD',
           required: true,
         },
@@ -767,64 +790,9 @@ export const leagueSetupGroups: BlockSetupDialogGroup[][] = [
           type: 'toggle',
         },
         {
-          key: 'perfect_game_round1_prize',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.PERFECT_GAME_ROUND1_PRIZE',
-          type: 'number',
-        },
-        {
-          key: 'perfect_game_round2_prize',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.PERFECT_GAME_ROUND2_PRIZE',
-          type: 'number',
-        },
-        {
-          key: 'perfect_game_share_winners',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.PERFECT_GAME_SHARE_WINNERS',
-          type: 'toggle',
-        },
-        {
-          key: 'perfect_game_carry_forward',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.PERFECT_GAME_CARRY_FORWARD',
-          type: 'toggle',
-        },
-        {
-          key: 'award_double_perfect',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.AWARD_DOUBLE_PERFECT',
-          type: 'toggle',
-        },
-      ],
-    },
-    {
-      title: 'LEAGUE_SETUP.SECTIONS.AWARDS_PRIZES.TITLE',
-      fields: [
-        {
-          key: 'award_high_game',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.AWARD_HIGH_GAME',
-          type: 'toggle',
-        },
-        {
-          key: 'award_high_series',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.AWARD_HIGH_SERIES',
-          type: 'toggle',
-        },
-        {
-          key: 'award_high_handicap',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.AWARD_HIGH_HANDICAP',
-          type: 'toggle',
-        },
-        {
           key: 'award_individual_high_series_handicap',
           label:
             'LEAGUE_SETUP.FIELD_LABELS.AWARD_INDIVIDUAL_HIGH_SERIES_HANDICAP',
-          type: 'toggle',
-        },
-        {
-          key: 'award_team_high_game_handicap',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.AWARD_TEAM_HIGH_GAME_HANDICAP',
-          type: 'toggle',
-        },
-        {
-          key: 'award_team_series',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.AWARD_TEAM_SERIES',
           type: 'toggle',
         },
         {
@@ -1130,45 +1098,70 @@ export const leagueSetupGroups: BlockSetupDialogGroup[][] = [
           label: 'LEAGUE_SETUP.FIELD_LABELS.FORFEIT_RULE',
           placeholder: 'LEAGUE_SETUP.PLACEHOLDERS.SELECT_FORFEIT_RULE',
         },
+      ],
+    },
+    {
+      title: 'LEAGUE_SETUP.SECTIONS.SPECIAL_EVENTS.TITLE',
+      fields: [
         {
-          key: 'blind_score',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.BLIND_SCORE',
+          key: 'jackpot',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.JACKPOT',
+          type: 'toggle',
+        },
+        {
+          key: 'jackpot_contribution',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.JACKPOT_CONTRIBUTION',
           type: 'number',
         },
         {
-          key: 'blind_fees_forfeited',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.BLIND_FEES_FORFEITED',
+          key: 'jackpot_carry_forward',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.JACKPOT_CARRY_FORWARD',
           type: 'toggle',
         },
         {
-          key: 'no_joining_after_frame',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.NO_JOINING_AFTER_FRAME',
-          type: 'toggle',
-        },
-        {
-          key: 'review_handicap',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.REVIEW_HANDICAP',
-          type: 'toggle',
-        },
-        {
-          key: 'public_holiday',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.PUBLIC_HOLIDAY',
-          type: 'toggle',
+          key: 'jackpot_carry_forward_amount',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.JACKPOT_CARRY_FORWARD_AMOUNT',
+          type: 'number',
         },
       ],
     },
+  ],
+
+  // Step 8: Rules & Operations
+  [
     {
       title: 'LEAGUE_SETUP.SECTIONS.RULES_OPERATIONS.TITLE',
       fields: [
         {
-          key: 'postponement_limit',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.POSTPONEMENT_LIMIT',
+          key: 'walkover_deduction',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.WALKOVER_DEDUCTION',
           type: 'number',
         },
         {
-          key: 'junior_postponement_limit',
-          label: 'LEAGUE_SETUP.FIELD_LABELS.JUNIOR_POSTPONEMENT_LIMIT',
-          type: 'number',
+          key: 'walkover_rule',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.WALKOVER_RULE',
+          placeholder: 'LEAGUE_SETUP.PLACEHOLDERS.SELECT_WALKOVER_RULE',
+        },
+        {
+          key: 'walkover_target_required',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.WALKOVER_TARGET_REQUIRED',
+          type: 'toggle',
+        },
+        {
+          key: 'walkover_unmet_target_peterson_counts',
+          label:
+            'LEAGUE_SETUP.FIELD_LABELS.WALKOVER_UNMET_TARGET_PETERSON_COUNTS',
+          type: 'toggle',
+        },
+        {
+          key: 'walkover_team_peterson_only',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.WALKOVER_TEAM_PETERSON_ONLY',
+          type: 'toggle',
+        },
+        {
+          key: 'forfeit_rule',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.FORFEIT_RULE',
+          placeholder: 'LEAGUE_SETUP.PLACEHOLDERS.SELECT_FORFEIT_RULE',
         },
         {
           key: 'postponement_notice_day',
