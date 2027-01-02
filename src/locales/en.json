@@ -2,6 +2,7 @@
   "AUTH": {
     "LOGIN": {
       "ALREADY_HAVE_ACCOUNT": "Already have an account? Log in",
+      "BACK_TO_HOME": "Back to Strike Manager home page",
       "CONFIRM_PASSWORD": "Confirm password",
       "CREATE_ACCOUNT": "Create account",
       "CREATING_ACCOUNT": "Creating account...",
@@ -91,6 +92,8 @@
       "UNABLE_TO_LOAD_DESCRIPTION": "Your leagues could not be loaded. Please retry or sign in again."
     },
     "NOT_SET": "Not set",
+    "ON": "On",
+    "OFF": "Off",
     "RETRY": "Retry",
     "SAVE_CHANGES": "Save Changes",
     "SAVING": "Saving...",
@@ -212,6 +215,7 @@
       "STEPS": "Steps"
     },
     "LEARN_MORE_CTA": {
+      "BACK_BUTTON": "Back",
       "DESCRIPTION": "You now know what Strike Manager can do. Log in and take control of your league today.",
       "HEADING_PREFIX": "Ready to",
       "HEADING_SUFFIX": "?",
@@ -747,6 +751,7 @@
     "CLOSE_NAVIGATION": "Close Navigation",
     "LEAGUE_SETTINGS": "League Settings",
     "MAIN_NAVIGATION": "Main navigation",
+    "OPEN_NAVIGATION": "Open navigation",
     "SOON": "Soon",
     "SYSTEM_DESCRIPTION": "Bowling League System",
     "SYSTEM_NAME": "Strike Manager"
@@ -829,6 +834,16 @@
       "SINGLE_DESCRIPTION": "Enter one average and its values",
       "BULK_TITLE": "Bulk add / import",
       "BULK_DESCRIPTION": "Add multiple rules from pasted data or a file"
+    },
+    "EXPORT_MENU": {
+      "BUTTON": "Export",
+      "ARIA_LABEL": "Handicap export options",
+      "RULES_TITLE": "Export handicap rules",
+      "RULES_DESCRIPTION": "Download handicap rules as a CSV file",
+      "HISTORY_TITLE": "Export change history",
+      "HISTORY_DESCRIPTION": "Download handicap change history as a CSV file",
+      "BACKUP_TITLE": "Export full backup",
+      "BACKUP_DESCRIPTION": "Download handicap rules and history as a JSON backup"
     },
     "HISTORY": {
       "TITLE": "HDC - History",

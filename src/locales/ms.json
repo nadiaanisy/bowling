@@ -2,6 +2,7 @@
   "AUTH": {
     "LOGIN": {
       "ALREADY_HAVE_ACCOUNT": "Sudah mempunyai akaun? Log masuk",
+      "BACK_TO_HOME": "Kembali ke halaman utama Strike Manager",
       "CONFIRM_PASSWORD": "Sahkan kata laluan",
       "CREATE_ACCOUNT": "Cipta akaun",
       "CREATING_ACCOUNT": "Sedang mencipta akaun...",
@@ -91,6 +92,8 @@
       "UNABLE_TO_LOAD_DESCRIPTION": "Liga anda tidak dapat dimuatkan. Sila cuba lagi atau log masuk semula."
     },
     "NOT_SET": "Belum ditetapkan",
+    "ON": "Aktif",
+    "OFF": "Tidak aktif",
     "RETRY": "Cuba Lagi",
     "SAVE_CHANGES": "Simpan Perubahan",
     "SAVING": "Sedang menyimpan...",
@@ -212,6 +215,7 @@
       "STEPS": "Langkah"
     },
     "LEARN_MORE_CTA": {
+      "BACK_BUTTON": "Kembali",
       "DESCRIPTION": "Kini anda telah mengetahui keupayaan Strike Manager. Log masuk dan mula menguruskan liga anda hari ini.",
       "HEADING_PREFIX": "Bersedia untuk",
       "HEADING_SUFFIX": "?",
@@ -747,6 +751,7 @@
     "CLOSE_NAVIGATION": "Tutup navigasi",
     "LEAGUE_SETTINGS": "Tetapan Liga",
     "MAIN_NAVIGATION": "Navigasi utama",
+    "OPEN_NAVIGATION": "Buka navigasi",
     "SOON": "Akan Datang",
     "SYSTEM_DESCRIPTION": "Sistem Liga Boling",
     "SYSTEM_NAME": "Strike Manager"
@@ -829,6 +834,16 @@
       "SINGLE_DESCRIPTION": "Masukkan satu nilai purata dan nilainya",
       "BULK_TITLE": "Tambah / import secara pukal",
       "BULK_DESCRIPTION": "Tambah beberapa peraturan melalui data yang ditampal atau fail"
+    },
+    "EXPORT_MENU": {
+      "BUTTON": "Eksport",
+      "ARIA_LABEL": "Pilihan eksport handicap",
+      "RULES_TITLE": "Eksport peraturan handicap",
+      "RULES_DESCRIPTION": "Muat turun peraturan handicap sebagai fail CSV",
+      "HISTORY_TITLE": "Eksport sejarah perubahan",
+      "HISTORY_DESCRIPTION": "Muat turun sejarah perubahan handicap sebagai fail CSV",
+      "BACKUP_TITLE": "Eksport sandaran penuh",
+      "BACKUP_DESCRIPTION": "Muat turun peraturan dan sejarah handicap sebagai sandaran JSON"
     },
     "HISTORY": {
       "TITLE": "Sejarah HDC",
