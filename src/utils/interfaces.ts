@@ -2,8 +2,8 @@ import {
   HandicapChangeEntityType,
   HandicapChangeAction
 } from './type';
-
 import { LucideIcon } from 'lucide-react';
+
 export interface menu {
   id: string;
   label: string;

@@ -1,5 +1,5 @@
 import { User } from '../interfaces';
-import { catchError } from '../functions/Toasts';
+import { catchError } from '../functions/toasts';
 import { supabase } from '../supabase/supabaseClient';
 
 /* Authenticates the user and returns their data if successful. */
