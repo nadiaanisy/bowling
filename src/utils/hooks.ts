@@ -22,11 +22,11 @@ import {
 } from './constants/handicap';
 import { t } from './translation';
 import { Context } from './provider';
-import { loginUser } from './api/loginUser';
+import { UserLogin } from './api/UserLogin';
 import { BlockSetupDialogFormValues } from './type';
-import { getLeaguesByUser } from './api/getLeaguesByUser';
+import { GetLeaguesByUser } from './api/Get-LeaguesByUser';
 import { initialLeagueSetupValues } from './constants/league';
-import { checkIfLeagueHasBlocks } from './api/checkIfLeagueHasBlocks';
+import { CheckIfLeagueHasBlocks } from './api/checkIfLeagueHasBlocks';
 
 const BOWLING_SESSION_STORAGE_KEYS = [
   'bowling-auth',
@@ -206,7 +206,7 @@ export const useInitialHook = () => {
     setIsLoadingLeagues(true);
     setLeagueLoadError(null);
     try {
-      setListOfLeaguesByUser(await getLeaguesByUser(userId));
+      setListOfLeaguesByUser(await GetLeaguesByUser(userId));
     } catch (err) {
       setListOfLeaguesByUser([]);
       setLeagueLoadError(
@@ -241,7 +241,7 @@ export const useInitialHook = () => {
     username: string,
     password: string,
   ): Promise<boolean> => {
-    const user = await loginUser(username, password);
+    const user = await UserLogin(username, password);
 
     if (!user) return false;
 
@@ -359,7 +359,7 @@ export const useInitialHook = () => {
     hasBlocks?: boolean;
   }) => {
     const hasBlock =
-      league.hasBlocks ?? (await checkIfLeagueHasBlocks(league.id));
+      league.hasBlocks ?? (await CheckIfLeagueHasBlocks(league.id));
     const leagueId = String(league.id);
 
     setHasBlock(hasBlock);
