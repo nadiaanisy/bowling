@@ -24,7 +24,7 @@ import { t } from './translation';
 import { Context } from './provider';
 import { UserLogin } from './api/UserLogin';
 import { BlockSetupDialogFormValues } from './type';
-import { GetLeaguesByUser } from './api/Get-LeaguesByUser';
+import { GetLeaguesByUser } from './api/getLeaguesByUser';
 import { initialLeagueSetupValues } from './constants/league';
 import { CheckIfLeagueHasBlocks } from './api/checkIfLeagueHasBlocks';
 
