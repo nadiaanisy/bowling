@@ -8,9 +8,9 @@ import {
   CardContent
 } from '../../components/card';
 import { motion } from 'motion/react';
+import { UseHook } from '../../utils/hooks';
 import { Badge } from '../../components/badge';
 import { Button } from '../../components/button';
-import { UseHook } from '../../utils/hooks';
 import { features } from '../../utils/constants/landing';
 
 interface FeaturesProps {

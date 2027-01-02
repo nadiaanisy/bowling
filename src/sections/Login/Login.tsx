@@ -32,8 +32,8 @@ import { handleLoginSubmit } from '../../utils/functions/handlers/LoginSubmit';
 import { handleSignupSubmit } from '../../utils/functions/handlers/SignupSubmit';
 import { getUsernameValidationError } from '../../utils/functions/validation-errors/Username';
 import { getPasswordValidationError } from '../../utils/functions/validation-errors/Password';
-import { getSignupNameValidationError } from '../../utils/functions/validation-errors/SignupName';
 import { getPasswordStrength } from '../../utils/functions/validation-errors/PasswordStrength';
+import { getSignupNameValidationError } from '../../utils/functions/validation-errors/SignupName';
 import { getConfirmPasswordValidationError } from '../../utils/functions/validation-errors/ConfirmPassword';
 
 interface LoginProps {

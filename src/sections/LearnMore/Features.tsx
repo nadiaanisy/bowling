@@ -1,7 +1,7 @@
+import { motion } from 'motion/react';
+import { CheckCircle2 } from 'lucide-react';
 import { featureDetails } from '../../utils/constants/landing';
 import { ImageWithFallback } from '../../components/ImageWithFallback';
-import { CheckCircle2 } from 'lucide-react';
-import { motion } from 'motion/react';
 
 export default function Features() {
   return (

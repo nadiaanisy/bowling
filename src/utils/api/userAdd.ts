@@ -5,7 +5,7 @@ import { supabase } from '../supabase/supabaseClient';
 import { errorToastStyle } from '../constants/toast-styles';
 
 /* Creates a new user account and handles duplicate usernames and errors. */
-export const addUser = async (
+export const AddUser = async (
   name: string,
   username: string,
   password: string,

@@ -9,7 +9,7 @@ import {
   errorToastStyle,
   successToastStyle,
 } from '../../constants/toast-styles';
-import { addUser } from '../../api/addUser';
+import { AddUser } from '../../api/userAdd';
 import { getPasswordValidationError } from '../validation-errors/Password';
 import { getUsernameValidationError } from '../validation-errors/Username';
 import { getSignupNameValidationError } from '../validation-errors/SignupName';
@@ -59,7 +59,7 @@ export const handleSignupSubmit = async (
   isSubmittingRef.current = true;
   setLoading(true);
   try {
-    const user = await addUser(name.trim(), username.trim(), password);
+    const user = await AddUser(name.trim(), username.trim(), password);
     // addUser owns failure notifications and returns null on failure.
     if (!user) return;
 

@@ -6,7 +6,6 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react';
-
 import { UseHook } from '../../utils/hooks';
 import { Badge } from '../../components/badge';
 import { Button } from '../../components/button';
