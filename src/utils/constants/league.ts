@@ -388,6 +388,7 @@ export const leagueSetupFields: BlockSetupDialogField[] = [
 ];
 
 export const leagueSetupGroups: BlockSetupDialogGroup[][] = [
+  // Step 1: League Structure
   [
     {
       title: 'LEAGUE_SETUP.GROUPS.LEAGUE_INFORMATION',
@@ -424,6 +425,7 @@ export const leagueSetupGroups: BlockSetupDialogGroup[][] = [
           label: 'LEAGUE_SETUP.FIELD_LABELS.NUMBER_OF_TEAMS',
           type: 'number',
           required: true,
+          hint: 'LEAGUE_SETUP.FIELD_HINTS.NUMBER_OF_TEAMS',
         },
         {
           key: 'number_of_blocks',
@@ -459,6 +461,759 @@ export const leagueSetupGroups: BlockSetupDialogGroup[][] = [
           label: 'LEAGUE_SETUP.FIELD_LABELS.STARTING_LANE',
           type: 'number',
           required: true,
+          hint: 'LEAGUE_SETUP.FIELD_HINTS.STARTING_LANE',
+        },
+      ],
+    },
+  ],
+
+  // Step 2: Schedule & Timing
+  [
+    {
+      title: 'LEAGUE_SETUP.SECTIONS.SCHEDULE_TIMING.TITLE',
+      fields: [
+        {
+          key: 'league_day',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.LEAGUE_DAY',
+          placeholder: 'LEAGUE_SETUP.FIELD_PLACEHOLDERS.LEAGUE_DAY',
+          required: true,
+        },
+        {
+          key: 'commencement_date',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.COMMENCEMENT_DATE',
+          type: 'date',
+          required: true,
+        },
+        {
+          key: 'end_date',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.END_DATE',
+          type: 'date',
+          hint: 'LEAGUE_SETUP.FIELD_HINTS.END_DATE',
+        },
+        {
+          key: 'schedule_weeks',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.SCHEDULE_WEEKS',
+          type: 'number',
+          hint: 'LEAGUE_SETUP.FIELD_HINTS.SCHEDULE_WEEKS',
+        },
+      ],
+    },
+    {
+      title: 'LEAGUE_SETUP.GROUPS.MATCH_BOWLING_SETUP',
+      fields: [
+        {
+          key: 'practice_time',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.PRACTICE_TIME',
+          type: 'time',
+          required: true,
+        },
+        {
+          key: 'game_start_time',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.GAME_START_TIME',
+          type: 'time',
+          required: true,
+        },
+        {
+          key: 'late_cutoff',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.LATE_CUTOFF',
+          type: 'time',
+        },
+      ],
+    },
+    {
+      title: 'LEAGUE_SETUP.GROUPS.BOWLING_OPTIONS',
+      fields: [
+        {
+          key: 'allow_pre_bowl',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.ALLOW_PRE_BOWL',
+          type: 'toggle',
+        },
+        {
+          key: 'allow_post_bowl',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.ALLOW_POST_BOWL',
+          type: 'toggle',
+        },
+        {
+          key: 'block_post_bowl_final',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BLOCK_POST_BOWL_FINAL',
+          type: 'toggle',
+        },
+      ],
+    },
+  ],
+
+  // Step 3: Roster & Eligibility
+  [
+    {
+      title: 'LEAGUE_SETUP.SECTIONS.ROSTER_ELIGIBILITY.TITLE',
+      fields: [
+        {
+          key: 'max_roster_size',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.MAX_ROSTER_SIZE',
+          type: 'number',
+          required: true,
+        },
+        {
+          key: 'graded_bowlers_min',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.GRADED_BOWLERS_MIN',
+          type: 'number',
+        },
+        {
+          key: 'minimum_players_start',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.MINIMUM_PLAYERS_START',
+          type: 'number',
+          required: true,
+        },
+        {
+          key: 'minimum_games_qualify',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.MINIMUM_GAMES_QUALIFY',
+          type: 'number',
+          required: true,
+        },
+        {
+          key: 'minimum_series_by_deadline',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.MINIMUM_SERIES_BY_DEADLINE',
+          type: 'number',
+        },
+        {
+          key: 'eligibility_deadline_week',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.ELIGIBILITY_DEADLINE_WEEK',
+          type: 'number',
+        },
+      ],
+    },
+    {
+      title: 'LEAGUE_SETUP.SECTIONS.ROSTER_ELIGIBILITY.TITLE',
+      fields: [
+        {
+          key: 'allow_open_bowlers',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.ALLOW_OPEN_BOWLERS',
+          type: 'toggle',
+        },
+        {
+          key: 'open_bowlers_max',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.OPEN_BOWLERS_MAX',
+          type: 'number',
+        },
+        {
+          key: 'open_bowlers_per_week',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.OPEN_BOWLERS_PER_WEEK',
+          type: 'number',
+        },
+        {
+          key: 'open_average_threshold',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.OPEN_AVERAGE_THRESHOLD',
+          type: 'number',
+        },
+        {
+          key: 'allow_national_elite',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.ALLOW_NATIONAL_ELITE',
+          type: 'toggle',
+        },
+        {
+          key: 'allow_substitutes',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.ALLOW_SUBSTITUTES',
+          type: 'toggle',
+        },
+        {
+          key: 'addition_round',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.ADDITION_ROUND',
+          type: 'toggle',
+        },
+        {
+          key: 'new_player_handicap',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.NEW_PLAYER_HANDICAP',
+          type: 'number',
+        },
+      ],
+    },
+  ],
+
+  // Step 4: Scoring & Points
+  [
+    {
+      title: 'LEAGUE_SETUP.SECTIONS.SCORING_POINTS.TITLE',
+      fields: [
+        {
+          key: 'team_win_points',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.TEAM_WIN_POINTS',
+          type: 'number',
+        },
+        {
+          key: 'team_loss_points',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.TEAM_LOSS_POINTS',
+          type: 'number',
+        },
+        {
+          key: 'team_tie_points',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.TEAM_TIE_POINTS',
+          type: 'number',
+        },
+        {
+          key: 'team_above_average',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.TEAM_ABOVE_AVERAGE',
+          type: 'toggle',
+        },
+        {
+          key: 'game_win_points',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.GAME_WIN_POINTS',
+          type: 'number',
+        },
+        {
+          key: 'series_win_points',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.SERIES_WIN_POINTS',
+          type: 'number',
+        },
+      ],
+    },
+    {
+      title: 'LEAGUE_SETUP.SECTIONS.SCORING_POINTS.TITLE',
+      fields: [
+        {
+          key: 'team_high_series',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.TEAM_HIGH_SERIES',
+          type: 'toggle',
+        },
+        {
+          key: 'individual_high_game',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.INDIVIDUAL_HIGH_GAME',
+          type: 'toggle',
+        },
+        {
+          key: 'individual_high_series',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.INDIVIDUAL_HIGH_SERIES',
+          type: 'toggle',
+        },
+        {
+          key: 'enable_peterson',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.ENABLE_PETERSON',
+          type: 'toggle',
+        },
+        {
+          key: 'peterson_points',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.PETERSON_POINTS',
+          type: 'number',
+        },
+      ],
+    },
+  ],
+
+  // Step 5: Handicap
+  [
+    {
+      title: 'LEAGUE_SETUP.SECTIONS.HANDICAP.TITLE',
+      fields: [
+        {
+          key: 'enable_handicap',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.ENABLE_HANDICAP',
+          type: 'toggle',
+        },
+        {
+          key: 'calculation_method',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.CALCULATION_METHOD',
+          placeholder: 'LEAGUE_SETUP.PLACEHOLDERS.SELECT_CALCULATION_METHOD',
+          required: true,
+        },
+        {
+          key: 'base_average',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BASE_AVERAGE',
+          type: 'number',
+          required: true,
+        },
+        {
+          key: 'handicap_percentage',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.HANDICAP_PERCENTAGE',
+          type: 'number',
+          required: true,
+        },
+        {
+          key: 'games_for_average',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.GAMES_FOR_AVERAGE',
+          type: 'number',
+          required: true,
+        },
+        {
+          key: 'men_maximum',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.MEN_MAXIMUM',
+          type: 'number',
+        },
+        {
+          key: 'ladies_maximum',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.LADIES_MAXIMUM',
+          type: 'number',
+        },
+        {
+          key: 'round_handicap',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.ROUND_HANDICAP',
+          type: 'toggle',
+        },
+        {
+          key: 'promote_handicap',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.PROMOTE_HANDICAP',
+          type: 'toggle',
+        },
+      ],
+    },
+  ],
+
+  // Step 6: Awards & Prizes
+  [
+    {
+      title: 'LEAGUE_SETUP.SECTIONS.AWARDS_PRIZES.TITLE',
+      fields: [
+        {
+          key: 'award_perfect_game',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.AWARD_PERFECT_GAME',
+          type: 'toggle',
+        },
+        {
+          key: 'perfect_game_round1_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.PERFECT_GAME_ROUND1_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'perfect_game_round2_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.PERFECT_GAME_ROUND2_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'perfect_game_share_winners',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.PERFECT_GAME_SHARE_WINNERS',
+          type: 'toggle',
+        },
+        {
+          key: 'perfect_game_carry_forward',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.PERFECT_GAME_CARRY_FORWARD',
+          type: 'toggle',
+        },
+        {
+          key: 'award_double_perfect',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.AWARD_DOUBLE_PERFECT',
+          type: 'toggle',
+        },
+      ],
+    },
+    {
+      title: 'LEAGUE_SETUP.SECTIONS.AWARDS_PRIZES.TITLE',
+      fields: [
+        {
+          key: 'award_high_game',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.AWARD_HIGH_GAME',
+          type: 'toggle',
+        },
+        {
+          key: 'award_high_series',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.AWARD_HIGH_SERIES',
+          type: 'toggle',
+        },
+        {
+          key: 'award_high_handicap',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.AWARD_HIGH_HANDICAP',
+          type: 'toggle',
+        },
+        {
+          key: 'award_individual_high_series_handicap',
+          label:
+            'LEAGUE_SETUP.FIELD_LABELS.AWARD_INDIVIDUAL_HIGH_SERIES_HANDICAP',
+          type: 'toggle',
+        },
+        {
+          key: 'award_team_high_game_handicap',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.AWARD_TEAM_HIGH_GAME_HANDICAP',
+          type: 'toggle',
+        },
+        {
+          key: 'award_team_series',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.AWARD_TEAM_SERIES',
+          type: 'toggle',
+        },
+        {
+          key: 'award_weekly',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.AWARD_WEEKLY',
+          type: 'toggle',
+        },
+        {
+          key: 'weekly_individual_high_game_hcp_games',
+          label:
+            'LEAGUE_SETUP.FIELD_LABELS.WEEKLY_INDIVIDUAL_HIGH_GAME_HCP_GAMES',
+          type: 'number',
+        },
+        {
+          key: 'weekly_individual_high_series_hcp_games',
+          label:
+            'LEAGUE_SETUP.FIELD_LABELS.WEEKLY_INDIVIDUAL_HIGH_SERIES_HCP_GAMES',
+          type: 'number',
+        },
+        {
+          key: 'weekly_team_high_game_hcp_games',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.WEEKLY_TEAM_HIGH_GAME_HCP_GAMES',
+          type: 'number',
+        },
+        {
+          key: 'weekly_team_high_series_hcp_games',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.WEEKLY_TEAM_HIGH_SERIES_HCP_GAMES',
+          type: 'number',
+        },
+      ],
+    },
+    {
+      title: 'LEAGUE_SETUP.SECTIONS.AWARDS_PRIZES.TITLE',
+      fields: [
+        {
+          key: 'award_final',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.AWARD_FINAL',
+          type: 'toggle',
+        },
+        {
+          key: 'final_champion_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.FINAL_CHAMPION_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'final_second_place_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.FINAL_SECOND_PLACE_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'final_third_place_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.FINAL_THIRD_PLACE_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'final_fourth_place_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.FINAL_FOURTH_PLACE_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'final_fifth_place_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.FINAL_FIFTH_PLACE_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'final_sixth_place_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.FINAL_SIXTH_PLACE_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'final_seventh_place_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.FINAL_SEVENTH_PLACE_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'final_eighth_place_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.FINAL_EIGHTH_PLACE_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'final_ninth_place_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.FINAL_NINTH_PLACE_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'final_10_to_20_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.FINAL_10_TO_20_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'final_21_to_31_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.FINAL_21_TO_31_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'award_minimum_games',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.AWARD_MINIMUM_GAMES',
+          type: 'number',
+        },
+        {
+          key: 'prize_list_deadline_weeks',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.PRIZE_LIST_DEADLINE_WEEKS',
+          type: 'number',
+        },
+        {
+          key: 'multiple_awards',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.MULTIPLE_AWARDS',
+          type: 'toggle',
+        },
+        {
+          key: 'high_series_priority',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.HIGH_SERIES_PRIORITY',
+          type: 'toggle',
+        },
+        {
+          key: 'tie_handling',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.TIE_HANDLING',
+          placeholder: 'LEAGUE_SETUP.PLACEHOLDERS.SELECT_TIE_HANDLING',
+        },
+      ],
+    },
+  ],
+
+  // Step 7: Special Events
+  [
+    {
+      title: 'LEAGUE_SETUP.SECTIONS.SPECIAL_EVENTS.TITLE',
+      fields: [
+        {
+          key: 'scotch_doubles',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.SCOTCH_DOUBLES',
+          type: 'toggle',
+        },
+        {
+          key: 'scotch_max_pairs',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.SCOTCH_MAX_PAIRS',
+          type: 'number',
+        },
+        {
+          key: 'scotch_games',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.SCOTCH_GAMES',
+          type: 'number',
+        },
+        {
+          key: 'scotch_entry_fee',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.SCOTCH_ENTRY_FEE',
+          type: 'number',
+        },
+        {
+          key: 'scotch_qualification',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.SCOTCH_QUALIFICATION',
+        },
+      ],
+    },
+    {
+      title: 'LEAGUE_SETUP.SECTIONS.SPECIAL_EVENTS.TITLE',
+      fields: [
+        {
+          key: 'team_bakers',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.TEAM_BAKERS',
+          type: 'toggle',
+        },
+        {
+          key: 'baker_bowlers',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BAKER_BOWLERS',
+          type: 'number',
+        },
+        {
+          key: 'baker_games',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BAKER_GAMES',
+          type: 'number',
+        },
+        {
+          key: 'baker_start_time',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BAKER_START_TIME',
+          type: 'time',
+        },
+        {
+          key: 'baker_entry_fee',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BAKER_ENTRY_FEE',
+          type: 'number',
+        },
+        {
+          key: 'baker_winning_basis',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BAKER_WINNING_BASIS',
+        },
+        {
+          key: 'baker_change_bowler_each_game',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BAKER_CHANGE_BOWLER_EACH_GAME',
+          type: 'toggle',
+        },
+        {
+          key: 'baker_keep_remaining_order',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BAKER_KEEP_REMAINING_ORDER',
+          type: 'toggle',
+        },
+        {
+          key: 'baker_tie_handling',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BAKER_TIE_HANDLING',
+        },
+        {
+          key: 'baker_champion_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BAKER_CHAMPION_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'baker_second_place_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BAKER_SECOND_PLACE_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'baker_third_place_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BAKER_THIRD_PLACE_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'baker_fourth_place_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BAKER_FOURTH_PLACE_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'baker_fifth_place_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BAKER_FIFTH_PLACE_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'baker_sixth_place_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BAKER_SIXTH_PLACE_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'baker_7_to_10_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BAKER_7_TO_10_PRIZE',
+          type: 'number',
+        },
+        {
+          key: 'baker_11_to_31_prize',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BAKER_11_TO_31_PRIZE',
+          type: 'number',
+        },
+      ],
+    },
+    {
+      title: 'LEAGUE_SETUP.SECTIONS.SPECIAL_EVENTS.TITLE',
+      fields: [
+        {
+          key: 'jackpot',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.JACKPOT',
+          type: 'toggle',
+        },
+        {
+          key: 'jackpot_contribution',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.JACKPOT_CONTRIBUTION',
+          type: 'number',
+        },
+        {
+          key: 'jackpot_carry_forward',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.JACKPOT_CARRY_FORWARD',
+          type: 'toggle',
+        },
+        {
+          key: 'jackpot_carry_forward_amount',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.JACKPOT_CARRY_FORWARD_AMOUNT',
+          type: 'number',
+        },
+      ],
+    },
+  ],
+
+  // Step 8: Rules & Operations
+  [
+    {
+      title: 'LEAGUE_SETUP.SECTIONS.RULES_OPERATIONS.TITLE',
+      fields: [
+        {
+          key: 'walkover_deduction',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.WALKOVER_DEDUCTION',
+          type: 'number',
+        },
+        {
+          key: 'walkover_rule',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.WALKOVER_RULE',
+          placeholder: 'LEAGUE_SETUP.PLACEHOLDERS.SELECT_WALKOVER_RULE',
+        },
+        {
+          key: 'walkover_target_required',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.WALKOVER_TARGET_REQUIRED',
+          type: 'toggle',
+        },
+        {
+          key: 'walkover_unmet_target_peterson_counts',
+          label:
+            'LEAGUE_SETUP.FIELD_LABELS.WALKOVER_UNMET_TARGET_PETERSON_COUNTS',
+          type: 'toggle',
+        },
+        {
+          key: 'walkover_team_peterson_only',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.WALKOVER_TEAM_PETERSON_ONLY',
+          type: 'toggle',
+        },
+        {
+          key: 'forfeit_rule',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.FORFEIT_RULE',
+          placeholder: 'LEAGUE_SETUP.PLACEHOLDERS.SELECT_FORFEIT_RULE',
+        },
+        {
+          key: 'blind_score',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BLIND_SCORE',
+          type: 'number',
+        },
+        {
+          key: 'blind_fees_forfeited',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.BLIND_FEES_FORFEITED',
+          type: 'toggle',
+        },
+        {
+          key: 'no_joining_after_frame',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.NO_JOINING_AFTER_FRAME',
+          type: 'toggle',
+        },
+        {
+          key: 'review_handicap',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.REVIEW_HANDICAP',
+          type: 'toggle',
+        },
+        {
+          key: 'public_holiday',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.PUBLIC_HOLIDAY',
+          type: 'toggle',
+        },
+      ],
+    },
+    {
+      title: 'LEAGUE_SETUP.SECTIONS.RULES_OPERATIONS.TITLE',
+      fields: [
+        {
+          key: 'postponement_limit',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.POSTPONEMENT_LIMIT',
+          type: 'number',
+        },
+        {
+          key: 'junior_postponement_limit',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.JUNIOR_POSTPONEMENT_LIMIT',
+          type: 'number',
+        },
+        {
+          key: 'postponement_notice_day',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.POSTPONEMENT_NOTICE_DAY',
+        },
+        {
+          key: 'postponement_notice_time',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.POSTPONEMENT_NOTICE_TIME',
+          type: 'time',
+        },
+        {
+          key: 'postponement_notice_channel',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.POSTPONEMENT_NOTICE_CHANNEL',
+        },
+        {
+          key: 'postponement_notice_parties',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.POSTPONEMENT_NOTICE_PARTIES',
+        },
+        {
+          key: 'post_bowl_cutoff_day',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.POST_BOWL_CUTOFF_DAY',
+        },
+        {
+          key: 'no_post_bowl_walkover_week',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.NO_POST_BOWL_WALKOVER_WEEK',
+          type: 'number',
+        },
+        {
+          key: 'no_postponements_week',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.NO_POSTPONEMENTS_WEEK',
+          type: 'number',
+        },
+        {
+          key: 'allow_pre_bowl_restricted_week',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.ALLOW_PRE_BOWL_RESTRICTED_WEEK',
+          type: 'toggle',
+        },
+        {
+          key: 'fasting_month_rule',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.FASTING_MONTH_RULE',
+          type: 'toggle',
+        },
+        {
+          key: 'dong_code',
+          label: 'LEAGUE_SETUP.FIELD_LABELS.DONG_CODE',
         },
       ],
     },

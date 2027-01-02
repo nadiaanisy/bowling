@@ -1097,15 +1097,78 @@ export default function BlockSetupDialog(props: Props) {
     return (
       <div className={`grid w-full min-w-0 gap-3 ${groupGridClass}`}>
         {currentGroups.map((group) => {
-          const fields =
+          const isFieldVisible = (field: BlockSetupDialogField) => {
+            if (
+              [
+                'open_bowlers_max',
+                'open_bowlers_per_week',
+                'open_average_threshold',
+              ].includes(field.key)
+            ) {
+              return Boolean(values.allow_open_bowlers);
+            }
+
+            if (field.key === 'new_player_handicap') {
+              return Boolean(values.addition_round);
+            }
+
+            if (handicapSettingFields.includes(field.key)) {
+              return Boolean(values.enable_handicap);
+            }
+
+            if (perfectGamePrizeFields.includes(field.key)) {
+              return Boolean(values.award_perfect_game);
+            }
+
+            const weeklyAwardFields = [
+              'weekly_individual_high_game_hcp_games',
+              'weekly_individual_high_series_hcp_games',
+              'weekly_team_high_game_hcp_games',
+              'weekly_team_high_series_hcp_games',
+            ];
+
+            if (weeklyAwardFields.includes(field.key)) {
+              return Boolean(values.award_weekly);
+            }
+
+            if (finalPrizeFields.includes(field.key)) {
+              return Boolean(values.award_final);
+            }
+
+            if (scotchEventFields.includes(field.key)) {
+              return Boolean(values.scotch_doubles);
+            }
+
+            if (bakerEventFields.includes(field.key)) {
+              return Boolean(values.team_bakers);
+            }
+
+            if (
+              field.key === 'jackpot_contribution' ||
+              field.key === 'jackpot_carry_forward'
+            ) {
+              return Boolean(values.jackpot);
+            }
+
+            if (field.key === 'jackpot_carry_forward_amount') {
+              return (
+                Boolean(values.jackpot) && Boolean(values.jackpot_carry_forward)
+              );
+            }
+
+            return true;
+          };
+
+          const fields = (
             sectionIndex === 0
               ? leagueSetupFields.filter((field) =>
                 group.fields.some((item) => item.key === field.key),
               )
-              : group.fields;
+              : group.fields
+          ).filter(isFieldVisible);
           return (
             <section
-              key={t(group.title)}
+              key={`${sectionIndex}-${group.fields[0]?.key ?? group.title}`}
               className="min-w-0 rounded-xl border border-white/10 bg-white/[0.025] p-3"
             >
               <h3 className="mb-3 text-xs font-semibold text-white">

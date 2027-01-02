@@ -1,1 +1,0 @@
-export const DEFAULT_MATCHES_PER_WEEK = 16;
